@@ -333,7 +333,7 @@ Same engine as everything else: per item pick the `SKILL.md` §2 bucket, drive, 
 
 **Artifacts + report.** One folder per PR: `{Module}-PR{Number}/` (e.g. `CmdPal-PR48689/`,
 `AdvancedPaste-PR45242/`). Use the existing recorder/exporter and
-[reporting format](../reporting-format.md): compact `report.md`, exhaustive `details.md` and the
+[reporting format](../reporting-format.md): readable `report.html`, exhaustive `details.md` and the
 structured evidence archive. Record actual UI, CLI and probe commands in the shared command column;
 do not reconstruct a separate `winapp invoke` column or invent extra UI calls.
 The header carries the `BITS:` line (incl. the sha/branch + proof-of-your-bits path on the

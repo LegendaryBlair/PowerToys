@@ -67,10 +67,11 @@ try{
     Require (@($state.Attempts|Where-Object {$_.Id -cnotin $state.Steps.AttemptId}).Count -eq 0) 'Report callback created a source-only or statistics-only empty attempt'
     Require (@($state.Attempts|Where-Object Phase -EQ Cleanup).Count -eq 1) 'Statistics created another cleanup attempt'
     Require (@($state.CurrentRestoration|Where-Object {$_.Data.Verdict -ne 'PASS'}).Count -eq 0) 'Reporting changed restoration status'
-    $reportText=[IO.File]::ReadAllText("$Workspace\success\report.md")
-    Require ($reportText.Contains('## Execution statistics') -and
-        $reportText.Contains('| powershell | 2 |') -and $reportText.Contains('| view | 1 |') -and
-        $reportText.Contains('| I1 | PASS | 1 / 0 | 1.5 | 2 | 0 |')) 'Export did not render actual statistics inline'
+    $reportText=[IO.File]::ReadAllText("$Workspace\success\report.html")
+    $compactHtml=$reportText -replace '<(td|th)\s[^>]*>', '<$1>' -replace '\s+', ' '
+    Require ($reportText.Contains('<summary>Execution statistics</summary>') -and
+        $compactHtml.Contains('<td>powershell</td> <td>2</td>') -and $compactHtml.Contains('<td>view</td> <td>1</td>') -and
+        $compactHtml.Contains('<td>I1</td> <td>PASS</td> <td>1 / 0</td> <td>1.5</td> <td>2</td> <td>0</td>')) 'Export did not render actual statistics inline'
     Require (-not $reportText.Contains('statistics.md') -and -not $reportText.Contains('| Winapp |') -and
         -not $reportText.Contains('| Helpers |') -and -not $reportText.Contains('999')) 'Legacy columns/summary or superseded counts remain'
     $manifest=ConvertFrom-PtReportJson ([IO.File]::ReadAllText("$Workspace\success\artifact-manifest.json"))

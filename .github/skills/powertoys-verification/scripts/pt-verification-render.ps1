@@ -3,7 +3,7 @@
 Defines an offline, dependency-free compact verification report renderer.
 .DESCRIPTION
 Importing this file only defines functions. Rendering reads the supplied state, never the
-machine or artifacts, and returns one Markdown string without writing files or changing gates.
+machine or artifacts, and returns one Markdown or HTML string without writing files or changing gates.
 .EXAMPLE
 ConvertTo-PtVerificationSummary -State $state -DetailsName details.md -ResultsName results.json -ManifestName artifact-manifest.json
 #>
@@ -69,7 +69,8 @@ function ConvertTo-PtVerificationSummary {
         [Parameter(Mandatory)][ValidateNotNull()]$State,
         [Parameter(Mandatory)][string]$DetailsName,
         [Parameter(Mandatory)][string]$ResultsName,
-        [Parameter(Mandatory)][string]$ManifestName
+        [Parameter(Mandatory)][string]$ManifestName,
+        [ValidateSet('Markdown','Html')][string]$Format = 'Markdown'
     )
 
     function Get-Field($Object, [string]$Name) {
@@ -85,6 +86,7 @@ function ConvertTo-PtVerificationSummary {
         $encoded.Replace("`r`n", '<br>').Replace("`n", '<br>').Replace("`r", '<br>')
     }
     function Link([string]$Label, [string]$Path, [string]$Anchor = '') {
+        if ($Format -eq 'Html') { Assert-LocalPath $Path }
         $url = (($Path.Replace('\', '/') -split '/') | ForEach-Object { [Uri]::EscapeDataString($_) }) -join '/'
         if ($Anchor) { $url += '#' + [Uri]::EscapeDataString($Anchor) }
         "[$(Escape-Text $Label)]($url)"
@@ -92,6 +94,9 @@ function ConvertTo-PtVerificationSummary {
     function Evidence-Links($Evidence,$MediaRanges=@()) {
         $files = @($Evidence | Where-Object { $null -ne $_ })
         $ranges=@($MediaRanges|Where-Object {$null -ne $_})
+        if ($Format -eq 'Html') {
+            foreach ($reference in @($files) + @($ranges)) { Assert-LocalPath $reference.Path }
+        }
         if($ranges.Count){
             $links=ConvertTo-PtMediaRangeLinks $ranges
             $other=@($files|Where-Object {$_.Path -cnotin $ranges.Path})
@@ -135,6 +140,12 @@ function ConvertTo-PtVerificationSummary {
             }
         )
         "**Total**: $($rowsArray.Count); " + ($parts -join '; ')
+    }
+    function Assert-LocalPath([string]$Path) {
+        if ([string]::IsNullOrWhiteSpace($Path) -or $Path -match '^[\\/]|[:\x00-\x1f]' -or
+            @($Path.Replace('\','/').Split('/') | Where-Object { $_ -in '', '.', '..' }).Count) {
+            throw 'HTML report links must be relative archive paths without traversal or a URL scheme.'
+        }
     }
     function Format-Statistic($Value, [switch]$Count) {
         if ($null -eq $Value) { return 'unavailable' }
@@ -280,6 +291,13 @@ function ConvertTo-PtVerificationSummary {
     $lines.Add('')
     $videoCoverage=Get-Field $State 'VideoCoverage'
     if($null -ne $videoCoverage){
+        if ($Format -eq 'Html') {
+            foreach ($flow in $videoCoverage.Flows) {
+                foreach ($reference in @($flow.Evidence) + @($flow.MediaRanges)) {
+                    if ($null -ne $reference) { Assert-LocalPath $reference.Path }
+                }
+            }
+        }
         $lines.Add((ConvertTo-PtVideoCoverageReport $videoCoverage))
         if(@($videoCoverage.BlockerHistory).Count){
             $lines.Add("**Video blocker history**: $(@($videoCoverage.BlockerHistory).Count) recorded dispositions. $(Link 'Complete history' $DetailsName 'video-capture-blocker-history'). Produced coverage supersedes a blocker without erasing it.")
@@ -465,5 +483,247 @@ function ConvertTo-PtVerificationSummary {
     $lines.Add('')
     $lines.Add("$(Link 'Full retrospective' $DetailsName 'retrospective'). Both this review and the exhaustive details are integrity-covered exports; this renderer does not validate files or change recorded judgments.")
     $lines.Add('')
-    return ($lines -join "`n")
+    $markdown = $lines -join "`n"
+    if ($Format -eq 'Markdown') { return $markdown }
+
+    function Encode-Html([AllowNull()][string]$Text) { [Net.WebUtility]::HtmlEncode($Text) }
+    function Fragment([string]$Text) {
+        if (-not $Text) { return '' }
+        # Only our generated, escaped Markdown is converted, never raw recorded text.
+        (ConvertFrom-Markdown -InputObject $Text -ErrorAction Stop).Html
+    }
+    function Badge([string]$Verdict) {
+        $class = switch ($Verdict) { 'PASS' {'pass'} 'FAIL' {'fail'} 'BLOCKED' {'blocked'} default {'other'} }
+        "<span class=`"badge $class`">$(Encode-Html $Verdict)</span>"
+    }
+    function Anchor([string]$Prefix, [string]$Id) {
+        # UTF-8 hex is injective and safe as both an HTML ID and URL fragment.
+        $Prefix + ([BitConverter]::ToString([Text.Encoding]::UTF8.GetBytes($Id)).Replace('-','').ToLowerInvariant())
+    }
+    $sections = @{}
+    $headings = [regex]::Matches($markdown, '(?m)^## ([^\r\n]+)\r?$')
+    for ($i = 0; $i -lt $headings.Count; $i++) {
+        $start = $headings[$i].Index + $headings[$i].Length
+        $end = if ($i + 1 -lt $headings.Count) { $headings[$i + 1].Index } else { $markdown.Length }
+        $sections[$headings[$i].Groups[1].Value] = $markdown.Substring($start, $end - $start).Trim()
+    }
+    $html = [Collections.Generic.List[string]]::new()
+    $html.Add(@'
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+'@)
+    $html.Add("<title>$(Encode-Html $metadata.Module) - Verification report</title>")
+    $html.Add(@'
+<style>
+:root { font-family:"Segoe UI",Arial,sans-serif; color:#203047; background:#f3f6fa; --line:#d7e1ed; --muted:#596c83; --blue:#005eb8; }
+* { box-sizing:border-box; } body { margin:0; } [hidden] { display:none!important; }
+a { color:var(--blue); text-underline-offset:3px; } button,input,select { font:inherit; }
+button,summary { cursor:pointer; } :focus-visible { outline:3px solid #0074d9; outline-offset:3px; }
+h1,h2,h3,p { margin:0; } h1 { font-size:clamp(32px,4vw,52px); line-height:1.15; letter-spacing:-.035em; }
+h2 { font-size:28px; margin-bottom:16px; } h3 { font-size:19px; } p { line-height:1.5; }
+code { font-family:Consolas,monospace; overflow-wrap:anywhere; font-size:.9em; }
+.topbar { background:#0e233e; color:white; padding:14px 24px; font-size:14px; }
+main { max-width:1280px; margin:auto; padding:30px; } section { margin-bottom:30px; scroll-margin-top:75px; }
+.lead { margin:12px 0 20px; color:var(--muted); overflow-wrap:anywhere; }
+.metrics { display:grid; grid-template-columns:repeat(4,1fr); gap:14px; margin:20px 0; }
+.metric,.decision,.panel,details.case { background:white; border:1px solid var(--line); border-radius:12px; }
+.metric { padding:16px 20px; border-top:3px solid #7890aa; } .metric strong { display:block; font-size:36px; }
+.metric span,.muted { color:var(--muted); } .decision { padding:20px; border-left:5px solid var(--blue); }
+.decision h2 { margin-bottom:10px; font-size:24px; } .decision li { margin-top:7px; overflow-wrap:anywhere; }
+.badge { display:inline-block; border:1px solid; border-radius:5px; padding:4px 8px; font-size:12px; font-weight:700; white-space:nowrap; }
+.pass { color:#146c4c; background:#eaf7ef; border-color:#b8ddc8; }
+.fail { color:#a32637; background:#fcebf0; border-color:#e8b6c1; }
+.blocked { color:#82540b; background:#fff3d8; border-color:#e5ca8a; }
+.other { color:#536179; background:#edf2f7; border-color:#ccd7e4; }
+.warning { padding:14px; margin:12px 0; border-left:4px solid #b87b19; background:#fff3d8; }
+nav { position:sticky; top:0; z-index:1; display:flex; flex-wrap:wrap; gap:12px 24px; padding:15px 0; margin:20px 0 30px; background:#f3f6fa; border-bottom:1px solid var(--line); }
+nav a { text-decoration:none; font-weight:600; } .panel { padding:20px; overflow-wrap:anywhere; }
+.table-wrap { overflow:auto; border:1px solid var(--line); border-radius:10px; background:white; }
+table { width:100%; border-collapse:collapse; } th { background:#eaf0f7; text-align:left; }
+th,td { padding:12px 14px; border-bottom:1px solid var(--line); vertical-align:top; line-height:1.45; font-size:14px; }
+td { overflow-wrap:anywhere; } .coverage th:first-child { width:42%; } .coverage small { display:block; color:var(--muted); margin-top:5px; }
+.controls { display:flex; flex-wrap:wrap; gap:12px; align-items:center; margin:16px 0; }
+.controls input,.controls select,.controls button { border:1px solid #aebfd3; border-radius:6px; padding:8px 10px; background:white; color:#203047; }
+.controls input { min-width:180px; flex:1; } .controls label { font-size:14px; }
+#filter-status { color:var(--muted); margin:12px 0; } details.case { margin:12px 0; scroll-margin-top:80px; }
+details.case>summary { display:flex; align-items:center; flex-wrap:wrap; gap:12px; padding:18px; list-style:none; }
+details.case>summary::before { content:"+"; font-size:22px; color:var(--blue); } details.case[open]>summary::before { content:"-"; }
+.case-title { flex:1; min-width:180px; font-weight:650; } .case-count { color:var(--muted); font-size:13px; }
+.case-body { padding:20px; border-top:1px solid var(--line); } .case-body>p { margin:10px 0; }
+.claim { white-space:pre-wrap; padding:14px; background:#f4f7fb; border-radius:8px; font-size:14px; overflow-wrap:anywhere; }
+.assertion { border-top:1px solid var(--line); margin-top:18px; padding-top:18px; scroll-margin-top:80px; }
+.assertion header { display:flex; align-items:center; flex-wrap:wrap; gap:12px; margin-bottom:12px; }
+.assertion dl { display:grid; grid-template-columns:110px minmax(0,1fr); gap:8px 14px; font-size:14px; line-height:1.5; }
+dt { color:var(--muted); font-weight:600; } dd { margin:0; white-space:pre-wrap; overflow-wrap:anywhere; }
+.evidence { font-size:14px; line-height:1.6; overflow-wrap:anywhere; } .evidence p { margin:8px 0; }
+.origin { color:var(--muted); font-size:12px; margin-top:10px; } .supplement { margin-bottom:18px; }
+.supplement>summary { font-size:20px; font-weight:650; padding:16px 0; }
+.panel p,.panel ul { margin-bottom:12px; } .panel table { margin:14px 0; }
+footer { padding-top:20px; border-top:1px solid var(--line); color:var(--muted); font-size:13px; }
+@media(max-width:760px) {
+main { padding:22px 16px; } .metrics { grid-template-columns:repeat(2,1fr); } .metric { padding:14px; }
+.metric strong { font-size:30px; } nav { position:static; } .coverage { min-width:600px; }
+.assertion dl { grid-template-columns:1fr; } .case-body { padding:16px; } .panel { overflow:auto; }
+}
+@media print {
+nav,.controls,#filter-status { display:none!important; } body { background:white; } main { max-width:none; padding:0; }
+.assertion { break-inside:avoid; } details.case,.supplement { overflow:visible; }
+}
+</style></head><body>
+<header class="topbar">PowerToys / Verification report</header><main>
+<section id="overview">
+'@)
+    $html.Add("<h1>$(Encode-Html $metadata.Module)</h1><p class=`"lead`">Scenario $(Encode-Html $metadata.Scenario) &middot; $(Encode-Html $metadata.Bits)</p>")
+    if ($created) { $html.Add("<p class=`"muted`">Recorded at $(Encode-Html $created)</p>") }
+    if ($metadata.Scenario -eq 'InfrastructureAcceptance') {
+        $html.Add('<p class="warning"><strong>SYNTHETIC INFRASTRUCTURE ACCEPTANCE ONLY. Not a product signoff.</strong></p>')
+    }
+    if (-not (Get-Field $State 'Completion')) { $html.Add('<p class="warning">Partial run: execution or closeout is unfinished.</p>') }
+    $children = @($items | ForEach-Object Assertions)
+    $html.Add('<div class="metrics" aria-label="Assertion totals">')
+    foreach ($verdict in 'PASS','FAIL','BLOCKED','NOT-OBSERVED') {
+        $count = @($children | Where-Object Verdict -eq $verdict).Count
+        $html.Add("<div class=`"metric`"><strong data-count=`"$verdict`">$count</strong><span>assertions $(Encode-Html $verdict)</span></div>")
+    }
+    $html.Add('</div><div class="decision">')
+    $html.Add("<h2>Sign-off: $(Encode-Html $State.Signoff)</h2><p>$($items.Count) checklist items &middot; $($children.Count) assertions &middot; Current restoration: $(Badge $restorationStatus)</p>")
+    $html.Add("<p>Failing items: product $product; checklist $checklist; other $other.</p>")
+    if ($reasons.Count) {
+        $html.Add('<ul aria-label="Recorded signoff reasons">')
+        foreach ($reason in $reasons) { $html.Add("<li>$(Encode-Html $reason)</li>") }
+        $html.Add('</ul>')
+    } else { $html.Add('<p>No sign-off reasons supplied.</p>') }
+    $html.Add('<p><a href="#coverage">Review coverage</a> &middot; <a href="#assertions" data-show-attention>Inspect failures and gaps</a></p></div></section>')
+    $html.Add('<nav aria-label="Report sections"><a href="#overview">Overview</a><a href="#coverage">Coverage</a><a href="#assertions">Assertions</a><a href="#restoration">Restoration</a><a href="#run-details">Run details</a></nav>')
+    $html.Add('<section id="coverage"><h2>Coverage</h2><div class="table-wrap"><table class="coverage"><thead><tr><th scope="col">Checklist item</th><th scope="col">Verdict</th><th scope="col">Assertions passed</th><th scope="col">Category</th></tr></thead><tbody>')
+    foreach ($item in $items) {
+        $presentation = Get-ChecklistPresentation $item
+        $title = if ($presentation) { $presentation.Title } else { $item.Description }
+        $anchor = Anchor 'case-' $item.Id
+        $count = @($item.Assertions | Where-Object Verdict -eq 'PASS').Count
+        $html.Add("<tr><td><a href=`"#$anchor`">$(Encode-Html $title)</a><small>$(Encode-Html $item.Id)</small></td><td>$(Badge $item.Verdict)</td><td>$count / $(@($item.Assertions).Count)</td><td>$(Encode-Html $item.Category)</td></tr>")
+    }
+    $html.Add('</tbody></table></div></section><section id="assertions"><h2>Assertions</h2>')
+    $html.Add(@'
+<div class="controls" hidden>
+<label for="search">Search</label><input id="search" type="search" placeholder="Item, assertion or observation">
+<label for="verdict">Verdict</label><select id="verdict"><option value="all">All</option><option value="attention">Failures and gaps</option><option>PASS</option><option>FAIL</option><option>BLOCKED</option><option>NOT-OBSERVED</option></select>
+<button type="button" id="expand-all">Expand visible</button><button type="button" id="collapse-all">Collapse all</button>
+</div><p id="filter-status" role="status" hidden></p>
+'@)
+    foreach ($item in $items) {
+        $presentation = Get-ChecklistPresentation $item
+        $title = if ($presentation) { $presentation.Title } else { $item.Description }
+        $description = if ($presentation) { $presentation.Context } else { $item.Description }
+        $anchor = Anchor 'case-' $item.Id
+        $statuses = (@($item.Verdict) + @($item.Assertions | ForEach-Object Verdict) | Select-Object -Unique) -join ' '
+        $html.Add("<details class=`"case`" id=`"$anchor`" data-statuses=`"$(Encode-Html $statuses)`" data-item-id=`"$(Encode-Html $item.Id)`"><summary>$(Badge $item.Verdict)<span class=`"case-title`">$(Encode-Html $title)</span><span class=`"case-count`">$(@($item.Assertions | Where-Object Verdict -eq 'PASS').Count) / $(@($item.Assertions).Count) passed</span></summary><div class=`"case-body`">")
+        if ($description) { $html.Add("<div class=`"claim`">$(Encode-Html $description)</div>") }
+        $html.Add("<p><strong>$(Encode-Html $item.Id)</strong> &middot; Category: $(Encode-Html $item.Category); Admin: $(Encode-Html $item.Admin); Clarity: $(Encode-Html $item.Clarity)</p>")
+        if (Get-Field $item 'Reason') { $html.Add("<p>$(Encode-Html $item.Reason)</p>") }
+        foreach ($issue in @(Get-Field $item 'Issues')) { if ($issue) { $html.Add("<p>Coverage note: $(Encode-Html $issue)</p>") } }
+        $html.Add((Fragment (Link 'Full trace and all evidence' $DetailsName "item-$($item.Id)")))
+        foreach ($child in $item.Assertions) {
+            $childAnchor = Anchor 'assertion-' "$($item.Id)/$($child.Id)"
+            $expected = if ($presentation) { $presentation.Assertions[$child.Id] } else { $child.Description }
+            $html.Add("<article class=`"assertion`" id=`"$childAnchor`" data-assertion-id=`"$(Encode-Html $child.Id)`" data-verdict=`"$(Encode-Html $child.Verdict)`"><header>$(Badge $child.Verdict)<a href=`"#$childAnchor`"><code>$(Encode-Html $child.Id)</code></a></header>")
+            $html.Add("<dl><dt>Expected</dt><dd class=`"expected`">$(Encode-Html $expected)</dd><dt>Actual / reason</dt><dd class=`"actual`">$(Encode-Html $child.Reason)</dd><dt>Category</dt><dd>$(Encode-Html $child.Category)</dd></dl>")
+            if ((Get-Field $child 'Required') -ceq $false) { $html.Add('<p>Legacy metadata: Required=false.</p>') }
+            $html.Add('<div class="evidence">' + (Fragment (Evidence-Links (Get-Field $child 'Evidence') (Get-Field $child 'MediaRanges'))) + '</div>')
+            $sequence = Get-Field $child 'Sequence'
+            $observed = Get-Field $child 'ObservationSequence'
+            if ($sequence) { $html.Add("<p class=`"origin`">Normal judgment $(Encode-Html $sequence); see the item trace for its original attempt.</p>") }
+            elseif ($observed) { $html.Add("<p class=`"origin`">Normal observation $(Encode-Html $observed) (awaiting review).</p>") }
+            $html.Add('</article>')
+        }
+        if (Get-Field $item 'Caveats') { $html.Add("<p>Caveats: $(Encode-Html $item.Caveats)</p>") }
+        $html.Add('</div></details>')
+    }
+    $html.Add('</section>')
+    if ($sections.ContainsKey('PR video coverage')) {
+        $html.Add('<section id="video-coverage"><h2>PR video coverage</h2><div class="panel">' + (Fragment $sections['PR video coverage']) + '</div></section>')
+    }
+    $html.Add('<section id="restoration"><h2>Restoration</h2><div class="panel">' + (Fragment $sections['Cleanup performed']) + '</div></section>')
+    $html.Add('<section id="run-details"><h2>Run details</h2>')
+    foreach ($section in @(
+        @{ Key='Summary'; Title='Run context and history'; Id='run-context' },
+        @{ Key='Execution statistics'; Title='Execution statistics'; Id='statistics' },
+        @{ Key='Retrospective'; Title='Retrospective'; Id='retrospective' }
+    )) {
+        $body = if ($sections.ContainsKey($section.Key)) { Fragment $sections[$section.Key] } else { '<p>Unavailable in the supplied state; no counts were inferred.</p>' }
+        $html.Add("<details class=`"supplement`" id=`"$($section.Id)`"><summary>$($section.Title)</summary><div class=`"panel`">$body</div></details>")
+    }
+    $html.Add('</section><footer>' + (Fragment ((Link 'Full execution trace' $DetailsName) + ' | ' + (Link 'Structured results' $ResultsName) + ' | ' + (Link 'Integrity manifest' $ManifestName))) + '</footer></main>')
+    $html.Add(@'
+<script>
+(() => {
+  "use strict";
+  const cases = [...document.querySelectorAll("details.case")];
+  const search = document.getElementById("search");
+  const verdict = document.getElementById("verdict");
+  const status = document.getElementById("filter-status");
+  const text = new Map(cases.map(item => [item, item.textContent.toLowerCase()]));
+  document.querySelector(".controls").hidden = false;
+  status.hidden = false;
+  function filter() {
+    const query = search.value.trim().toLowerCase();
+    let visible = 0;
+    cases.forEach(item => {
+      const statuses = item.dataset.statuses.split(" ");
+      const match = verdict.value === "all" || (verdict.value === "attention"
+        ? statuses.some(value => value !== "PASS") : statuses.includes(verdict.value));
+      item.hidden = !match || !text.get(item).includes(query);
+      if (!item.hidden) visible++;
+    });
+    status.textContent = `${visible} of ${cases.length} checklist items shown. Filters match item and child verdicts; each expanded item retains all its assertions.`;
+  }
+  function reveal() {
+    let id;
+    try { id = decodeURIComponent(location.hash.slice(1)); } catch { return; }
+    const target = document.getElementById(id);
+    if (!target) return;
+    const item = target.closest("details.case");
+    if (item) { search.value = ""; verdict.value = "all"; filter(); item.open = true; }
+    if (target.matches("details")) target.open = true;
+    target.scrollIntoView({block:"start"});
+  }
+  search.addEventListener("input", filter);
+  verdict.addEventListener("change", filter);
+  document.getElementById("expand-all").addEventListener("click", () => cases.forEach(item => { if (!item.hidden) item.open = true; }));
+  document.getElementById("collapse-all").addEventListener("click", () => cases.forEach(item => { item.open = false; }));
+  document.querySelector("[data-show-attention]").addEventListener("click", () => { search.value = ""; verdict.value = "attention"; filter(); });
+  document.addEventListener("click", event => {
+    const link = event.target.closest("a[href^='#']");
+    if (link && link.hash === location.hash) reveal();
+  });
+  window.addEventListener("hashchange", reveal);
+  let printState;
+  window.addEventListener("beforeprint", () => {
+    printState = [...document.querySelectorAll("details")].map(item => ({item, open:item.open, hidden:item.hidden}));
+    printState.forEach(({item}) => { item.open = true; item.hidden = false; });
+  });
+  window.addEventListener("afterprint", () => {
+    if (printState) printState.forEach(({item,open,hidden}) => { item.open = open; item.hidden = hidden; });
+  });
+  filter();
+  if (location.hash) reveal();
+})();
+</script></body></html>
+'@)
+    return $html -join "`n"
+}
+
+function ConvertTo-PtVerificationHtml {
+    [CmdletBinding()]
+    [OutputType([string])]
+    param(
+        [Parameter(Mandatory)]$State,
+        [Parameter(Mandatory)][string]$DetailsName,
+        [Parameter(Mandatory)][string]$ResultsName,
+        [Parameter(Mandatory)][string]$ManifestName
+    )
+    ConvertTo-PtVerificationSummary @PSBoundParameters -Format Html
 }

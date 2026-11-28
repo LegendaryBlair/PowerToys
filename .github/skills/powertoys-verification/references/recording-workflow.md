@@ -342,7 +342,7 @@ that return objects are noted below; mutation-only functions emit no success out
 | `Add-PtVerificationRestoration -Attempt -Verdict -Reason [-Evidence]` | Only a Normal Cleanup context can record restoration. PASS requires fresh registered `Restoration` evidence. Final acceptance uses the latest complete cleanup scope; historical failures remain visible. |
 | `Add-PtVerificationArtifactBundle -Attempt -Path -Name -Description [-StepId] [-Synthetic] [-MaxFiles] [-MaxBytes]` | Copies a quiescent directory under one unique run-owned root, preserving internal paths and registering every file as `Evidence`. Returns `Path` (canonical run-relative root) and `Files`; use those paths, not the unregistered source tree. Unsafe names/links and limit violations are rejected, not renamed. |
 | `Export-PtVerificationReport -Run` | Writes uniquely named compact report/full details/results/manifest/journal snapshot without completing the run. Returns Report, Details, Results, Manifest and Signoff. |
-| `Complete-PtVerificationRun -Run -Retrospective` / `-NoFriction` | Validates evidence, explicitly ends the run, writes `report.md`, `details.md`, `results.json`, `artifact-manifest.json`; returns export paths and Signoff. May finalize a **WITHHELD** run. |
+| `Complete-PtVerificationRun -Run -Retrospective` / `-NoFriction` | Validates evidence, explicitly ends the run, writes `report.html`, `details.md`, `results.json`, `artifact-manifest.json`; returns export paths and Signoff. May finalize a **WITHHELD** run. |
 | `Export-PtVerificationReport -Run -Final` | Final export only after recorded completion; refuses to overwrite any final file. Useful if completion was recorded but no final files were written. |
 | `Test-PtVerificationArchive -Workspace [-ManifestName]` | Replays the recorded journal and verifies required manifest coverage, relative paths, every file's size/SHA256 and input snapshots. Throws on invalidity; returns Valid, RunId, FileCount and Signoff. |
 
@@ -626,7 +626,7 @@ controlling new actions or rewriting archives. Cleanup has separate arguments an
 on action/recording failure; an action returning successfully never proves restoration.
 
 The fixed report includes an operation-status/event table in `details.md` and a short
-link in `report.md`. A pending or possibly executed invocation with missing completion
+link in `report.html`. A pending or possibly executed invocation with missing completion
 evidence withholds signoff, but never locks other invocations by label. A known
 pre-execution error does not become an unknown action. A completed driver error does not
 prove other operations unavailable; record the actual affected coverage rather than
@@ -681,7 +681,8 @@ Execute an external extractor with `Invoke-PtVerificationStep -ScriptFile`, or r
 exact source as evidence; a recorded wrapper alone does not freeze the called script.
 `Get-PtReportState` loads the latest registered statistics JSON with hash/run-ID validation;
 exported `results.json` includes that data as `ExecutionStatistics`. The pure compact renderer
-uses it to put module totals, tool distribution and case tables **inside `report.md`**.
+uses it to put module totals, tool distribution and case tables **inside `report.html`**,
+under expandable Execution statistics.
 A separate `statistics.md` is unnecessary. Normal archive validation covers both the JSON
 artifact and report bytes; earlier sealed reports are not retroactively edited.
 
@@ -782,7 +783,7 @@ ordinary return objects with strings, and caller context is restored on exceptio
 
 Markdown uses encoded code spans for unsafe command characters and `<br>` for line
 breaks; its adjacent raw-command link is authoritative for exact copy/paste. Long scripts
-link their snapshots in `details.md`. `report.md` is the compact review view: every item and
+link their snapshots in `details.md`. `report.html` is the primary review view: every item and
 child remains visible, with key evidence and a link to the complete trace. `results.json`
 retains exact unescaped strings and every observation,
 including unobserved children of a failed item. The fixed report is rendered from records,

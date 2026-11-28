@@ -469,8 +469,8 @@ Use two explicit artifacts, not one archive that is edited after hashing:
 | Reviewed delivery bundle | Only approved material, with redaction/presentation changes explicitly identified. Record each delivered relative path, length/hash, source path/hash when applicable, transformation/exclusion reason and source-archive identity. Validate this separate delivery manifest, not unchanged canonical hashes against changed files. |
 
 Register video/bundle observations during the producing Normal attempt. Use the existing
-exporter for canonical `report.md`, `details.md`, `results.json` and the artifact manifest;
-do not replace verdict generation. An HTML review page is a derived presentation.
+exporter for canonical `report.html`, `details.md`, `results.json` and the artifact manifest;
+do not replace verdict generation. A separately curated/redacted review page is a derived presentation.
 Delivery edits can combine authentic, identity-matched footage from multiple recorded
 flows/sessions, with source hashes, time mapping and differences disclosed. They do not
 create new live observations or turn historical/Diagnostic evidence into a fresh PASS.

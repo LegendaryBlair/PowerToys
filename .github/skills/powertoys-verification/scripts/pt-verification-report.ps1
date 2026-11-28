@@ -1825,7 +1825,7 @@ function Export-PtVerificationReport {
     param([Parameter(Mandatory)]$Run, [switch]$Final)
     $token = [Guid]::NewGuid().ToString('N')
     $prefix = if ($Final) { '' } else { "partial-$token-" }
-    $reportName = "${prefix}report.md"
+    $reportName = "${prefix}report.html"
     $detailsName = "${prefix}details.md"
     $resultsName = "${prefix}results.json"
     $manifestName = "${prefix}artifact-manifest.json"
@@ -1990,8 +1990,8 @@ function Export-PtVerificationReport {
         # Results/report are leaves; the manifest hashes them, never itself or another manifest.
         Write-PtReportText (Resolve-PtReportPath $Run $resultsName) (ConvertTo-Json -InputObject $state -Depth 45)
         Write-PtReportText (Resolve-PtReportPath $Run $detailsName) ($lines -join "`n")
-        if (-not (Get-Command ConvertTo-PtVerificationSummary -ErrorAction Ignore)) { . "$PSScriptRoot\pt-verification-render.ps1" }
-        $summary = ConvertTo-PtVerificationSummary -State $state -DetailsName $detailsName -ResultsName $resultsName -ManifestName $manifestName
+        if (-not (Get-Command ConvertTo-PtVerificationHtml -ErrorAction Ignore)) { . "$PSScriptRoot\pt-verification-render.ps1" }
+        $summary = ConvertTo-PtVerificationHtml -State $state -DetailsName $detailsName -ResultsName $resultsName -ManifestName $manifestName
         Write-PtReportText (Resolve-PtReportPath $Run $reportName) $summary
         if (-not $Final) {
             Write-PtReportFile (Resolve-PtReportPath $Run $journalName) ([IO.File]::ReadAllBytes((Resolve-PtReportPath $Run $Run.JournalName)))
@@ -2038,11 +2038,9 @@ function Complete-PtVerificationRun {
     }
     try {
         $state=Get-PtReportState $Run
-        if($state.ExecutionStatistics){
-            if(-not (Get-Command ConvertTo-PtVerificationSummary -ErrorAction Ignore)){. "$PSScriptRoot\pt-verification-render.ps1"}
-            ConvertTo-PtVerificationSummary -State $state -DetailsName details.md -ResultsName results.json `
-                -ManifestName artifact-manifest.json|Out-Null
-        }
+        if(-not (Get-Command ConvertTo-PtVerificationHtml -ErrorAction Ignore)){. "$PSScriptRoot\pt-verification-render.ps1"}
+        ConvertTo-PtVerificationHtml -State $state -DetailsName details.md -ResultsName results.json `
+            -ManifestName artifact-manifest.json|Out-Null
     }
     catch {
         $original = $_

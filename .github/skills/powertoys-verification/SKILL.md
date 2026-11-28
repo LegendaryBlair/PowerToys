@@ -45,7 +45,7 @@ or concretely blocked. Screenshots supplement video; they do not silently replac
 4. **`references/modules/<module>.md` IF IT EXISTS** — per-module entry-paths, item-by-item recipes, common BLOCKED traps, fixture lists, source citations. **Always check `references/modules/` first.** If no profile exists, use this skill plus source/runtime discovery; keep findings in the run artifacts instead of automatically creating a profile.
 5. **`references/explorer-context-menu-flow.md` IF your module registers an Explorer right-click entry** (PowerRename, File Locksmith, Image Resizer, New+, Preview Pane, RegistryPreview) — shared synthetic-right-click + UIA-invoke + multi-file-selection flow + module-caption table. Helper: `scripts/pt-explorer-contextmenu.ps1`.
 6. **`references/pre-flight.md`** — pre-flight checks, bootstrap snippet, state-hygiene cleanup, final wrap-up, hard rules.
-7. **`references/reporting-format.md`** — per-item table template, top-of-report summary, step-table rules, anti-patterns, worked example.
+7. **`references/reporting-format.md`** — HTML overview, coverage and expandable assertions; full-trace step tables, statistics and retrospective.
 8. **`references/environment-setup.md`** — RDP/sleep/screensaver/session-attachment gotchas. Cite in BLK-ENV verdicts.
 9. **`references/release-checklist/<module>.md` — SCENARIO A ONLY** — the supplied checklist for the module under test (one file per module; see `references/release-checklist/index.md`). Each item carries `[ADMIN: …]` + `[CLARITY: …]` metadata. **This file IS the set of items to verify.** For B the checklist is derived from the PR(s) instead (see the scenario doc).
 
@@ -86,7 +86,7 @@ or concretely blocked. Screenshots supplement video; they do not silently replac
 | `scripts/pt-verification-report.ps1` | Thin case lifecycle, incremental `Get-PtVerificationReview`, concise observations with raw-detail attachments, shared source snapshots, compact report plus complete details. Full integrity checks remain in export/archive validation. Read [recording workflow](references/recording-workflow.md) before discovery. |
 | `scripts/pt-agent-statistics.ps1` | Read one declared session log and produce/register existing-schema agent statistics: overlapping entry calls, explicit attribution, outer case metrics and wait unions, without exposing payloads. Use the [template example](references/recording-workflow.md#minimal-template-composition), not a run-local extractor. |
 | `scripts/pt-verification-operation.ps1` | Keyless recorded Drive/Observe/Record calls, unique invocation IDs, original errors and cleanup attempts. No label locks, cumulative limits or automatic retries; uncertain invocation evidence remains visible without becoming execution permission. See [operation boundaries](references/operation-boundaries.md). |
-| `scripts/pt-verification-render.ps1` | Read-only compact report rendering; complete commands remain in `details.md`. |
+| `scripts/pt-verification-render.ps1` | Read-only HTML review rendering (`report.html`); complete commands remain in `details.md`. Legacy Markdown rendering remains available. |
 | `scripts/pt-cmdpal-recycle.ps1` | Retired compatibility entry points: fail without product access. Use scoped shared UIA/input tools and explicit authorized recovery, not automatic CmdPal recycling. |
 | `scripts/pt-admin-probe.ps1` | `Test-PtAdmin`, `Test-ProcessElevated`, `Test-PtRunnerAdmin` — TokenElevation probes to verify your session and the PT runner have the right elevation for the test. |
 | `scripts/pt-clipboard-diff.ps1` | `Get-PtClipboardFormats`, `Compare-PtClipboardFormatDiff`, `Set-PtClipboardRich` — multi-format clipboard inspection for Advanced Paste tests. |
@@ -313,7 +313,10 @@ Different failure reasons stay distinct because each drives a different remediat
 
 **See `references/reporting-format.md` for the full template** and use the fixed recorder/exporter
 in [recording-workflow.md](references/recording-workflow.md), rather than writing a new generator
-per run. This includes mandatory **§G Retrospective**, with source, severity, cost and a concrete
+per run. New exports produce **`report.html`**: overview, coverage and expandable assertions,
+followed by restoration and expandable run details. Use its search, verdict filters and
+assertion links for review; keep complete evidence and commands in `details.md` and JSON.
+No manually curated visual gallery is required. This includes mandatory **§G Retrospective**, with source, severity, cost and a concrete
 fix for every friction, or an explicit `Everything was smooth — no friction encountered.`
 
 For Scenario B visual/UX claims, **produce reviewed video**, including static UI changes.
@@ -330,7 +333,8 @@ Every executing agent must also produce the
 after Task 1 (verification plus cleanup), extract a fixed event/time range from its own
 session log and correlate explicit case IDs with the verification journal. Produce
 `statistics.json` with **agent tool-type counts** and per-case attempts, outer driver time,
-span and driver errors. The fixed exporter renders these tables **inline in `report.md`**;
+span and driver errors. The fixed exporter renders these tables **inline in `report.html`**
+under expandable Execution statistics;
 do not replace them with a separate Markdown link or all-zero winapp/helper columns.
 **Do not count script-internal calls or expand loops.** Task 2's extraction/report work is
 excluded even though the same session is still running. State unavailable/unassigned data,

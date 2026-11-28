@@ -160,8 +160,8 @@ function Invoke-PtVerificationReportAcceptance {
         })
         Require ($export.Signoff -eq 'WITHHELD' -and (Get-PtReportState $run).Items[0].Verdict -eq 'PASS') 'Missing/blocked video did not independently hold signoff'
         $report=[IO.File]::ReadAllText($export.Report)
-        Require ($report.Contains('PR video coverage') -and $report.Contains('**Blocked**') -and -not $report.Contains('<tag>')) 'Video coverage/escaping missing in compact report'
-        Require ($report.Contains('owner&#39;s capture') -and -not $report.Contains('owner&&#35;39;s')) 'Video blocker text was double-escaped'
+        Require ($report.Contains('PR video coverage') -and $report.Contains('<strong>Blocked</strong>') -and -not $report.Contains('<tag>')) 'Video coverage/escaping missing in compact report'
+        Require ([Net.WebUtility]::HtmlDecode($report).Contains("owner's capture") -and -not $report.Contains('owner&&#35;39;s')) 'Video blocker text was double-escaped'
         Require ([IO.File]::ReadAllText($export.Details).Contains('Video capture blocker history')) 'Detailed blocker history missing'
     }
 
@@ -738,7 +738,7 @@ Invoke-PtVerificationStep `$attempt -Name interruption -Command '[Environment]::
         $export = Complete-PtVerificationRun $run -NoFriction
         Require ($export.Signoff -eq 'APPROVED') 'Video-only visible evidence did not pass'
         Require (@((Get-PtReportState $run).References | Where-Object Kind -eq 'Screenshot').Count -eq 0) 'Test accidentally relied on a screenshot'
-        Require ([IO.File]::ReadAllText($export.Report).Contains('[Video (synthetic)]')) 'Compact report hid the video'
+        Require ([IO.File]::ReadAllText($export.Report).Contains('>Video (synthetic)</a>')) 'Compact report hid the video'
         Require ([IO.File]::ReadAllText($export.Details).Contains('video:')) 'Details omitted the video label'
         Require ($media.Bundle.Files.Count -eq 4) 'Bundle did not register every file'
         $movedPath = "$Workspace\video-relocated"
@@ -805,7 +805,7 @@ Invoke-PtVerificationStep `$attempt -Name interruption -Command '[Environment]::
         $report=[IO.File]::ReadAllText($export.Report)
         Require ([regex]::Matches($report,'#t=0\.1,0\.45').Count -eq 12) 'Before time links were lost'
         Require ([regex]::Matches($report,'#t=0\.5,0\.9').Count -eq 12) 'After time links were lost'
-        Require (-not $report.Contains('[unsafe](url)')) 'Media labels injected Markdown'
+        Require (-not $report.Contains('href="url"')) 'Media labels injected an HTML link'
         Require ([IO.File]::ReadAllText($export.Details).Contains('#t=0.1,0.45')) 'Detailed report lost ranges'
         Move-Item $run.Workspace "$Workspace\media-ranges-moved"
         Require (Test-PtVerificationArchive "$Workspace\media-ranges-moved").Valid 'Range links broke archive relocation'
@@ -1004,7 +1004,7 @@ Invoke-PtVerificationStep `$attempt -Name interruption -Command '[Environment]::
         [IO.File]::WriteAllText("$($run.Workspace)\inputs\skill.txt", 'corrupt')
         Reject { Complete-PtVerificationRun $run -NoFriction } 'Changed evidence'
         Require (@(Get-ChildItem $run.Workspace -Filter 'finalization-failure-*.txt').Count -eq 1) 'Finalization failure lost persistent error'
-        Require (-not (Test-Path "$($run.Workspace)\report.md")) 'Invalid final report was produced'
+        Require (-not (Test-Path "$($run.Workspace)\report.html")) 'Invalid final report was produced'
         Require (@(Read-PtReportEvents $run | Where-Object Type -eq 'RunCompleted').Count -eq 0) 'Corrupt run was marked complete'
     }
 

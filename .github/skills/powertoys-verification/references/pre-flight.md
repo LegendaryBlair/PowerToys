@@ -175,7 +175,7 @@ files/registry values the case owned; never remove whole policy trees as a clean
    operations settle, pin the Task 1 session-log cutoff. The same agent reads that bounded
    history to produce `statistics.json`: group direct agent requests by tool type, and use
    outer case steps for attempts, driver duration, span and errors. Do not count nested
-   helper calls or loop iterations. The fixed exporter displays these tables in `report.md`.
+   helper calls or loop iterations. The fixed exporter displays these tables in `report.html`.
    Exclude Task 2
    statistics/report work, retain case attribution gaps, and never invent missing counts.
    Register the JSON through the reporting-only Diagnostic step or the template's
@@ -188,7 +188,7 @@ files/registry values the case owned; never remove whole policy trees as a clean
    # Use -NoFriction instead only when explicitly justified.
    Test-PtVerificationArchive -Workspace $workspace
    ```
-   The exporter generates compact `report.md`, complete `details.md` and machine-readable results,
+   The exporter generates readable `report.html`, complete `details.md` and machine-readable results,
    and rejects missing/changed evidence. Historical cleanup failures and the latest restoration
    receipts are shown separately; the overall signoff gate remains conservative.
    Use `Export-PtVerificationReport` for an interrupted/partial run; do not erase its failed steps.

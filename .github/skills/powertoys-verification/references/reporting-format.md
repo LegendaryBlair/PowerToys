@@ -1,7 +1,7 @@
 # Reporting format
 
 This doc defines the **required** report shape for every per-module verification run.
-`report.md` is the concise human review view; `details.md` retains the exhaustive, reproducible
+`report.html` is the primary human review view; `details.md` retains the exhaustive, reproducible
 trace modeled on `PR-validation\Round1\PR-47211-validation\report.md`. Compact presentation
 never removes registered assertions, changes verdicts, or replaces the detailed record.
 
@@ -25,11 +25,31 @@ Operations have no label-based locks or cumulative limits. Pending/uncertain inv
 evidence can withhold signoff without prohibiting later actions by label. Old limit
 policies and stops remain historical evidence, never active execution rules.
 
-## Compact review and exhaustive details
+## HTML review and exhaustive details
+
+Use the AOT-style reading order: **Overview -> Coverage -> Assertions -> Restoration**.
+The overview shows recorded signoff, exact BITS, assertion totals and outstanding reasons.
+Coverage links each checklist item to its expandable assertion group. Each assertion keeps
+its expected condition, actual/reason, category, verdict, evidence links and original judgment
+identity. Search and verdict filters match both item and child verdicts; they never discard
+children inside a matching item. A deep link clears filters and opens its containing group.
+
+Keep **Run context and history**, **Execution statistics** and **Retrospective** in expandable
+sections below the main review. They remain inline, not separate mandatory pages. Exact
+commands, repeated discovery output and complete historical evidence stay in `details.md`.
+Native HTML details and all evidence links work without JavaScript; search/filter controls
+are progressive enhancements. Printing includes all assertion groups, even when filtered.
+
+There is no required screenshot gallery or random highlight selection. Evidence is linked
+from the assertion it supports; PR video coverage follows Assertions when the state supplies it.
+Do not invent before/after pairs, a build/date, or visual claims from filenames. The report
+does not replace the Scenario B video plan, change verdicts, or reclassify restoration.
+The HTML is self-contained (inline style/script), requires no server or network resources,
+and accepts only relative archive links. Treat all recorded text as data, never HTML.
 
 The exporter writes both views from the same recorded state:
 
-- **`report.md`**: BITS, scenario, supplied signoff and reasons, counts covering every item,
+- **`report.html`**: BITS, scenario, supplied signoff and reasons, counts covering every item,
   blockers, all item descriptions, and every registered child's expected description, actual
   reason and verdict. Every newly registered assertion needs an outcome; there is no
   optional/required choice. Keep **NOT-OBSERVED** visible even under a **FAIL** item.
@@ -69,27 +89,28 @@ assertion/item verdicts**. Reports and independent checks still proceed. Screens
 behavioral PASS is not complete video delivery. Scenario A and archives without the policy
 marker keep their prior rendering/gates; never retrofit sealed reports.
 - **`results.json`** and **`artifact-manifest.json`**: the structured record and
-  integrity inventory. Mandatory integrity validation covers **both Markdown files**, results,
+  integrity inventory. Mandatory integrity validation covers **the HTML report and Markdown trace**, results,
   the journal, input snapshots and every referenced artifact. The manifest records `DetailsPath`
   as well as `ReportPath`; the exporter returns `Details` as well as `Report`.
 - **`statistics.json`**: the required structured statistics for new runs, collected under
   [the statistics contract](#agent-origin-execution-statistics) and registered as evidence
   before final export. The recorder loads the latest registered JSON, validates its hash
   and run identity, and includes it as `ExecutionStatistics` in the exported state.
-  **`report.md` displays the module summary, agent tool distribution and per-case table
-  inline**; a raw JSON link is supplementary. A separate `statistics.md` is not required.
+  **`report.html` displays the module summary, agent tool distribution and per-case table
+  inline under expandable Execution statistics**; a raw JSON link is supplementary. A separate `statistics.md` is not required.
   Neither the exporter nor renderer scans session logs or expands helper-internal calls.
 
-The compact renderer is a definitions-only, dependency-free script:
+The renderer is a definitions-only script using PowerShell 7's built-in Markdown converter
+for its own escaped supplementary sections (no additional packages):
 `scripts\pt-verification-render.ps1`. Its exact API is:
 
 ```powershell
-ConvertTo-PtVerificationSummary -State $state -DetailsName details.md `
+ConvertTo-PtVerificationHtml -State $state -DetailsName details.md `
     -ResultsName results.json -ManifestName artifact-manifest.json
 ```
 
 It accepts a `Get-PtReportState` object or a previously exported `results.json` object and
-returns **one Markdown string**, without reading the live machine, reading artifact files,
+returns **one HTML string**, without reading the live machine, reading artifact files,
 writing files, or changing state/signoff gates. The caller supplies the output basenames,
 including partial-export prefixes. Render paths as URL paths; escape text and link destinations
 without rewriting descriptions or evidence claims. Synthetic infrastructure acceptance must
@@ -98,6 +119,12 @@ Current exported states carry the loaded statistics, so the same pure renderer c
 their inline tables. An older exported state with only artifact references must be reloaded
 through `Get-PtReportState` to display the JSON data; otherwise it explicitly reports that
 statistics are unavailable in the supplied state. Do not modify the original archive.
+
+`ConvertTo-PtVerificationSummary` remains the legacy Markdown API. New exports do not write
+`report.md`; their `Report` return value and manifest `ReportPath` point to `report.html`
+(with the existing unique prefix for partial exports). Archive validation follows manifest
+paths and continues to support historical Markdown reports. Never rename, replace or rescore
+sealed reports; render an old `results.json` only into a separate sample/review location.
 
 Keep history visible in the compact view: report attempt, Diagnostic and correction/invalidation
 counts and link to details. Full details expose `<a id="item-<Id>"></a>` before each item and
@@ -116,9 +143,11 @@ Run the portable offline acceptance without product/desktop interaction:
 
 ```powershell
 & .\scripts\tests\Test-PtCompactReport.ps1 -Workspace C:\temp\compact-report-new
+& .\scripts\tests\Test-PtHtmlReport.ps1 -Workspace C:\temp\html-report-new
 ```
 
-The workspace must be new. Optional `-ArchivedResults <results.json>` exercises the authentic
+Each workspace must be new. Both accept optional `-ArchivedResults <results.json>` for read-only
+sample rendering. The legacy compact test exercises the authentic
 27-item/111-child reference case read-only; optional `-OriginalReport <report.md>` additionally
 compares sizes. Require all descriptions and children to remain present, compact output at most
 200 KiB, and output less than 30% of the original report when supplied. The test writes samples
@@ -156,7 +185,7 @@ export.
 
 ## §B — Exhaustive details summary (write LAST, after all per-item tables)
 
-This is the full-trace template, not a requirement to duplicate step tables in `report.md`.
+This is the full-trace template, not a requirement to duplicate step tables in `report.html`.
 The compact view follows the contract above and links to these sections.
 
 ```markdown
@@ -241,7 +270,7 @@ The compact view follows the contract above and links to these sections.
   copy/paste. Keep raw output outside Markdown. The structured results retain verbatim
   descriptions, observations and Unicode text.
 - Export the mandatory full inventory, machine-readable results and artifact manifest.
-  Validate every referenced file and SHA256, including **report.md and details.md** and input
+  Validate every referenced file and SHA256, including **report.html and details.md** and input
   snapshots, before accepting the report and again after moving the whole workspace. A missing/corrupt artifact
   invalidates the export; an interrupted step remains explicitly incomplete.
 
@@ -299,7 +328,7 @@ own session log before writing the final report and retrospective. This is a rep
 responsibility, not another coordinator, agent or product test. Use a small local read-only
 extraction script if needed; do not create another report generator or instrument every
 PowerShell function. Produce `statistics.json`; the fixed renderer presents the useful
-statistics directly in `report.md`.
+statistics directly in `report.html`.
 
 ### Execution and reporting boundaries
 
@@ -567,7 +596,7 @@ Record the extraction script as a source artifact or execute it through
 `Invoke-PtVerificationStep -ScriptFile`. Merely recording a wrapper that calls a mutable,
 unarchived statistics script is insufficient to reproduce the calculations.
 
-The **Execution statistics** section is part of `report.md`, not a separate click-through
+The expandable **Execution statistics** section is part of `report.html`, not a separate click-through
 summary. It begins with the Task 1 boundary/coverage notes and module totals, followed by:
 
 ```markdown
