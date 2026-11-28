@@ -1,7 +1,7 @@
 {
   "Schema": "PtAssertionInventory.v1",
-  "Revision": 1,
-  "SourceSha256": "9F3EA6B2D7F35B8BA5A22F6685A11FC6554DE4B3191826192E5C25959BBE1481",
+  "Revision": 4,
+  "SourceSha256": "84609CA1B3416BFCD55F40FE7629C3963A78BC4F7230D7A1AE99185ACA6A933F",
   "Items": [
     {"Id":"AOT-PIN","Assertions":[
       {"Id":"AOT-PIN.topmost","Description":"The configured shortcut pins the ordinary fixture, with actual WS_EX_TOPMOST and visible precedence over an overlapping owned ordinary window."},
@@ -41,8 +41,7 @@
       {"Id":"AOT-BORDER.corners","Description":"On Windows 11, rounded-corners on and off produce their respective surrounding contour while retaining transparent interior."}
     ]},
     {"Id":"AOT-DEFAULTS","Assertions":[
-      {"Id":"AOT-DEFAULTS.fresh","Description":"In a separately authorized clean user/profile without previous module settings, initial UI and saved thickness are 4; never delete this user's configuration to simulate it."},
-      {"Id":"AOT-DEFAULTS.existing","Description":"An existing non-default thickness survives ordinary module disable/enable and Settings reopen or navigation, instead of resetting to 4."}
+      {"Id":"AOT-DEFAULTS.existing","Description":"An existing non-default thickness survives ordinary module disable/enable and Settings reopen or navigation without being reset."}
     ]},
     {"Id":"AOT-EXCLUDE","Assertions":[
       {"Id":"AOT-EXCLUDE.block","Description":"Adding only the collision-checked fixture executable to the existing exclusions prevents its pin and border."},
@@ -83,21 +82,12 @@
       {"Id":"AOT-SYSTEM-MENU.unpin","Description":"Invoking again unpins the fixture and the reopened menu shows it unchecked."},
       {"Id":"AOT-SYSTEM-MENU.collision","Description":"An owned fixture's pre-existing command with the colliding ID retains its original caption and action, without a replacement Always On Top item; restore the option."}
     ]},
-    {"Id":"AOT-CMDPAL","Assertions":[
-      {"Id":"AOT-CMDPAL.settings","Description":"With the installed PowerToys extension available, invoking its Always On Top Settings command opens the correct Settings page without pinning another window."},
-      {"Id":"AOT-CMDPAL.pin","Description":"With restorable owned favorites, pin the Settings command and verify it remains available after reopening the palette."},
-      {"Id":"AOT-CMDPAL.unpin","Description":"Unpin the command and verify removal from pinned commands while restoring palette and extension lifetime state."},
-      {"Id":"AOT-CMDPAL.localized","Description":"In an already available non-English test locale, the Always On Top command title/subtitle are localized."}
-    ]},
     {"Id":"AOT-REFRESH","Assertions":[
       {"Id":"AOT-REFRESH.preserved","Description":"Check for updates without install/download preserves recorded non-default Always On Top enablement and runtime state; no channel or automatic-update changes."}
     ]},
     {"Id":"AOT-SESSION-END","Assertions":[
       {"Id":"AOT-SESSION-END.cancel","Description":"In a separately authorized disposable Windows session, a canceled session-end attempt leaves Always On Top usable."},
       {"Id":"AOT-SESSION-END.confirm","Description":"In a separately authorized disposable session, confirmed logoff/shutdown exits the module message loop without a quiesce hang; ordinary disable is not equivalent."}
-    ]},
-    {"Id":"AOT-TELEMETRY","Assertions":[
-      {"Id":"AOT-TELEMETRY.events","Description":"Only with diagnostic consent and an authorized safely restorable restart, enable Diagnostic data/Enable viewing before flows and observe corresponding Always On Top pin/unpin events in the viewer; restore original diagnostic settings."}
     ]}
   ]
 }

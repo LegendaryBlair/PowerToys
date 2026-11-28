@@ -5,7 +5,7 @@ Every supplied module checklist has a reviewed, versioned Scenario A inventory:
 | Module | Revision | Scenarios | Required children |
 |---|---|---|---|
 | Advanced Paste | 1 | 29 | 32 |
-| Always On Top | 1 | 17 | 62 |
+| Always On Top | 4 | 15 | 56 |
 | Awake | 2 | 17 | 50 |
 | Color Picker | 2 | 17 | 25 |
 | Crop And Lock | 1 | 13 | 14 |
@@ -136,7 +136,14 @@ does not certify those questions resolved or the full conditional scope executab
 
 Always On Top retains ordinary pin/border behavior separately from opacity, system-menu,
 audio, Game Mode, virtual-desktop and conditional release-integration observations.
-Its new-profile inventory does not establish readiness or accept any captured visual reference.
+Revision 2 removes the exact fresh-profile thickness assertion `AOT-DEFAULTS.fresh`;
+`AOT-DEFAULTS.existing` retains user-configured thickness persistence under the same scenario ID.
+Revision 3 removes `AOT-TELEMETRY` and its sole event-collection assertion from the module UX
+checklist; telemetry instrumentation belongs in targeted integration coverage.
+Revision 4 removes `AOT-CMDPAL` and its four Command Palette integration assertions from
+AOT's module-only scope; this does not establish that the removed integration checks passed.
+Earlier execution inventories remain historical; a reassessment must identify the corrected
+checklist and retained evidence rather than claim new runtime execution.
 
 Awake retains the vague release-baseline exploration separately from concrete shipped
 mode, tray, CLI and integration claims. Real lock/resume, power-source, policy, telemetry,

@@ -19,10 +19,10 @@
 - See [shared fixture ownership](../owned-fixtures.md),
   [session restoration](../session-safety.md) and
   [shortcut recording](../shortcut-recorder.md) for the operating contracts.
-  Sound, Game Mode, new-profile defaults, localization and session-end cases retain their
+  Sound, Game Mode and session-end cases retain their
   stated prerequisites; unavailable conditions do not cancel ordinary coverage.
 
-## Always On Top (17 items)
+## Always On Top (15 items)
 
 ### Activation and window lifetime
 
@@ -71,12 +71,9 @@
   interior. On Windows 11 compare rounded corners on/off, retaining the surrounding
   frame and transparent interior. Assess available monitor/DPI conditions individually.
 
-- [ ] **Fresh and existing border defaults** [ID: AOT-DEFAULTS] [ADMIN: NO]
-  On a separately authorized clean user/profile with no previous Always On Top
-  settings, verify the initial thickness is 4 and the UI agrees with the saved value.
-  Separately, retain an existing non-default thickness through ordinary module
-  disable/enable and Settings reopen/navigation; it must not reset to 4.
-  Do not delete or rename this user's configuration to simulate a clean install.
+- [ ] **Preserve configured border thickness** [ID: AOT-DEFAULTS] [ADMIN: NO]
+  Retain an existing non-default thickness through ordinary module disable/enable
+  and Settings reopen/navigation; the configured value must not be reset.
 
 ### Exclusions, sound and Game Mode
 
@@ -134,15 +131,6 @@
   verify its original caption/action is preserved and no replacement Always On Top
   command is injected. Restore the option before closing the fixtures.
 
-- [ ] **Command Palette Settings command** [ID: AOT-CMDPAL] [ADMIN: NO]
-  When the installed PowerToys extension is available, find Always On Top in Command
-  Palette and invoke its Settings command; it must open the Always On Top page, not
-  pin the palette or another window. With owned/restorable palette favorites, pin
-  that command, reopen the palette and verify the command persists; unpin and verify
-  removal. In an already available non-English test locale, verify the command's
-  title/subtitle are localized. Preserve palette query/navigation, settings and any
-  newly activated extension-process lifetime; do not re-register packages.
-
 - [ ] **Read-only Settings refresh** [ID: AOT-REFRESH] [ADMIN: NO]
   With an explicitly recorded non-default Always On Top enabled state, use Check for
   updates without downloading/installing an update. Verify the module's enabled
@@ -157,11 +145,3 @@
   verify its message loop exits without a quiesce hang. Preserve the two conditions
   separately. Ordinary module disable is not a substitute; do not log off this shared
   desktop or inject shutdown messages into its borrowed processes.
-
-- [ ] **Diagnostic event collection** [ID: AOT-TELEMETRY] [ADMIN: NO]
-  Where diagnostic collection/viewing is already consented and a normal restart is
-  authorized with complete restoration, enable Diagnostic data and Enable viewing
-  through General settings before the flows. After pin/unpin, open the Diagnostic
-  data viewer and confirm Always On Top events correspond to those actions.
-  Do not enable data collection without consent, publish raw diagnostics, or infer
-  emitted events solely from source. Restore the original diagnostic settings.

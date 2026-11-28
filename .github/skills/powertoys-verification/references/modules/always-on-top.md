@@ -166,7 +166,7 @@ actual popup belonging to the owned target; this is not a Settings-window contro
 | Virtual desktop | Desktop isolation | Owned GUID and complete pre-existing desktop identity set | Proven create/switch/remove path before mutation | Original membership/set; no adjacency-based deletion. |
 | `AlwaysOnTopD3DFixture.cs` | Exclusive fullscreen | Owned Form/device; original style/bounds/topmost/display | Unpin, dispose on UI thread, restore fixture before baseline comparison | Original mode/placement/topmost; fullscreen notification ends. |
 | `ProcessAudioMeter.cs` | Sound | Exact owned module; read-only endpoint/session meters | Finish worker; dispose interfaces/event | Completed valid observation; endpoint/volume/mute unchanged. |
-| Elevated/clean/disposable session | Conditional cases | Separately authorized owned context | Scoped cleanup; never log off shared desktop | Original state; ordinary UI scope grants no extra authority. |
+| Elevated/disposable session | Conditional cases | Separately authorized owned context | Scoped cleanup; never log off shared desktop | Original state; ordinary UI scope grants no extra authority. |
 | Palette/query/history/favorites/provider | Integration | Private baseline; declare provider processes before activation | Restore UI/persistence/cache; stop only creation-proven providers | Original state and borrowed lifetime, not merely favorite removal. |
 
 ### Helper boundaries

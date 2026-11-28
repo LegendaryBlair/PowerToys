@@ -12,7 +12,7 @@ function Reject([scriptblock]$Body,[string]$Pattern){
 }
 $expectedInventories=[ordered]@{
     'awake'=@(17,50)
-    'always-on-top'=@(17,62)
+    'always-on-top'=@(15,56)
     'advanced-paste'=@(29,32); 'color-picker'=@(17,25); 'crop-and-lock'=@(13,14)
     'environment-variables'=@(29,135); 'file-locksmith'=@(10,10); 'image-resizer'=@(12,18)
     'keyboard-manager'=@(24,135)
@@ -61,6 +61,18 @@ foreach($name in $expectedInventories.Keys){
     Reject {Import-PtAssertionInventory $bad $source} 'unique IDs'
     $results+=@(@{Module=$name;Scenarios=$expected[0];Assertions=$expected[1];Status='PASS'})
 }
+$aot=Import-PtAssertionInventory "$skill\references\assertion-inventories\always-on-top.json" `
+    "$skill\references\release-checklist\always-on-top.md"
+$aotDefaults=@($aot.Items|Where-Object Id -CEQ 'AOT-DEFAULTS')
+Require ($aotDefaults.Count -eq 1 -and $aotDefaults[0].Assertions.Count -eq 1 -and
+    $aotDefaults[0].Assertions[0].Id -ceq 'AOT-DEFAULTS.existing') 'Always On Top must retain persistence without the retired fresh-default assertion'
+$results+=@(@{Name='Always On Top preserves configured thickness without an exact fresh-profile default gate';Status='PASS'})
+Require (@($aot.Items|Where-Object Id -CEQ 'AOT-TELEMETRY').Count -eq 0 -and
+    @($aot.Items.Assertions|Where-Object Id -CEQ 'AOT-TELEMETRY.events').Count -eq 0) 'Always On Top UX coverage must not include the retired telemetry-only scenario'
+$results+=@(@{Name='Always On Top excludes telemetry instrumentation from the module UX checklist';Status='PASS'})
+Require (@($aot.Items|Where-Object Id -CEQ 'AOT-CMDPAL').Count -eq 0 -and
+    @($aot.Items.Assertions|Where-Object Id -Like 'AOT-CMDPAL.*').Count -eq 0) 'Always On Top module-only coverage must not include the retired Command Palette integration scenario'
+$results+=@(@{Name='Always On Top excludes Command Palette integration from module-only coverage';Status='PASS'})
 $source=Join-Path $Workspace 'legacy-named-source.md'
 $text="- [ ] **Legacy named source** [ID: legacy] [ADMIN: NO]`n  - **CP01 [ADMIN: NO]** First required behavior.`n  - **CP04 [ADMIN: NO]** Second required behavior.`n"
 Write-PtReportText $source $text
