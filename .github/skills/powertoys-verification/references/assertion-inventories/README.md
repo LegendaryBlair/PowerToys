@@ -11,7 +11,7 @@ Every supplied module checklist has a reviewed, versioned Scenario A inventory:
 | Crop And Lock | 1 | 13 | 14 |
 | Environment Variables | 3 | 29 | 135 |
 | FancyZones | 2 | 35 | 171 |
-| File Locksmith | 2 | 10 | 10 |
+| File Locksmith | 6 | 10 | 10 |
 | Hosts File Editor | 1 | 21 | 60 |
 | Image Resizer | 1 | 12 | 18 |
 | Keyboard Manager | 2 | 24 | 135 |
@@ -78,6 +78,14 @@ File Locksmith revision 2 expects independently established locking PIDs rather 
 fixed installer process count. Shortcut Guide revision 3 expects the physical work-area
 host rectangle, not full monitor bounds. IDs/counts are retained; these corrected
 expectations apply to new run inputs and do not rescore old checklist failures.
+File Locksmith revision 3 tests large-list scrolling only in non-elevated File Locksmith.
+The shield-button transition remains covered by `FL-RESTART-ADMIN`.
+File Locksmith revision 4 requires an elevated test shell for `FL-MEDIUM-VISIBILITY`.
+File Locksmith itself remains non-elevated and scans the folder containing the verified elevated Runner.
+Revision 5 permits a disposable non-elevated Runner to be closed during fixture setup when the authorized
+final state is stopped. Cleanup closes the elevated Runner started by the test, not a pre-existing elevated Runner.
+Revision 6 moves the [Runner fixture procedure](../modules/file-locksmith.md#elevated-runner-fixture)
+to the module profile without changing the assertions or their admin requirements.
 
 Environment Variables follows the Workspaces layout: functional prose cases in Markdown,
 explicit child IDs/descriptions here. Revision 3 changes presentation and order only:

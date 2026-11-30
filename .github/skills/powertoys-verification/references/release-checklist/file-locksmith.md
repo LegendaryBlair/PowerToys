@@ -17,8 +17,7 @@
   A separate `wixstdba.exe` bootstrapper does not count unless it also uses the selected installer image.
 - Preserve the original module state and Explorer/window state. Use isolated file/directory fixtures and close
   owned File Locksmith, Explorer and installer windows after the case.
-- Record Runner, target and File Locksmith integrity for the elevated visibility pair. Missing authorized
-  elevation blocks only that variant; do not terminate or elevate the user's Runner to manufacture a fixture.
+- Both visibility checks use the same [elevated Runner fixture](../modules/file-locksmith.md#elevated-runner-fixture).
 - Preserve independent outcomes for file/directory/drive scope, Reload, automatic delisting and both menu tiers.
 - See the [module profile](../modules/file-locksmith.md) for control interaction and restoration mechanics, and use the [frozen inventory](../assertion-inventories/file-locksmith.json) without run-local regrouping.
 
@@ -48,14 +47,14 @@
 
 ### Elevation and visibility
 
-- [ ] **Non-elevated process visibility** [ID: FL-MEDIUM-VISIBILITY] [ADMIN: COND]
-  With File Locksmith launched **non-elevated**, **right-click "Program Files"** (the folder holding the elevated PowerToys runner) and select `Unlock with File Locksmith`. Confirm **`PowerToys.exe` does NOT appear** in the list — a non-elevated File Locksmith cannot read the higher-integrity (elevated) runner process.
+- [ ] **Non-elevated process visibility** [ID: FL-MEDIUM-VISIBILITY] [ADMIN: YES]
+  From the elevated test shell, verify the Runner is elevated and record its PID and executable path. In non-elevated File Explorer, right-click the folder containing that executable and select `Unlock with File Locksmith`. Verify File Locksmith is **non-elevated** and that its completed scan does **not** list the still-running Runner PID.
 
 - [ ] **Restart as administrator** [ID: FL-RESTART-ADMIN] [ADMIN: YES]
   In that same non-elevated File Locksmith window, click **Restart as an administrator** (shield button, shown only when non-elevated) and approve the UAC prompt. Confirm that after relaunching **elevated** (title becomes **Administrator: File Locksmith**), **`PowerToys.exe` now appears** in the list — the elevated File Locksmith can see higher-integrity processes.
 
-- [ ] **Large process list rendering** [ID: FL-LARGE-LIST] [ADMIN: YES]
-  **Right-click the drive where Windows is installed** and select `Unlock with File Locksmith`. With the (large) process list shown, **scroll all the way down and back up** and confirm File Locksmith **does not crash** while rendering all those entries. **Repeat** after clicking **Restart as an administrator**, and confirm no crash in the elevated view either.
+- [ ] **Large process list rendering** [ID: FL-LARGE-LIST] [ADMIN: NO]
+  In File Explorer, right-click the drive where Windows is installed and select `Unlock with File Locksmith`. Verify the File Locksmith process is **non-elevated**. With more process rows than fit in the window, **scroll to the bottom and back to the top**. Confirm the list reaches both ends and File Locksmith stays responsive without crashing.
 
 ### Module enablement
 

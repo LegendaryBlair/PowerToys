@@ -8,6 +8,8 @@
 # Requires an UNLOCKED interactive desktop (synthetic right-click needs foreground). Check first:
 #   if ([PtFg]::GetForegroundWindow() -eq [IntPtr]::Zero) -> desktop locked -> BLK-ENV.
 
+if (-not (Get-Command Invoke-PtWinApp -ErrorAction Ignore)) { . "$PSScriptRoot\pt-desktop.ps1" }
+
 Add-Type -TypeDefinition @'
 using System; using System.Runtime.InteropServices;
 public static class PtCtx {
@@ -178,26 +180,42 @@ function Open-PtBackgroundContextMenu {
     throw "Could not open the folder BACKGROUND context menu after $MaxTries attempts."
 }
 
-# Invokes a context-menu item by its visible NAME (robust - UIA InvokePattern, no coord click).
-# Returns $true if invoked. Match the module caption, e.g.:
-#   File Locksmith -> 'Unlock with File Locksmith'   PowerRename -> 'Rename with PowerRename'
-#   Image Resizer  -> 'Resize images' (verify by enumerating)   New+ -> 'New+'
+# False means the exact caption was absent from a successfully read menu. A successful
+# invocation still requires the caller to observe the resulting launch/action.
 function Invoke-PtContextMenuItem {
-    param([Parameter(Mandatory)][int]$MenuHwnd, [Parameter(Mandatory)][string]$ItemName)
-    $m = (winapp ui search $ItemName -w $MenuHwnd --json 2>$null | ConvertFrom-Json).matches |
-        Where-Object { $_.type -eq 'MenuItem' } | Select-Object -First 1
-    if (-not $m) { return $false }   # caller can treat $false as "entry absent" (e.g. module disabled)
-    winapp ui invoke $m.selector -w $MenuHwnd 2>$null | Out-Null
+    param([Parameter(Mandatory)][long]$MenuHwnd, [Parameter(Mandatory)][string]$ItemName)
+    $items = @(Get-PtContextMenuItems -MenuHwnd $MenuHwnd -PassThru | Where-Object { $_.name -ceq $ItemName })
+    if ($items.Count -eq 0) { return $false }
+    if ($items.Count -ne 1) { throw "Ambiguous menu caption '$ItemName' on HWND ${MenuHwnd}: $($items.Count) exact matches." }
+    Invoke-PtWinApp -Arguments @('invoke',$items[0].selector,'--type','MenuItem','-w',"$MenuHwnd") | Out-Null
     return $true
 }
 
-# Lists all context-menu item names - works on ANY menu HWND: the modern Win11 menu (from
-# Open-PtBackgroundContextMenu / Open-PtExplorerContextMenu) OR the legacy #32768 menu (from
-# Open-PtShowMoreOptionsMenu). Use for present/absent assertions and to discover a module's caption.
+# List realized captions (including duplicates), or the resolved rows for invocation.
+# An unpopulated popup is not evidence that a module entry is absent.
 function Get-PtContextMenuItems {
-    param([Parameter(Mandatory)][int]$MenuHwnd)
-    winapp ui inspect -w $MenuHwnd --depth 8 2>$null | Out-String |
-        Select-String 'MenuItem "([^"]+)"' -AllMatches | ForEach-Object { $_.Matches } | ForEach-Object { $_.Groups[1].Value }
+    param([Parameter(Mandatory)][long]$MenuHwnd, [switch]$PassThru)
+    $window = Get-PtNativeWindow -Hwnd $MenuHwnd -Visible
+    if ($window.ClassName -notin '#32768','Microsoft.UI.Content.PopupWindowSiteBridge') {
+        throw "HWND $MenuHwnd is not a visible Explorer menu popup."
+    }
+    $json = Invoke-PtWinApp -Arguments @('search','--type','MenuItem','--max','512','-w',"$MenuHwnd",'--json')
+    $result = ConvertFrom-Json -InputObject $json -NoEnumerate -ErrorAction Stop
+    if ($result -isnot [pscustomobject] -or $result.PSObject.Properties['error'] -or
+        $result.hasMore -isnot [bool] -or $result.hasMore -or $result.matches -isnot [array] -or
+        ($result.matchCount -isnot [int] -and $result.matchCount -isnot [long]) -or
+        $result.matchCount -ne $result.matches.Count -or $result.matchCount -lt 1) {
+        throw "No complete, populated menu result for HWND $MenuHwnd."
+    }
+    foreach ($item in $result.matches) {
+        if ($item.type -cne 'MenuItem' -or $item.name -isnot [string] -or
+            $item.selector -isnot [string] -or [string]::IsNullOrWhiteSpace($item.selector)) {
+            throw "Malformed menu item returned for HWND $MenuHwnd."
+        }
+    }
+    foreach ($item in $result.matches) {
+        if ($PassThru) { $item } else { $item.name }
+    }
 }
 
 # Open an Explorer window on $Path and return its CabinetWClass HWND (int) - the handle the context-menu

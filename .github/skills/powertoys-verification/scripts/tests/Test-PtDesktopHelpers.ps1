@@ -11,7 +11,7 @@ param(
 )
 $ErrorActionPreference = 'Stop'
 $helpers = Split-Path $PSScriptRoot -Parent
-foreach ($name in 'pt-desktop','pt-foreground-guard','pt-sendinput-chord','pt-state-snapshot','pt-shortcut-guide','pt-shared-events') {
+foreach ($name in 'pt-desktop','pt-explorer-contextmenu','pt-foreground-guard','pt-sendinput-chord','pt-state-snapshot','pt-shortcut-guide','pt-shared-events') {
     . "$helpers\$name.ps1"
 }
 if (Test-Path -LiteralPath $Workspace) { throw 'Use a new workspace for each acceptance attempt.' }
@@ -80,6 +80,48 @@ Check 'Optional empty search accepts only the actual zero-match protocol' {
     Require (-not(Test-PtWinAppEmptySearch 1 $empty 'provider failed')) 'stderr failure was hidden'
     Reject {Test-PtWinAppEmptySearch 1 'not-json' ''} 'JSON|Unexpected'
     Reject {Invoke-PtWinApp -Arguments @('invoke','unused') -AllowNoMatches} 'only supported'
+}
+Check 'Explorer menu actions require a complete read and a unique exact caption' {
+    $caption = 'Probe "A"'
+    $exact = @{type='MenuItem';name=$caption;selector='exact'}
+    $similar = @{type='MenuItem';name="$caption extra";selector='other'}
+    $fixture = @{class='#32768';rows=@($similar,$exact);more=$false;errorVerb='';calls=@()}
+    function Get-PtNativeWindow { param($Hwnd,[switch]$Visible)
+        Require ($Hwnd -eq 123 -and $Visible) 'Menu HWND was not checked'
+        @{ClassName=$fixture.class}
+    }
+    function Invoke-PtWinApp { param([string[]]$Arguments)
+        $verb = $Arguments[0]
+        if ($verb -eq 'invoke') { $fixture.calls += ,$Arguments }
+        if ($verb -eq $fixture.errorVerb) { throw "fixture $verb failed" }
+        if ($verb -eq 'invoke') { return }
+        Require ($verb -eq 'search' -and ($Arguments -join ' ') -match '--type MenuItem' -and
+            ($Arguments -join ' ') -match '-w 123' -and '--json' -in $Arguments) 'Expected scoped, typed JSON menu read'
+        @{matchCount=$fixture.rows.Count;hasMore=$fixture.more;matches=$fixture.rows} | ConvertTo-Json -Compress
+    }
+    $names = @(Get-PtContextMenuItems 123)
+    Require ($names.Count -eq 2 -and $names[1] -ceq $caption) 'Quoted menu caption lost'
+    Require (Invoke-PtContextMenuItem 123 $caption) 'Exact invocation did not succeed'
+    Require ($fixture.calls.Count -eq 1 -and ($fixture.calls[0] -join '|') -ceq 'invoke|exact|--type|MenuItem|-w|123') 'Wrong item or invocation count'
+    $fixture.class = 'Microsoft.UI.Content.PopupWindowSiteBridge'
+    $fixture.rows = @($similar)
+    Require (-not (Invoke-PtContextMenuItem 123 $caption)) 'Partial caption mistaken for an exact match'
+    $fixture.rows = @($exact,$exact)
+    Reject {Invoke-PtContextMenuItem 123 $caption} 'Ambiguous'
+    $fixture.rows = @($exact); $fixture.more = $true
+    Reject {Invoke-PtContextMenuItem 123 $caption} 'complete'
+    $fixture.more = $false; $fixture.errorVerb = 'search'
+    Reject {Get-PtContextMenuItems 123} 'fixture search failed'
+    $fixture.errorVerb = ''; $fixture.rows = @(@{type='Button';name=$caption;selector='wrong'})
+    Reject {Get-PtContextMenuItems 123} 'Malformed'
+    $fixture.rows = @()
+    Reject {Get-PtContextMenuItems 123} 'populated'
+    $fixture.rows = @($exact); $fixture.class = 'CabinetWClass'
+    Reject {Invoke-PtContextMenuItem 123 $caption} 'not a visible Explorer menu'
+    Require ($fixture.calls.Count -eq 1) 'Unexpected invocation on an absent, ambiguous or unreadable target'
+    $fixture.class = '#32768'; $fixture.errorVerb = 'invoke'
+    Reject {Invoke-PtContextMenuItem 123 $caption} 'fixture invoke failed'
+    Require ($fixture.calls.Count -eq 2) 'Failed invocation was retried'
 }
 Check 'File bytes, absence, JSON round-trip and idempotent restoration' {
     $path = Join-Path $Workspace 'file-fixture.bin'

@@ -1,7 +1,7 @@
 {
   "Schema": "PtAssertionInventory.v1",
-  "Revision": 2,
-  "SourceSha256": "E1ADFB5B84B8D60015D06EEA167906F0D3B8030559572D124A08B369C5B976B1",
+  "Revision": 6,
+  "SourceSha256": "4BBBA6FEB44BCA0EFABBDA1744802E73DA5D4A48A5401916DC02595CDB2BE590",
   "Items": [
     {
       "Id": "FL-FILE-ENTRY",
@@ -80,7 +80,7 @@
       "Assertions": [
         {
           "Id": "FL-MEDIUM-VISIBILITY.behavior",
-          "Description": "With File Locksmith launched **non-elevated**, **right-click \"Program Files\"** (the folder holding the elevated PowerToys runner) and select `Unlock with File Locksmith`. Confirm **`PowerToys.exe` does NOT appear** in the list — a non-elevated File Locksmith cannot read the higher-integrity (elevated) runner process.",
+          "Description": "From the elevated test shell, verify the Runner is elevated and record its PID and executable path. In non-elevated File Explorer, right-click the folder containing that executable and select `Unlock with File Locksmith`. Verify File Locksmith is **non-elevated** and that its completed scan does **not** list the still-running Runner PID.",
           "Sources": [
             "L649"
           ]
@@ -104,7 +104,7 @@
       "Assertions": [
         {
           "Id": "FL-LARGE-LIST.behavior",
-          "Description": "**Right-click the drive where Windows is installed** and select `Unlock with File Locksmith`. With the (large) process list shown, **scroll all the way down and back up** and confirm File Locksmith **does not crash** while rendering all those entries. **Repeat** after clicking **Restart as an administrator**, and confirm no crash in the elevated view either.",
+          "Description": "In File Explorer, right-click the drive where Windows is installed and select `Unlock with File Locksmith`. Verify the File Locksmith process is **non-elevated**. With more process rows than fit in the window, **scroll to the bottom and back to the top**. Confirm the list reaches both ends and File Locksmith stays responsive without crashing.",
           "Sources": [
             "L651"
           ]
