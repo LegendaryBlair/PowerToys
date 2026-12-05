@@ -58,6 +58,13 @@ Confirm the arrival surface using the [state map](#ui-state-transition-map).
 Shortcut assignment/restoration belongs to the [interaction index](#control-locator-and-interaction-index);
 changing a binding and exercising that binding are separate operations.
 
+For the search accelerator, guard the full-guide foreground HWND and send real Ctrl+F
+with no shortcut recorder active. Directly focusing the search Edit does not verify
+the accelerator; observe focus separately.
+For repeated-use coverage, use explicit open, navigate and close operations from the
+[composed flows](shortcut-guide/composed-flows.md) on the same tracked process and
+foreground fixture, without restarting. Cycle count and warm-up come from the checklist.
+
 ## UI state-transition map
 
 Read this as a state-to-actions index, not a fixed test sequence. Each row has one
@@ -96,29 +103,44 @@ thresholds, Start suppression, routing and other behavioral assertions.
 
 Use shipped controls for UI/binding assertions. Resolve the current HWND, page and parent
 before matching the stated UIA properties; English names are localization hints, and
-XAML `x:Uid` resource names are not AutomationIds. Settings must be visible, non-minimized
-and explicitly activated. Do not force disabled controls or infer permission to enable
-a module. Test inputs and expected results remain in the checklist.
+XAML `x:Uid` resource names are not AutomationIds. `>` describes scoped search, not
+executable CSS or a guaranteed direct-child relationship. Require a unique match and
+re-resolve after transitions. Settings must be visible, non-minimized and explicitly
+activated. Do not force disabled controls or infer permission to enable a module.
+Test inputs and expected results remain in the checklist.
 
-| Interaction | UI state & scope | Control locator | How to interact |
-|---|---|---|---|
-| Enable or disable Shortcut Guide | Settings HWND, Shortcut Guide page | Enable ToggleSwitch named **Shortcut Guide**, inside the enable card | Use the explicit UI operation in the [lifecycle contract](../module-lifecycle.md), changing only a differing state. Re-resolve the module host after a cycle. |
-| Assign an activation shortcut | Settings HWND, `ShortcutGuideNavItem` selected; module enabled | Activation Shortcut card's Button `AutomationId=EditButton` | Use the [shortcut recorder](../shortcut-recorder.md): snapshot, set the requested binding with Save/Cancel, then restore the captured original. Supply the addressing below; do not use Reset. |
-| Select Windows-key behavior | Settings, Shortcut Guide; module enabled | `ControlType=ComboBox`, `AutomationId=ShortcutGuide_WindowsKeyAction` | Use `Select-PtComboBoxItem` with the current HWND and requested option's observed name. Mode selection and physical hold/binding behavior are separate operations. |
-| Set the hold duration | Settings, Windows-key action expander open; action is not Off | NumberBox `AutomationId=ShortcutGuide_PressTime`; its child Edit | Focus the child Edit, replace its text, then commit with Enter or focus loss inside Settings. Do not apply ValuePattern to the NumberBox wrapper or bypass its disabled state. |
-| Set close-on-Windows-release | Same expanded group; **Open Shortcut Guide** mode selected | `ControlType=CheckBox`, `AutomationId=ShortcutGuide_CloseOnWindowsKeyRelease` | Read ToggleState and toggle only if needed. This control is hidden in other modes; selecting the full-guide mode is a prerequisite, not a locator fallback. |
-| Edit excluded applications | Settings, Shortcut Guide, excluded-app expander open | Multiline Edit within that expander, located by the current localized excluded-app label | Set the requested executable-name list, one per line, through the Edit's ValuePattern. The Text binding updates on change; do not write JSON instead of exercising this control. |
-| Select the guide theme | Settings, Shortcut Guide, Appearance & behavior | ComboBox named **Theme** in the current UI language | Use `Select-PtComboBoxItem` with `-ControlName`, current HWND and observed option name; preserve the original selection. |
-| Select the pane side | Same Settings page and group | ComboBox named **Window position** in the current UI language | Use the same scoped selection helper for the requested Left/Right option; this changes the guide pane, not the Windows taskbar. |
-| Select an application's shortcut page | Full-guide HWND, application navigation rail | Realized rail ListItem; IDs include `Microsoft.PowerToys` and `+WindowsNT.Shell` | Select the intended item through its supported selection/invoke pattern, or click that exact realized item. Re-resolve page controls after selection. Do not use the Settings footer item as an application page. |
-| Enter or clear a search query | Full-guide HWND, current application page | Group `AutomationId=ShortcutGuide_SearchBox` containing Edit `AutomationId=TextBox` | Set the child Edit's value, including empty text to clear. Do not set the AutoSuggestBox wrapper or mistake its accessible name for text. |
-| Focus search with the keyboard | Full guide foreground; no shortcut recorder active | Same search Edit, reached by the product accelerator | Send real Ctrl+F to the guarded guide HWND. Directly focusing the Edit is not a substitute when the accelerator is under test. |
-| Pin or unpin a shortcut | Full guide, intended application/category and realized shortcut row | Row's context menu; Button/MenuItem `AutomationId=PinMenuItem`, with current Pin/Unpin caption | Right-click the exact row, then invoke its menu item only if its current action matches the requested change. Close an unused owned menu; do not blindly toggle pinned state. |
-| Exercise startup manifest regeneration | Owned per-user manifest fixture; startup writes snapshotted | Not a UI control: per-user manifest directory; module enable toggle for a fresh process | Follow the directory ownership rules before removal. For a startup test, explicitly disable/enable via Settings and wait for copy/index completion; merely opening an already-running guide does not rerun startup copying. |
-| Rebuild the custom-manifest index | Owned manifest edits prepared; original directory state captured | Not a UI control: installed `PowerToys.ShortcutGuide.IndexYmlGenerator.exe` | Run the generator without arguments and wait for exit code 0. Use the cached-content procedure below for setup/recovery; generating the index alone does not invalidate an existing process cache. |
-| Change a shortcut reflected on the PowerToys page | Settings, representative module's shortcut card; guide observed separately | That module's scoped `EditButton`; guide rail ID `Microsoft.PowerToys` | Use the common recorder with that module's page/file/property addressing, then open/select the guide page separately. Preserve the requested ordinary-reopen path before any diagnostic refresh. |
-| Repeat guide use in one process | Enabled host; one tracked foreground fixture | Entry/close controls from [composed flows](shortcut-guide/composed-flows.md), plus the application rail | Repeat explicit open, navigate and close operations without restarting the module. Take cycle count and warm-up from the checklist, not from this index. |
-| Change the PowerToys display language | Settings HWND, General page; restart authorized and original language captured | ComboBox `AutomationId=Languages_ComboBox`; language-change InfoBar's Restart button | Select the requested language, then use the offered normal restart action. Do not use Restart as administrator. Re-discover all HWNDs and localized names after restart; restore the original language through the same path. |
+**Shortcut Guide Settings page.** Start in the exact Settings HWND with
+`ShortcutGuideNavItem` selected. Dependent controls require enablement; expanded groups
+and selected modes are prerequisites, not additional states in the transition map.
+
+| Control (English label / purpose) | Scoped UIA locator | Interaction / commit behavior |
+|---|---|---|
+| Shortcut Guide - enable switch | Shortcut Guide page > enable card > ToggleSwitch named Shortcut Guide in the current language. | Use the explicit UI operation in the [lifecycle contract](../module-lifecycle.md), changing only a differing state. Re-resolve the module host after a cycle. |
+| Activation shortcut | Shortcut Guide page > Activation Shortcut card > Button `AutomationId=EditButton`. | Use the [shortcut recorder](../shortcut-recorder.md) with the addressing below. Save commits; Cancel discards. Restore the captured original, not Reset. |
+| Windows-key behavior | Shortcut Guide page > ComboBox `AutomationId=ShortcutGuide_WindowsKeyAction`. | Use `Select-PtComboBoxItem` with the exact HWND and option's observed name. Selecting the mode does not exercise a physical hold/binding. |
+| Hold duration | Expanded Windows-key action group > NumberBox `AutomationId=ShortcutGuide_PressTime` > child Edit. | Available when the action is not Off. Focus the Edit, replace text and commit with Enter or focus loss inside Settings; do not set ValuePattern on the wrapper. |
+| Close on Windows-key release | Expanded Windows-key action group > CheckBox `AutomationId=ShortcutGuide_CloseOnWindowsKeyRelease`. | Requires Open Shortcut Guide mode; hidden in other modes. Read ToggleState and toggle only if needed; selecting the mode is not a locator fallback. |
+| Excluded applications | Expanded excluded-app group > multiline Edit matched by its current localized label. | Set executable names, one per line, through ValuePattern. The Text binding updates on change; do not substitute a JSON write. |
+| Theme | Appearance & behavior > ComboBox named Theme in the current UI language. | Use `Select-PtComboBoxItem` with `-ControlName`, exact HWND and observed option name; preserve the original selection. |
+| Window position | Appearance & behavior > ComboBox named Window position in the current UI language. | Select the requested Left/Right option through the same helper; this changes the guide pane, not the Windows taskbar. |
+
+**Full guide.** Resolve the realized guide pane, not the indicator-only surface. Scroll
+or filter to realize the intended application/category/shortcut row before acting.
+
+| Control (English label / purpose) | Scoped UIA locator | Interaction / commit behavior |
+|---|---|---|
+| Application shortcut page | Full-guide HWND > navigation rail > intended ListItem; IDs include `Microsoft.PowerToys` and `+WindowsNT.Shell`. | Select/invoke using its supported pattern, or click that exact realized item. Re-resolve page controls; the Settings footer item is not an application page. |
+| Search shortcuts | Current application page > Group `AutomationId=ShortcutGuide_SearchBox` > Edit `AutomationId=TextBox`. | Set the child Edit's value; empty text clears it. Do not set the AutoSuggestBox wrapper or treat its Name as query text. Ctrl+F coverage uses the keyboard route in Entry paths. |
+| Pin / Unpin shortcut | Exact shortcut row > its owned context menu > Button/MenuItem `AutomationId=PinMenuItem`, with the current Pin/Unpin caption. | Right-click the row; invoke only when the current menu action matches the requested change. Close unused owned menus; do not blindly toggle pin state. |
+
+**Other Settings pages.** These controls are used only for the corresponding integration
+or localization case. Preserve the representative module's binding or original language;
+language-change restart requires separate authorization.
+
+| Control (English label / purpose) | Scoped UIA locator | Interaction / commit behavior |
+|---|---|---|
+| Representative module's activation shortcut | That module's Settings page > specific shortcut card > scoped `EditButton`. | Use the common recorder with that module's page/file/property addressing, then separately open/select guide rail item `Microsoft.PowerToys`. Preserve ordinary-reopen observations before diagnostic refresh. |
+| PowerToys display language / Restart | General Settings > ComboBox `AutomationId=Languages_ComboBox`; resulting language-change InfoBar > Restart button. | Select the language and use the offered normal restart, not Restart as administrator. Rediscover HWNDs/localized names afterward; restore the original language through the same route. |
 
 ComboBox calls require both the exact window and the option name. This is a call template,
 not a fixed test input; resolve `$itemName` from the current localized options:
@@ -142,7 +164,13 @@ It compares complete saved fields and edit-button HelpText after assignment/rest
 the dialog's Windows artwork is not exposed by UIA. Do not use **Reset** as a substitute
 for restoring the captured original.
 
-### Read-out notes
+For a Color Picker shortcut-reflection fixture, supply `ColorPickerNavItem`,
+`ColorPicker\settings.json`, and `@('properties','ActivationShortcut')` to the recorder.
+The helper changes/restores the setting; actual binding behavior and SG row updates
+remain separate case assertions. Final cleanup restores the user's captured original,
+even when a case temporarily requires the factory default.
+
+## How to observe the results
 
 - Read saved JSON and exercise the resulting behavior; a successful UIA invocation is not proof
   of persistence. Pin state is application-scoped in `Pinned.json`.
@@ -153,11 +181,6 @@ for restoring the captured original.
   `properties.theme.value` and `properties.window_position.value` (`0` Left, `1` Right).
   `properties.open_shortcutguide` is the complete binding object. These are data paths,
   not UI selectors or permission to replace the control with a JSON write.
-- For a Color Picker shortcut-reflection fixture, supply `ColorPickerNavItem`,
-  `ColorPicker\settings.json`, and `@('properties','ActivationShortcut')` to the recorder.
-  The helper changes/restores the setting; actual binding
-  behavior and SG row updates remain separate case assertions. Final cleanup restores the
-  user's captured original, even when a case temporarily requires the factory default.
 - Realize rows by scrolling or filtering before counting recommendations or assessing keyboard
   focus; an incomplete UIA tree is not evidence of missing rows.
 - For no-results announcements, read native `UIA_LiveSettingPropertyId` (`30135`; `1` is Polite).
@@ -241,7 +264,7 @@ observation or behavior failure, and continue independent eligible checks.
 | Start/Search retains foreground after Windows release | Recover only the test-owned Shell transition with the actual foreground HWND under [Observation rules](#observation-rules), then recheck the target. | Do not drop the guard, dismiss unowned UI or count every later input failure as a separate environment blocker. |
 | Host is absent, UIA exposes only a host/PopupHost, or capture hides the guide | Check saved enablement, current PID/host identity, mode-specific content and foreground/capture sidecars separately. Use the passive-capture and structural-observation rules before any authorized retry. | Host existence is not visible content; an incomplete tree is not zero shortcuts. An observer-invalid capture cannot establish a product absence or retention failure. |
 | Manifest or generated shortcut content stays old after normal reopen | Preserve that reopen observation before using [cached-content recovery](#cached-content-refresh), including its file/restore ownership. | Refresh/restart is a diagnostic operation, not evidence that ordinary reopen or live refresh worked. |
-| Search text is reported as `Search shortcuts`, or a property is unavailable | Use the exact child Edit and supported property from [Read-out notes](#read-out-notes) / [UI observations](../ui-observations.md). Retain typed missing/unsupported/read-error evidence. | Accessible Name is not query text, and unavailable is not empty/false. Do not manufacture a no-results observation from either. |
+| Search text is reported as `Search shortcuts`, or a property is unavailable | Use the exact child Edit and supported property from [How to observe the results](#how-to-observe-the-results) / [UI observations](../ui-observations.md). Retain typed missing/unsupported/read-error evidence. | Accessible Name is not query text, and unavailable is not empty/false. Do not manufacture a no-results observation from either. |
 | Escape closes instead of clearing the search | Read the actual query before the key event. The [state map](#ui-state-transition-map) distinguishes non-whitespace from empty/whitespace-only queries. | `TryClearSearch` uses `IsNullOrWhiteSpace`; spaces alone follow the close path. Do not infer a failed clear from that case. |
 | Full-guide initial page shows unexpected taskbar callouts | Identify Full guide versus Indicators mode, selected application and its `<TASKBAR1-9>` section. Capture initial state before an authorized page-away/back diagnostic; see the visibility paths below. | Full guide may legitimately include taskbar content. Compare with the matched page/spec; a page-switch correction does not erase an initial rendering mismatch. |
 | Theme or localization looks wrong despite saved settings | Compare the requested setting, current process identity and actual pixels on the required opening path. Distinguish core chrome from application-manifest text and PowerToys language from Windows language. | Saved JSON/visibility is insufficient. Allowed English manifest text is not a core-localization defect; an extra restart cannot silently replace the tested path. |
@@ -360,6 +383,16 @@ Record this as restoration, not a replacement PASS for a failed ordinary test.
   state prevent an unqualified **Baseline restored** claim.
 
 ### Execution notes
+
+For startup manifest-regeneration coverage, snapshot startup writes and follow the
+directory ownership rules before removing any owned per-user fixture files. Explicitly
+disable/enable through Settings and wait for copy/index completion; opening an
+already-running guide does not repeat startup copying.
+
+To rebuild an owned custom-manifest index, capture the original directory state first,
+then run the installed `PowerToys.ShortcutGuide.IndexYmlGenerator.exe` without arguments
+and wait for exit code 0. Index generation alone does not invalidate a running process's
+cache; use [Cached content refresh](#cached-content-refresh) for authorized setup/recovery.
 
 Use elevated Notepad only for eligible integrity variants and verify with `Test-ProcessElevated`.
 Use a unique package/process filter for a disposable manifest. For three-app taskbar coverage,
