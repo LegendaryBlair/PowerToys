@@ -224,12 +224,18 @@ The compact view follows the contract above and links to these sections.
 4. **PowerShell scriptlets > 3 lines**: write them to a separate `.ps1` in the artifacts folder and reference as ``script: `artifacts/L<line>/step-NN.ps1` `` in the cell. Keep the table cell to 1-3 lines.
 5. **`—` (em dash) is allowed for non-CLI steps** like "Read sign-off entry + diff", "Create validation folder", "Cleanup notepad". Don't fabricate a command for steps that were purely cognitive or file-system level.
 6. **Numbered steps must be contiguous** (1, 2, 3, ...). Don't skip numbers.
-7. **Underlying behavioral evidence:** at least one Normal screenshot or video per user-visible PASS item. **New Scenario B runs additionally require planned video coverage**, so a screenshot alone cannot complete an eligible PR flow. Use justified nonvisual exemptions and evidence-backed capture blockers, not silent fallback. A finalized `Video` must originate in a completed Normal producing step and support reviewed observations; history-only or synthetic product evidence cannot establish fresh PASS. Container validation is not playback, privacy or behavioral validation; see [PR visual evidence](visual-evidence.md).
+7. **Match evidence to the assertion.** For a new Scenario A module checklist, the item passes
+   when all its assertions have reviewed Normal PASS results. Do not require an extra screenshot
+   or video just because the item is user-visible. For example, use process counters for memory
+   use and inspect the actual rendered pane for a theme claim; a saved theme setting alone does
+   not prove its appearance. **Scenario B is unchanged:** user-visible PASS items require
+   Normal visual evidence, and required PR video flows need reviewed video from a completed
+   Normal producing step. See [PR visual evidence](visual-evidence.md).
 
 ### Recorded-report rules
 
 - Record **every** winapp command, including discovery, diagnostics and helper-internal
-  probes, through the ambient attempt integration in [Recording workflow](recording-workflow.md).
+  probes, through the ambient attempt integration described in [Recorded execution](recorder-reference.md#recorded-execution).
   Preflight/cleanup use non-item contexts. Preserve the executed script version, resolved
   command, raw outputs/errors, timestamps, duration and unique artifact paths for each step.
 - Retain **Normal and Diagnostic attempts separately**. A restart-recovered diagnostic
@@ -241,8 +247,10 @@ The compact view follows the contract above and links to these sections.
   results and details, and preserve pending review rather than reusing an older PASS.
 - Show every registered child as **PASS / FAIL / BLOCKED / NOT-OBSERVED**, with its reason
   and evidence, even under a failing parent. Missing observations cannot produce
-  item PASS. Unfinished items remain **BLOCKED / BLK-INCOMPLETE**; command/capture errors
-  are **BLK-INFRASTRUCTURE**, not inferred product defects. These two recording categories
+  item PASS. Without a recorded failure, unfinished assertions leave the item **BLOCKED**.
+  In Scenario A, an execution error or pending closeout remains visible and can withhold run
+  signoff, but cannot turn an all-PASS item into **BLOCKED**. `BLK-INCOMPLETE` (missing coverage)
+  and `BLK-INFRASTRUCTURE` (driver/recorder obstacle) are not product defects. These categories
   supplement, rather than replace, the existing environment/hardware BLOCKED reasons.
   Explicit child `BLOCKED / BLK-INCOMPLETE` is supported for unfinished coverage;
   `NOT-OBSERVED / not-observed` remains distinct. Neither establishes an infrastructure
@@ -538,7 +546,7 @@ The helper emits every inventory case row from outer recorded executing steps, e
 review-only attempts. Missing completions or truncated case spans remain null with explicit limitations.
 Wait durations are unioned within the selected segments, not summed across overlapping requests.
 Source identity errors, missing declared entries and contradictory metadata fail explicitly; do not substitute
-zero counts. See the [minimal composition](recording-workflow.md#minimal-template-composition).
+zero counts. See the [report callback](#report-callback).
 
 `statistics.json` must contain the run ID, counting mode `agent-origin-requests`, source
 session IDs/event ranges/cutoff, collection time, module totals, per-case rows, non-case
@@ -621,14 +629,39 @@ substantial preparation/cleanup overhead in §G. Preserve uncertainty; do not la
 time spent on a failing case as wasted time.
 
 Register `statistics.json` using the existing recorder in a reporting-only **Diagnostic**
-attempt before `Complete-PtVerificationRun`; see
-[the reporting step](recording-workflow.md#statistics-before-final-sealing).
+attempt before `Complete-PtVerificationRun`; use the [report callback](#report-callback).
 Do not create a new Cleanup attempt just to attach statistics: that would replace the
 latest actual restoration scope. Do not edit a sealed Markdown report afterward.
 The fixed exporter includes the registered JSON in the integrity manifest and loads it
 for inline rendering; an optional raw-data link is not a substitute for the tables.
 Do not append Markdown after sealing. Older archives remain unchanged; do not invent historical
 statistics when the source logs/attribution are unavailable.
+
+### Report callback
+
+Pass this block as `-Report` to the template for a continuous run. Supply the executing
+agent's authorized session log, its verified session ID and any known outer entry call IDs.
+The helper registers the sanitized statistics artifact; do not scan other sessions or
+write a separate extractor. For recovery separated by reporting, supply distinct execution
+segments instead of counting the intervening reporting time.
+
+```powershell
+$report = {
+    param($attempt)
+    $journal = @(Read-PtReportEvents $attempt.Run)
+    $cleanup = $journal | Where-Object {
+        $_.Type -eq 'AttemptStopped' -and $_.Phase -eq 'Cleanup'
+    } | Select-Object -Last 1
+    if (-not $cleanup) { throw 'Execution/cleanup cutoff is unavailable.' }
+    Add-PtAgentExecutionStatistics -Attempt $attempt -SessionLogPath $sessionLogPath `
+        -SessionId $executionSessionId -EntryToolCallId $entryToolCallIds `
+        -ExecutionSegments @(@{ StartUtc=$journal[0].Timestamp; EndUtc=$cleanup.Timestamp }) | Out-Null
+}
+```
+
+If reporting fails after cleanup, repair only this reporting step in the unsealed run.
+Never fabricate missing counts, start another cleanup attempt merely to attach statistics,
+or repeat the product interaction to fix the report.
 
 ## §G — Retrospective (self-reflection)
 

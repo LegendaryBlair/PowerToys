@@ -72,7 +72,7 @@ changes to selectors, actions, capture and workflow coordination.
 Complete tool setup before initializing the scored execution input set. Retain setup
 receipts, including before/after versions, with the run. Record the resolved command path,
 actual executable SHA256, package identity where applicable, selected release and docs.
-The [recording workflow](recording-workflow.md#initialize-once-before-driving) supports
+The [recording workflow](recording-workflow.md#1-prepare) supports
 external document/help snapshots as explicit `Other` inputs.
 
 Once execution begins, do not auto-upgrade between cases or on `-Resume`. Check the recorded

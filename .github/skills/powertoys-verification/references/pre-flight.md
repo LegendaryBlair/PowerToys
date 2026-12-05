@@ -1,6 +1,8 @@
 # Pre-flight checks, bootstrap, and state hygiene
 
-This doc covers the **agent-runtime** environment probing and lifecycle hooks. Read alongside `SKILL.md` (the playbook) and `references/environment-setup.md` (one-time user env prep).
+Use this checklist to decide which checks can run, what to preserve before driving the product,
+and what evidence to collect before signoff. See the [playbook](../SKILL.md) for the full run
+and [environment setup](environment-setup.md) for one-time machine preparation.
 
 ## Tool preparation before the run
 
@@ -25,45 +27,28 @@ bits as part of updating this automation dependency.
    as a fallback. If the target is absent, record it and perform any authorized launch later as
    explicit setup, after preservation. The template's `Preflight` callback remains read-only.
 
+   For an installed-module check that needs Runner, starting a stopped Runner through its normal
+   non-elevated Windows shortcut is expected setup unless there is a concrete conflict.
+   Record the initial state, preserve affected resources before launch, and verify in cleanup
+   that Runner is stopped again. If it was already running, leave it running.
+
 3. **Target module is available and ready.** Check the appropriate executable/DLL/package and its
    actual host against BITS. Existing settings are read-only configuration evidence, not proof of
    installation, loading or readiness. A new module PR may have no prior settings; preserve that
    absence instead of fabricating configuration to pass this check. On a build path, inspect
    build/registration side effects before invoking build targets, not only before launching UI.
 
-4. **Interactive-desktop availability + session attachment** — the single most common cause of false-BLOCKED reports is a session mismatch where the agent runs in an elevated **non-console session** (e.g. RDP that's been disconnected/minimized, fast user switching, run-as-different-user, or scheduled-task-with-highest-privilege). In that scenario `Test-PtAdmin=True` but `GetForegroundWindow()=0` and `SendInput` returns `ERROR_ACCESS_DENIED (5)` — input injection cannot reach the active desktop.
+4. **Check the input desktop separately from elevation.** Run
+   [`pt-session-diagnose.ps1`](../scripts/pt-session-diagnose.ps1) as a recorded preflight step,
+   not as a helper import. It reports the shell and Explorer sessions, foreground HWND and
+   Shell COM availability. An elevated token or an RDP session marked *Active* does not prove
+   that input can reach the target.
 
-   ```powershell
-   # Sessions
-   $agentSession   = [Diagnostics.Process]::GetCurrentProcess().SessionId
-   $consoleSession = (Get-Process explorer -EA SilentlyContinue | Select-Object -First 1).SessionId
-   "Agent session=$agentSession  Console explorer session=$consoleSession"
-
-   # Foreground + Shell COM probe (use scripts/pt-session-diagnose.ps1 for the full version)
-   Add-Type 'using System; using System.Runtime.InteropServices; public class FG4 { [DllImport("user32.dll")] public static extern IntPtr GetForegroundWindow(); }'
-   $hasFg = $false
-   for ($i = 0; $i -lt 5; $i++) { if ([FG4]::GetForegroundWindow() -ne [IntPtr]::Zero) { $hasFg=$true; break }; Start-Sleep -Milliseconds 200 }
-   $shellOk = $false
-   try { $shellOk = (@((New-Object -ComObject Shell.Application).Windows()).Count -ge 0) } catch {}
-   "Interactive desktop: ForegroundOk=$hasFg  ShellComOk=$shellOk"
-
-   if (-not $hasFg -and $agentSession -ne $consoleSession) {
-       Write-Host "===========================================================" -ForegroundColor Red
-       Write-Host "NON-INTERACTIVE SESSION DETECTED" -ForegroundColor Red
-       Write-Host "Agent is in Session $agentSession but the active console is Session $consoleSession." -ForegroundColor Red
-       Write-Host "SendInput, global hotkeys, and arrow-key navigation will NOT work here." -ForegroundColor Red
-       Write-Host "Items requiring input injection will be marked BLK-ENV up-front." -ForegroundColor Red
-       Write-Host "Mitigation: see references/environment-setup.md, or relaunch in console session:" -ForegroundColor Yellow
-       Write-Host "  psexec -accepteula -h -i $consoleSession -s pwsh.exe" -ForegroundColor Yellow
-       Write-Host "===========================================================" -ForegroundColor Red
-       # Continue verification — schema/UIA/CLI-based tests still produce real evidence
-   }
-   ```
-
-   **Key distinction** (all rows assume `Admin=True`):
-   - **ForegroundOk + ShellComOk** → Everything works — interactive elevated session.
-   - **ShellComOk only (ForegroundOk false)** → Non-interactive (e.g. Session ≠ console, RDP minimized, screen locked, screensaver). Only schema / UIA-invoke / CLI / Named-Event tests work. Mark input-injection items as `BLK-ENV` and **cite `references/environment-setup.md` in the report** so the user can fix env and re-run.
-   - **Neither (ShellComOk false)** → Session 0 / service context — even Shell COM fails. Very few tests possible.
+   If the foreground HWND is zero, use [`Test-PtInteractiveDesktop`](../scripts/pt-explorer-com.ps1)
+   for a bounded recheck. If there is still no foreground, do not inject input; record `BLK-ENV`
+   for affected checks and cite [environment setup](environment-setup.md). A Shell COM failure
+   blocks routes that need Explorer automation, not all verification. Continue independent
+   UIA, CLI, named-event or file checks where their own prerequisites hold.
 
 5. **Discipline: try AT LEAST 2 distinct entry-paths before marking a drivable item BLOCKED.** The default missing-elevation skips in check 1 are exempt; do not attempt privileged operations to satisfy this rule. For Peek/FZ/Workspaces/Image Resizer/PowerRename/File Locksmith specifically, the obvious entry-path is the global hotkey but Shell.Application COM driving Explorer also works — see per-module profiles under `references/modules/`. Marking BLOCKED after trying only the CLI launch (a common trap) hides easily-PASS-able items in an interactive session.
 
@@ -95,37 +80,15 @@ bits as part of updating this automation dependency.
   recover explicitly as Diagnostic. Start later independent Normal cases only after
   readiness is demonstrated. If recovery fails, reference the same obstacle instead of repeated waits.
 
-## Bootstrap (paste at start of your verification script)
+## Bootstrap
 
 Use PowerShell 7. Prepare the explicit item/subassertion inventory and actual source-input
 list from [recording-workflow.md](recording-workflow.md) before any UI discovery.
-Do not create a report generator or append report Markdown during driving.
-The optional [thin run template](../templates/verification-run.ps1) owns the common lifecycle;
-`Invoke-PtVerificationCase` handles per-case attempts without hand-built or serialized handles.
-
-```powershell
-$skill = '<this skill folder>'   # the folder containing SKILL.md
-Get-ChildItem "$skill\scripts" -Filter '*.ps1' |
-    Where-Object Name -ne 'pt-session-diagnose.ps1' | ForEach-Object { . $_.FullName }
-
-$workspace = "$env:TEMP\verify-<Module>-$(Get-Date -Format yyyyMMdd-HHmmss)"
-$run = New-PtVerificationRun -Workspace $workspace -Module $module -Bits $bits `
-    -Scenario $scenario -Items $items -Inputs $inputs
-$preflight = Start-PtVerificationAttempt -Run $run -Context Preflight `
-    -Kind Normal -Name 'Environment probes' -Activate
-Invoke-PtVerificationStep -Attempt $preflight -Name 'Session and elevation' `
-    -Command "& '$skill\scripts\pt-session-diagnose.ps1'; Test-PtAdmin; Test-PtRunnerAdmin" `
-    -ArgumentList @($skill) -Action {
-        param($skillRoot)
-        & "$skillRoot\scripts\pt-session-diagnose.ps1"
-        Test-PtAdmin
-        Test-PtRunnerAdmin
-    }
-Stop-PtVerificationAttempt $preflight -Reason 'Prerequisites recorded'
-
-# Record the other prerequisites and subsequent operations in explicit attempts.
-# Invoke-PtWinApp records internal discovery/probe commands automatically while active.
-```
+Use the [run template](../templates/verification-run.ps1) and its
+[shared invocation](recording-workflow.md#1-prepare). In `-Preflight`,
+run the session diagnostic and record `Test-PtAdmin` and `Test-PtRunnerAdmin`. Put launches,
+navigation and other mutations in `-Cases`, after capturing their baselines. Where manual
+bootstrap is supported, use [Step 1 of the playbook](../SKILL.md#step-1--bootstrap).
 
 ## State hygiene (CRITICAL — always restore)
 
@@ -138,28 +101,15 @@ draft or unexposed UI state remains an explicit preservation limitation.
 On cleanup failure, name the unresolved resources and preserve their original baselines.
 Resolve them before subsequent dependent work; the next module runs its own preflight.
 
-Wrap any settings/registry mutation in try/finally:
-
-Prefer the [paired snapshot helpers](helper-workflow.md#pair-snapshots-with-restoration-before-changing-state).
+Wrap settings and registry mutations in `try`/`finally` using the
+[paired snapshot helpers](helper-workflow.md#pair-snapshots-with-restoration-before-changing-state).
 Prepare and persist capture/restore pairs before mutation, including original absence. Native
 window placement is not a backup of application page/tab/IME state. The scenario's UI-only
 mutation contract still applies; do not overwrite unrelated state.
 
-```powershell
-$bk = Get-PtFileSnapshot -Path $explicitOwnedSettingsPath
-$expected = $bk
-# Persist the snapshot before the authorized mutation.
-try {
-    # Drive the documented user flow and collect observations.
-    # Update $expected only after attributing the known test-written state.
-} finally {
-    Restore-PtFileSnapshot -Snapshot $bk -ExpectedState $expected
-    # Register the comparison as Restoration evidence; do not infer it from exit code.
-}
-```
-
-The guarded single-file example requires an existing file. Use explicit-owned directory
-rollback for an originally absent file; do not pre-create it to satisfy an existing-file API.
+For an existing file, pass the known test-written state to `Restore-PtFileSnapshot -ExpectedState`
+and record the comparison as restoration evidence. Use [owned directory rollback](directory-snapshots.md)
+for an originally absent file; do not pre-create it to satisfy an existing-file API.
 Never infer a known post-state from a fresh snapshot of unexplained concurrent changes.
 
 Close only tracked test-owned windows/tabs, not shared host processes. Restore only the specific
@@ -182,12 +132,9 @@ files/registry values the case owned; never remove whole policy trees as a clean
    `-Report` callback. See [statistics rules](reporting-format.md#agent-origin-execution-statistics).
    Use the documented timezone-preserving parser and sanity checks; an empty parsed result is not
    evidence that no agent requests occurred.
-3. **Finalize using the fixed exporter**, with the statistics-informed §G retrospective:
-   ```powershell
-   $export = Complete-PtVerificationRun -Run $run -Retrospective $frictionRows
-   # Use -NoFriction instead only when explicitly justified.
-   Test-PtVerificationArchive -Workspace $workspace
-   ```
+3. **Finalize using the fixed exporter.** Pass the statistics-informed §G retrospective to
+   `Complete-PtVerificationRun`; use `-NoFriction` only when justified. Validate the workspace
+   with `Test-PtVerificationArchive`.
    The exporter generates readable `report.html`, complete `details.md` and machine-readable results,
    and rejects missing/changed evidence. Historical cleanup failures and the latest restoration
    receipts are shown separately; the overall signoff gate remains conservative.

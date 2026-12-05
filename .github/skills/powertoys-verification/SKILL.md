@@ -39,7 +39,7 @@ or concretely blocked. Screenshots supplement video; they do not silently replac
    isn't in the build under test), and the verdict-vocabulary mapping. Then read the **one** matching
    scenario doc: `references/scenarios/module-checklist.md` (A) · `pr-validation.md` (B).
    For B, also read [PR visual evidence](references/visual-evidence.md) and freeze its
-   [video plan](references/recording-workflow.md#video-first-scenario-b-plan) before runtime driving.
+   [video plan](references/visual-evidence.md#freeze-the-pr-video-plan) before runtime driving.
 2. **`references/winapp-toolchain.md`**, then **`references/winapp-ui-testing.md`** — resolve the latest official stable CLI before a new run unless an explicit version is pinned; read matching release-tag documentation and actual command help/schema. Keep that tool identity fixed during execution. The bundled UI mechanics doc supplies PT integration, not a permanently current copy of upstream CLI syntax.
 3. **This `SKILL.md`** — the shared engine: the 3-bucket drive-technique selector (Step 2), classification taxonomy, critical pitfalls, helper-script catalog.
 4. **`references/modules/<module>.md` IF IT EXISTS** — per-module entry-paths, item-by-item recipes, common BLOCKED traps, fixture lists, source citations. **Always check `references/modules/` first.** If no profile exists, use this skill plus source/runtime discovery; keep findings in the run artifacts instead of automatically creating a profile.
@@ -84,7 +84,7 @@ or concretely blocked. Screenshots supplement video; they do not silently replac
 | `scripts/pt-shortcut-guide-entrypoints.ps1` | Current-process startup readiness, uncloaked Quick Access observation, real Settings rail click and settled destination captures. Retries observation only, never the action. See [entry transitions](references/modules/shortcut-guide/entry-points.md). |
 | `scripts/pt-taskbar-fixture.ps1` | System Calculator fixture, exact window/content identity, first-slot reorder, guarded digit routing and paired taskbar/pointer cleanup. No dummy app, pin/unpin, registry writes or Explorer restart. See [taskbar fixtures](references/taskbar-fixtures.md). |
 | `scripts/pt-verification-report.ps1` | Thin case lifecycle, incremental `Get-PtVerificationReview`, concise observations with raw-detail attachments, shared source snapshots, compact report plus complete details. Full integrity checks remain in export/archive validation. Read [recording workflow](references/recording-workflow.md) before discovery. |
-| `scripts/pt-agent-statistics.ps1` | Read one declared session log and produce/register existing-schema agent statistics: overlapping entry calls, explicit attribution, outer case metrics and wait unions, without exposing payloads. Use the [template example](references/recording-workflow.md#minimal-template-composition), not a run-local extractor. |
+| `scripts/pt-agent-statistics.ps1` | Read one declared session log and produce/register existing-schema agent statistics: overlapping entry calls, explicit attribution, outer case metrics and wait unions, without exposing payloads. Use the [report callback](references/reporting-format.md#report-callback), not a run-local extractor. |
 | `scripts/pt-verification-operation.ps1` | Keyless recorded Drive/Observe/Record calls, unique invocation IDs, original errors and cleanup attempts. No label locks, cumulative limits or automatic retries; uncertain invocation evidence remains visible without becoming execution permission. See [operation boundaries](references/operation-boundaries.md). |
 | `scripts/pt-verification-render.ps1` | Read-only HTML review rendering (`report.html`); complete commands remain in `details.md`. Legacy Markdown rendering remains available. |
 | `scripts/pt-cmdpal-recycle.ps1` | Retired compatibility entry points: fail without product access. Use scoped shared UIA/input tools and explicit authorized recovery, not automatic CmdPal recycling. |
@@ -286,6 +286,10 @@ if (-not $line) { throw 'Runner did not log hotkey invocation' }
 
 ### Verdicts (assign exactly ONE per item)
 
+For a module checklist (Scenario A), **the item passes when every assertion has a reviewed Normal PASS**.
+Use evidence that proves each claim; no extra screenshot, video or closeout step is required for the item verdict.
+Execution and restoration can still withhold run signoff. Scenario B retains its [PR visual evidence](references/visual-evidence.md) rules.
+
 | Verdict | Meaning |
 |---|---|
 | **PASS** | You drove/observed the behavior and it matched the spec. **A pass is a pass — there is no PASS sub-type.** Record *how* you verified in the item's **Category** field as free text, e.g. "full UIA flow + asserted popup", "settings.json round-trip", "runner-log line", "Shell COM / IExplorerCommand", "screenshot pixel-diff", "output matches fixture", "process spawn/exit", "module CLI", "admin GPO write". |
@@ -381,18 +385,10 @@ Apply the elevation policy in `references/pre-flight.md` before driving: in a no
 session, record admin-required checks as skipped/BLOCKED without attempting privileged entry-paths,
 then continue the eligible checks, including non-admin portions of conditional items.
 
-```
-For each item in module:
-   1. Pick a bucket from the verb in the item (§2.A change a setting / §2.B interact with UI / §2.C trigger an action)
-   2. Walk that bucket's techniques top-to-bottom; stop at the first one that drives the item
-   3. Compare observed behavior to the spec:
-        • matches the spec       → PASS (note the method in Category)
-        • product behaves wrong  → FAIL, cause=product (repro + expected/actual + screenshot/log + build)
-   4. Checklist item itself is broken — feature removed from source, or spec too ambiguous to judge → FAIL, cause=checklist (cite the source proof / quote the wording)
-   5. Couldn't drive it after ≥2 entry-paths → BLOCKED with a concrete reason (§3)
-   6. Record verdict + evidence + cleanup
-   7. Next item
-```
+For each item, use the §2 techniques to drive each assertion on its specified path.
+Record what happened, the evidence and cleanup. Apply §3 to distinguish product failures
+from broken checklist expectations. If a drivable assertion remains blocked after two
+distinct applicable entry paths, name the obstacle; do not infer a product failure.
 
 Collect raw observations before committing judgments; review every 3-5 related items. Use one
 run and reopen only affected items for corrections, retaining history and valid product failures.

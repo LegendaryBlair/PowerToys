@@ -293,14 +293,42 @@ function Invoke-PtVerificationReportAcceptance {
         Require ((Get-PtVerificationReview $run).VideoCoverage.Flows[0].Status -eq 'Produced') 'A demonstrated product failure lost its video coverage'
     }
 
-    Check 'Scenario A and pre-policy Scenario B retain screenshot-only compatibility' {
-        foreach($scenario in 'A','legacy-B'){
+    Check 'Module checklist verdict follows all reviewed assertions, separately from media and closeout' {
+        $run=New-PtVerificationRun -Workspace "$Workspace\module-assertions-only" -Module 'Offline module rollup fixture' `
+            -Bits 'Controlled inputs only; no product behavior claimed' -Scenario A -Items @((Item L1 $true)) -Inputs $inputs
+        Preflight $run
+        $a=Start-PtVerificationAttempt $run -ItemId L1 -Kind Normal -Name 'Read controlled text fixture'
+        $proof=Invoke-PtVerificationStep $a -Name 'Observe content' -Command 'Register text observation, not media' -Action {
+            Add-PtVerificationArtifact $a $fixture Evidence 'Controlled text readback for reporter acceptance'
+        }
+        Add-PtVerificationAssertion $a opens PASS 'text comparison' 'Observed first condition' -Evidence @($proof)
+        Require ((Get-PtVerificationReview $run).Items[0].Verdict -eq 'BLOCKED') 'Missing second assertion passed'
+        Add-PtVerificationAssertion $a content PASS 'text comparison' 'Observed second condition' -Evidence @($proof)
+        $review=(Get-PtVerificationReview $run).Items[0]
+        Require ($review.Verdict -eq 'PASS' -and -not @($review.Issues -match 'screenshot|video').Count) 'Incremental review imposed an extra item gate'
+        Reject { Invoke-PtVerificationStep $a -Name 'Unrelated driver error' -Command 'throw' -Action {throw 'fixture error'} } 'fixture error'
+        Stop-PtVerificationAttempt $a -Reason 'Recorded error after both observations'
+        $state=Get-PtReportState $run
+        Require ($state.Items[0].Verdict -eq 'PASS' -and $state.Signoff -eq 'WITHHELD' -and
+            @($state.SignoffReasons -match 'execution errors').Count -and @($state.SignoffReasons -match 'awaiting explicit completion').Count) 'Run issues changed or disappeared behind the item verdict'
+        $a=Start-PtVerificationAttempt $run -ItemId L1 -Kind Normal -Name 'Recheck the failed probe'
+        Invoke-PtVerificationStep $a -Name 'Recovered probe' -Command 'Test-Path fixture' -Action { Test-Path -LiteralPath $fixture }|Out-Null
+        Stop-PtVerificationAttempt $a -Reason 'Recovered'
+        Complete-PtVerificationItem $run L1 -Reason 'All assertions reviewed'
+        Cleanup $run
+        $export=Complete-PtVerificationRun $run -NoFriction
+        Require ($export.Signoff -eq 'APPROVED' -and (Test-PtVerificationArchive $run.Workspace).Signoff -eq 'APPROVED') 'A complete module checklist needed media on export or replay'
+    }
+
+    Check 'Scenario A and pre-policy archives retain their recorded media rules' {
+        foreach($scenario in 'A','legacy-A','legacy-B'){
             $run=New-PtVerificationRun -Workspace "$Workspace\video-compat-$scenario" -Module 'OFFLINE compatibility fixture' `
                 -Bits 'SYNTHETIC, not a product signoff' -Scenario A -Items @((Item L1 $true)) -Inputs $inputs
-            if($scenario -eq 'legacy-B'){
+            if($scenario -like 'legacy-*'){
                 # Construct an old-format fixture before any observations; never rewrite a real archive.
                 $metadata=ConvertFrom-PtReportJson ([IO.File]::ReadAllText("$($run.Workspace)\run.json"))
-                $metadata.Scenario='B'
+                $metadata.PSObject.Properties.Remove('ItemVerdictPolicy')
+                $metadata.Scenario=$scenario.Substring(7)
                 [IO.File]::WriteAllText("$($run.Workspace)\run.json",($metadata|ConvertTo-Json -Depth 30))
                 [IO.File]::WriteAllText("$($run.Workspace)\events.jsonl",'')
                 $run.Sequence=0;$run.LastHash='';$run.EventCache=$null;$run.JournalLength=-1L;$run.JournalWriteTicks=-1L
@@ -308,13 +336,22 @@ function Invoke-PtVerificationReportAcceptance {
             }
             Preflight $run
             $a=Start-PtVerificationAttempt $run -ItemId L1 -Kind Normal -Name 'Offline screenshot coverage'
-            $image=PolicyImage $a
-            foreach($id in 'opens','content'){PolicyJudgment $a $id $image}
+            $proof=if($scenario -eq 'legacy-A'){
+                Invoke-PtVerificationStep $a -Name 'Read text fixture' -Command 'Register nonvisual observation' -Action {
+                    Add-PtVerificationArtifact $a $fixture Evidence 'Nonvisual fixture'
+                }
+            }else{PolicyImage $a}
+            foreach($id in 'opens','content'){PolicyJudgment $a $id $proof}
             Stop-PtVerificationAttempt $a -Reason observed
             Complete-PtVerificationItem $run L1 -Reason observed
             Cleanup $run
             $export=Complete-PtVerificationRun $run -NoFriction
-            Require ($export.Signoff -eq 'APPROVED' -and $null -eq (Get-PtReportState $run).VideoCoverage) 'Policy was retroactively applied'
+            $state=Get-PtReportState $run
+            if($scenario -eq 'legacy-A'){
+                Require ($export.Signoff -eq 'WITHHELD' -and $state.Items[0].Verdict -eq 'BLOCKED' -and
+                    @($state.Items[0].Issues -match 'Missing Normal-path screenshot').Count) 'Legacy module visual gate was lost'
+            }else{Require ($export.Signoff -eq 'APPROVED') 'Screenshot-only compatibility lost'}
+            Require ($null -eq $state.VideoCoverage) 'PR video policy was retroactively applied'
             Require (-not [IO.File]::ReadAllText($export.Report).Contains('PR video coverage')) 'Legacy rendering changed'
             Require (Test-PtVerificationArchive $run.Workspace).Valid 'Legacy archive failed validation'
         }
@@ -1047,7 +1084,11 @@ Invoke-PtVerificationStep `$attempt -Name interruption -Command '[Environment]::
             -Bits 'Synthetic offline fixture, not installed PowerToys' -Scenario A -Items @((Item 'L1' $true)) -Inputs $inputs
         Preflight $run
         $a = Start-PtVerificationAttempt $run -ItemId L1 -Kind Normal -Name 'Synthetic gate fixture'
-        $proof = Observe $a -Image
+        $proof = Add-PtVerificationArtifact $a $fixture Evidence 'Synthetic probe result' -Synthetic
+        $image = Invoke-PtVerificationStep $a -Name 'Register synthetic screenshot' -Command 'Import synthetic.png' -Action {
+            Add-PtVerificationArtifact $a $png Screenshot 'Synthetic fixture' -Synthetic
+        }
+        Reject { Add-PtVerificationAssertion $a opens PASS fake 'Only synthetic data' -Evidence @($proof,$image) } 'non-synthetic evidence'
         $forged = $proof | ConvertTo-Json | ConvertFrom-Json
         $forged.Kind = 'Screenshot'
         Reject { Add-PtVerificationAssertion $a opens PASS fake 'Forged screenshot label' -Evidence @($forged) } 'metadata differs'
@@ -1055,7 +1096,7 @@ Invoke-PtVerificationStep `$attempt -Name interruption -Command '[Environment]::
         $forged.Synthetic = $false
         Reject { Add-PtVerificationAssertion $a opens PASS fake 'Removed synthetic label' -Evidence @($forged) } 'metadata differs'
         Stop-PtVerificationAttempt $a -Reason 'Synthetic observations deliberately cannot prove product behavior'
-        Complete-PtVerificationItem $run L1 -Reason 'Product screenshot requirement not met by synthetic PNG'
+        Complete-PtVerificationItem $run L1 -Reason 'Synthetic fixtures did not establish a product assertion'
         Cleanup $run
         $state = Get-Content (Complete-PtVerificationRun $run -NoFriction).Results -Raw | ConvertFrom-Json
         Require ($state.Items[0].Verdict -eq 'BLOCKED' -and $state.Signoff -eq 'WITHHELD') 'Synthetic screenshot approved product signoff'

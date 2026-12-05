@@ -203,7 +203,7 @@ separate maintenance tasks requiring explicit scope.
 
 Read [PR visual evidence](../visual-evidence.md) before runtime driving. **Video is a
 required default deliverable for changed visual/UX behavior**, not a later optional
-polish step. Freeze the [video plan](../recording-workflow.md#video-first-scenario-b-plan)
+polish step. Freeze the [video plan](../visual-evidence.md#freeze-the-pr-video-plan)
 from the PR description/diff, including all main changes and meaningful variants.
 Do not silently narrow the presentation to the most recently discussed feature.
 
@@ -339,7 +339,7 @@ do not reconstruct a separate `winapp invoke` column or invent extra UI calls.
 The header carries the `BITS:` line (incl. the sha/branch + proof-of-your-bits path on the
 build path) and, on 2b, a build summary identifying the project, platform/configuration, result
 and inspected outputs. Archive through the shared final wrap-up rather than overwriting an older PR run.
-Use the [minimal Scenario B composition](../recording-workflow.md#minimal-scenario-b-composition)
+Use the [shared template invocation](../recording-workflow.md#1-prepare) with `-Scenario B` and `-VideoPlan`
 with PR-derived items, not the module's full Scenario A inventory. Include baseline non-reproduction
 as a scoped limitation, not a blanket hold on unrelated target results or on producing the report.
 Include the video coverage table: **Produced / Exempt / Blocked / Missing**, with assertion

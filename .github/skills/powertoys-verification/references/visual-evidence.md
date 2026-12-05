@@ -35,7 +35,7 @@ independent verification and always produce the report. Do not force input into 
 desktop, weaken ownership guards or retry indefinitely. No baseline reproduction is
 required to record the target: produce an explicitly after-only video when needed.
 
-Read and freeze the [video plan](recording-workflow.md#video-first-scenario-b-plan) before
+Read and freeze the [video plan](#freeze-the-pr-video-plan) before
 driving. New Scenario B runs enforce **Produced / Exempt / Blocked / Missing** separately
 from product judgments. A missing required recording cannot silently become completed
 visual evidence merely because screenshots exist. Scenario A and pre-policy archives
@@ -80,6 +80,36 @@ Use the [shared helpers](helper-workflow.md) for identity, input, state and capt
 Keep newly discovered locators and narrowly scoped adapters with the run. Do not edit
 profiles or promote helpers as a side effect of verification; maintenance needs its
 own scope.
+
+### Freeze the PR video plan
+
+Pass `-VideoPlan` to the [shared run template](recording-workflow.md#1-prepare) **before driving**.
+`VideoPolicy.Version=1` is stored with the immutable inputs. List each PR-derived
+`ItemId/AssertionId` exactly once; a flow can span several items. Without an explicit plan,
+each item becomes a Required flow. `UserVisible=false` is not an exemption. Example:
+
+```powershell
+$videoPlan = @(
+    @{ Id='pick'; Description='Open picking mode, select and return to the editor'
+       Requirement='Required'; Assertions=@('PICK/activate','PICK/select') }
+    @{ Id='unit'; Description='Internal input validation'
+       Requirement='Exempt'; Reason='Test-only change with no visual or UX impact.'
+       Assertions=@('UNIT/input-validation') }
+)
+```
+
+Unknown, duplicate or omitted assertions and exemptions without a reason are rejected.
+Include the PR checklist, metadata, diff and driver in `-Inputs`; snapshot build provenance
+already available and record later deployment as setup, not read-only preflight. Resume
+with the original plan; do not edit `run.json` or retrofit archives that predate the policy.
+
+If capture is unavailable, use `Add-PtVerificationVideoBlocker` with `-Attempt`, `-FlowId`,
+`-Category`, `-Reason` and registered `-Evidence` from a Normal preflight or case attempt.
+A stopped review handle is also accepted.
+Use the actual blocker category; `BLK-INCOMPLETE` is not a capture obstacle. An unattempted
+required flow is **Missing**, not Blocked. Later qualifying coverage changes the status to
+**Produced** without erasing the blocker. `Get-PtVerificationReview` includes the PR-wide
+coverage even when its item list is filtered.
 
 ### Map assertions to demonstrations, not to video counts
 

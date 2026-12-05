@@ -4,7 +4,7 @@
 Offline, append-only verification recording and portable report export. Dot-source to load.
 .DESCRIPTION
 Single writer/runspace per workspace. No desktop, PowerToys, network, or dependency operations.
-See ..\references\recording-workflow.md for the public API and recording contract.
+See ..\references\recording-workflow.md for the operator guide and ..\references\recorder-reference.md for the API.
 #>
 
 function Get-PtReportHash {
@@ -436,6 +436,7 @@ function New-PtVerificationRun {
         SchemaVersion = 1; RunId = $run.Id; Module = $Module; Bits = $Bits; Scenario = $Scenario
         Created = [DateTimeOffset]::UtcNow.ToString('o'); Items = $Items; Inputs = $snapshots
     }
+    if ($Scenario -eq 'A') { $metadata.ItemVerdictPolicy = 'AssertionsOnly' }
     if($videoPolicy){$metadata.VideoPolicy=$videoPolicy}
     Write-PtReportText (Join-Path $root 'run.json') (ConvertTo-Json -InputObject $metadata -Depth 30)
     Write-PtReportText (Join-Path $root 'events.jsonl') ''
@@ -1155,6 +1156,13 @@ function Assert-PtVerificationVerdictCategory {
     }
 }
 
+function Test-PtReportAssertionRollup($Metadata) {
+    $policy = $Metadata.PSObject.Properties['ItemVerdictPolicy']
+    if (-not $policy) { return $false } # Replay older runs with their original gates.
+    if ($Metadata.Scenario -cne 'A' -or $policy.Value -cne 'AssertionsOnly') { throw 'Unsupported checklist item verdict policy.' }
+    return $true
+}
+
 function Add-PtVerificationAssertion {
     [CmdletBinding()]
     param(
@@ -1193,6 +1201,10 @@ function Add-PtVerificationAssertion {
     $ranges=@(ConvertTo-PtReportMediaRanges $Attempt.Run $Evidence $MediaRanges)
     if ($Verdict -eq 'PASS' -and -not @($Evidence | Where-Object { -not $_.ReferenceOnly }).Count) {
         throw 'Cross-attempt references cannot establish a fresh PASS; observe the Normal path in this attempt.'
+    }
+    if ($Verdict -eq 'PASS' -and (Test-PtReportAssertionRollup $metadata) -and
+        -not @($Evidence | Where-Object { -not $_.ReferenceOnly -and -not $_.Synthetic }).Count) {
+        throw 'Checklist assertion PASS requires fresh, non-synthetic evidence of the behavior.'
     }
     Add-PtReportEvent $Attempt.Run 'AssertionObserved' @{
         AssertionId = $AssertionId; Verdict = $Verdict; Category = $Category; Reason = $Reason; Evidence = $Evidence
@@ -1417,6 +1429,8 @@ function ConvertTo-PtReportState {
         Assert-PtReportReference $Run $events[0].Data.Metadata
         $metadata = ConvertFrom-PtReportJson ([IO.File]::ReadAllText((Join-Path $Run.Workspace 'run.json')))
     }
+    $assertionRollup = Test-PtReportAssertionRollup $metadata
+    $unclosedItems = [Collections.Generic.List[string]]::new()
     $references = [Collections.Generic.List[object]]::new()
     $references.Add($events[0].Data.Metadata)
     foreach ($source in $metadata.Inputs) { $references.Add($source.File) }
@@ -1557,30 +1571,35 @@ function ConvertTo-PtReportState {
             $itemSteps = @($steps | Where-Object ItemId -CEQ $item.Id)
             $currentSteps = @($itemSteps | Where-Object AttemptId -CIn $latestIds)
             $unfinished = @($attempts | Where-Object { $_.ItemId -ceq $item.Id -and -not $_.Complete })
-            $capturedVisuals = @($events | Where-Object {
-                $_.Type -eq 'ArtifactAdded' -and $_.Data.File.Kind -in 'Screenshot','Video' -and $_.AttemptId -cin $normalIds -and
-                $_.StepId -cin @($itemSteps | Where-Object Status -eq 'Completed' | ForEach-Object Id)
-            } | ForEach-Object { $_.Data.File.Path })
-            $visual = @($effectiveNormal | Where-Object { $_.Data.Verdict -eq 'PASS' } | ForEach-Object { $_.Data.Evidence } |
-                Where-Object { $_.Kind -in 'Screenshot','Video' -and $_.Path -cin $capturedVisuals -and
-                    -not $_.ReferenceOnly -and (-not $_.Synthetic -or $metadata.Scenario -eq 'InfrastructureAcceptance') })
             $verdict = 'BLOCKED'
             $category = 'BLK-INCOMPLETE'
             $issues = [Collections.Generic.List[string]]::new()
-            if (-not $completion.Count) { $issues.Add('Item was not explicitly completed.') }
+            if (-not $completion.Count) {
+                $issues.Add('Item was not explicitly completed.')
+                $unclosedItems.Add($item.Id)
+            }
             if ($pendingReviews.Count) { $issues.Add('Raw observations are awaiting review: ' + ($pendingReviews.Sequence -join ', ')) }
             if ($unfinished.Count) { $issues.Add('Attempt remains open/interrupted.') }
             if (@($currentSteps | Where-Object Status -ne 'Completed').Count) { $issues.Add('Latest Normal attempt has step errors/incomplete execution; infrastructure is not a product verdict.') }
             if (-not $currentSteps.Count) { $issues.Add('No Normal command/probe step was recorded.') }
             if ($missing.Count) { $issues.Add('Subassertions are failed, blocked or NOT-OBSERVED: ' + ($missing.Id -join ', ')) }
-            if ($item.UserVisible -and -not $visual.Count) { $issues.Add('Missing Normal-path screenshot or video evidence for user-visible behavior.') }
+            if ($item.UserVisible -and -not $assertionRollup) {
+                $capturedVisuals = @($events | Where-Object {
+                    $_.Type -eq 'ArtifactAdded' -and $_.Data.File.Kind -in 'Screenshot','Video' -and $_.AttemptId -cin $normalIds -and
+                    $_.StepId -cin @($itemSteps | Where-Object Status -eq 'Completed' | ForEach-Object Id)
+                } | ForEach-Object { $_.Data.File.Path })
+                $visual = @($effectiveNormal | Where-Object { $_.Data.Verdict -eq 'PASS' } | ForEach-Object { $_.Data.Evidence } |
+                    Where-Object { $_.Kind -in 'Screenshot','Video' -and $_.Path -cin $capturedVisuals -and
+                        -not $_.ReferenceOnly -and (-not $_.Synthetic -or $metadata.Scenario -eq 'InfrastructureAcceptance') })
+                if (-not $visual.Count) { $issues.Add('Missing Normal-path screenshot or video evidence for user-visible behavior.') }
+            }
             if ($failures.Count) {
                 $verdict = 'FAIL'
                 $category = if (@($failures | Where-Object { $_.Data.Category -eq 'product' }).Count) { 'product' } else { $failures[0].Data.Category }
+            } elseif (($assertionRollup -and -not $missing.Count) -or -not $issues.Count) {
+                $verdict = 'PASS'; $category = ($assertions | ForEach-Object Category | Select-Object -Unique) -join '; '
             } elseif (@($currentSteps | Where-Object Status -eq 'Error').Count) {
                 $category = 'BLK-INFRASTRUCTURE'
-            } elseif (-not $issues.Count) {
-                $verdict = 'PASS'; $category = ($assertions | ForEach-Object Category | Select-Object -Unique) -join '; '
             } elseif (@($missing | Where-Object Verdict -eq 'BLOCKED').Count) {
                 $category = @($missing | Where-Object Verdict -eq 'BLOCKED')[0].Category
             }
@@ -1598,6 +1617,9 @@ function ConvertTo-PtReportState {
     $currentRestoration = @($restoration | Where-Object { $effectiveAttempts.Contains($_.AttemptId) })
     $finished = @($events | Where-Object Type -eq 'RunCompleted')
     $problems = [Collections.Generic.List[string]]::new()
+    if ($assertionRollup -and $unclosedItems.Count) {
+        $problems.Add('Checklist items awaiting explicit completion: ' + ($unclosedItems -join ', '))
+    }
     if($videoCoverage -and -not $videoCoverage.Complete){
         $problems.Add('Required PR video coverage is incomplete: '+(@($videoCoverage.Flows|Where-Object Status -In 'Missing','Blocked'|
             ForEach-Object {"$($_.Id) ($($_.Status))"}) -join ', ')+'. Product verdicts remain separate.')
@@ -1727,6 +1749,9 @@ function Get-PtVerificationReview {
         $bucket=$cache.Buckets[$item.Id]
         if ($bucket.Dirty) {
             $metadata = [pscustomobject]@{ Items=@($bucket.Metadata); Inputs=@(); Scenario=$cache.Metadata.Scenario }
+            if ($cache.Metadata.PSObject.Properties['ItemVerdictPolicy']) {
+                $metadata | Add-Member NoteProperty ItemVerdictPolicy $cache.Metadata.ItemVerdictPolicy
+            }
             $projection = ConvertTo-PtReportState $Run -Events (@($Run.EventCache[0]) + $bucket.Events.ToArray()) -ForReview -Metadata $metadata
             $bucket.State=$projection.Items[0]
             $bucket.Dirty=$false
