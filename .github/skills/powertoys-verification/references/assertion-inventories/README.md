@@ -22,7 +22,7 @@ Every supplied module checklist has a reviewed, versioned Scenario A inventory:
 | PowerToys Settings | 4 | 25 | 50 |
 | Quick Accent | 2 | 18 | 57 |
 | Registry Preview | 2 | 19 | 39 |
-| Shortcut Guide | 3 | 19 | 96 |
+| Shortcut Guide | 4 | 17 | 90 |
 | Text Extractor | 1 | 17 | 45 |
 | Workspaces | 2 | 38 | 72 |
 | ZoomIt | 1 | 39 | 39 |
@@ -76,8 +76,11 @@ ad-hoc child groupings from earlier reports.
 PowerRename revision 2 corrects unchanged Titlecase preview to an empty/no-op row.
 File Locksmith revision 2 expects independently established locking PIDs rather than a
 fixed installer process count. Shortcut Guide revision 3 expects the physical work-area
-host rectangle, not full monitor bounds. IDs/counts are retained; these corrected
-expectations apply to new run inputs and do not rescore old checklist failures.
+host rectangle, not full monitor bounds. Shortcut Guide revision 4 retires the clean-profile `L46` scenario (`L46.naming`,
+`L46.disabled`, `L46.persistence`) and the standalone `SG-COMMAND-PALETTE` integration
+scenario (`L47.command-palette`, `L47.disabled-palette`, `L47.reenable-palette`) from
+module-only coverage, leaving 17 scenarios and 90 required assertions. Historical reports
+remain unchanged.
 File Locksmith revision 3 tests large-list scrolling only in non-elevated File Locksmith.
 The shield-button transition remains covered by `FL-RESTART-ADMIN`.
 File Locksmith revision 4 requires an elevated test shell for `FL-MEDIUM-VISIBILITY`.

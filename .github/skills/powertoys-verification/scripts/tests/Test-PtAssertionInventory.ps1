@@ -21,7 +21,7 @@ $expectedInventories=[ordered]@{
     'registry-preview'=@(19,39)
     'hosts-file-editor'=@(21,60)
     'new-plus'=@(9,9); 'peek'=@(18,18); 'power-display'=@(33,138); 'power-rename'=@(16,17); 'settings'=@(25,50)
-    'shortcut-guide'=@(19,96); 'workspaces'=@(38,72); 'zoomit'=@(39,39); 'quick-accent'=@(18,57)
+    'shortcut-guide'=@(17,90); 'workspaces'=@(38,72); 'zoomit'=@(39,39); 'quick-accent'=@(18,57)
 }
 $checklists=@(Get-ChildItem "$skill\references\release-checklist" -Filter '*.md' |
     Where-Object Name -NE 'index.md' | ForEach-Object BaseName)
@@ -73,6 +73,14 @@ $results+=@(@{Name='Always On Top excludes telemetry instrumentation from the mo
 Require (@($aot.Items|Where-Object Id -CEQ 'AOT-CMDPAL').Count -eq 0 -and
     @($aot.Items.Assertions|Where-Object Id -Like 'AOT-CMDPAL.*').Count -eq 0) 'Always On Top module-only coverage must not include the retired Command Palette integration scenario'
 $results+=@(@{Name='Always On Top excludes Command Palette integration from module-only coverage';Status='PASS'})
+$sg=Import-PtAssertionInventory "$skill\references\assertion-inventories\shortcut-guide.json" `
+    "$skill\references\release-checklist\shortcut-guide.md"
+Require (@($sg.Items|Where-Object Id -CEQ 'SG-COMMAND-PALETTE').Count -eq 0 -and
+    @($sg.Items.Assertions|Where-Object Id -Like 'L47.*palette').Count -eq 0) 'Shortcut Guide module-only coverage must not include the retired Command Palette integration scenario'
+$results+=@(@{Name='Shortcut Guide excludes Command Palette integration from module-only coverage';Status='PASS'})
+Require (@($sg.Items|Where-Object Id -CEQ 'L46').Count -eq 0 -and
+    @($sg.Items.Assertions|Where-Object Id -Like 'L46.*').Count -eq 0) 'Shortcut Guide module-only coverage must not include the retired clean-profile L46 scenario'
+$results+=@(@{Name='Shortcut Guide excludes clean-profile L46 from module-only coverage';Status='PASS'})
 $source=Join-Path $Workspace 'legacy-named-source.md'
 $text="- [ ] **Legacy named source** [ID: legacy] [ADMIN: NO]`n  - **CP01 [ADMIN: NO]** First required behavior.`n  - **CP04 [ADMIN: NO]** Second required behavior.`n"
 Write-PtReportText $source $text

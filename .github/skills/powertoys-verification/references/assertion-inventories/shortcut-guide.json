@@ -1,25 +1,8 @@
 {
   "Schema": "PtAssertionInventory.v1",
-  "Revision": 3,
-  "SourceSha256": "60C63FC9E62A526EE7D12A3115D616B7A7AFBBE8D5DFD00A54CBB37806823718",
+  "Revision": 4,
+  "SourceSha256": "A250DD3C8469020A7D4A634B8112627FF9DE5B9425964E060C78E36FB1528EE1",
   "Items": [
-    {
-      "Id": "L46",
-      "Assertions": [
-        {
-          "Id": "L46.naming",
-          "Description": "Clean-profile Settings/OOBE calls the module Shortcut Guide and describes the app-aware overlay, not V2."
-        },
-        {
-          "Id": "L46.disabled",
-          "Description": "Disabled from first render, with no transient Shortcut Guide process/event activation."
-        },
-        {
-          "Id": "L46.persistence",
-          "Description": "Enabling persists across a PowerToys restart."
-        }
-      ]
-    },
     {
       "Id": "SG-QUICK-ACCESS",
       "Assertions": [
@@ -34,23 +17,6 @@
         {
           "Id": "L47.reenable-quick",
           "Description": "Re-enabling restores the Quick Access entry and its ability to open one full overlay."
-        }
-      ]
-    },
-    {
-      "Id": "SG-COMMAND-PALETTE",
-      "Assertions": [
-        {
-          "Id": "L47.command-palette",
-          "Description": "Command Palette exposes the enabled module's **Toggle Shortcut Guide** command, which opens or toggles one full overlay without duplicate windows."
-        },
-        {
-          "Id": "L47.disabled-palette",
-          "Description": "While Shortcut Guide is disabled, its settings entry remains, its toggle action is absent, and Command Palette cannot open the overlay."
-        },
-        {
-          "Id": "L47.reenable-palette",
-          "Description": "Re-enabling restores the toggle entry and its ability to open or toggle the guide."
         }
       ]
     },

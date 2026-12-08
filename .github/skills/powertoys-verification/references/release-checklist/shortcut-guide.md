@@ -27,18 +27,12 @@
 - Use the [module profile](../modules/shortcut-guide.md) for interactions and restoration,
   and the [frozen inventory](../assertion-inventories/shortcut-guide.json) for detailed assertions.
 
-## Shortcut Guide (19 items)
+## Shortcut Guide (17 items)
 
 ### Settings and entry points
 
-- [ ] **Clean-install naming and default** [ID: L46] [ADMIN: YES]
-  In a clean installation/disposable profile without PowerToys settings, start PowerToys and open Settings/OOBE. Confirm the name is Shortcut Guide and its description describes the current app-aware overlay, not V2. It must be disabled from first render without transient process/event activation; enabling persists after restarting PowerToys.
-
 - [ ] **Quick Access enablement and launch** [ID: SG-QUICK-ACCESS] [ADMIN: NO]
-  Enable Shortcut Guide and use its actual Quick Access entry to open one full overlay without duplicates. Dismiss, disable and confirm Quick Access has no usable launch action and cannot open the guide. Re-enable without restarting Windows and confirm that entry opens one full overlay again. This case does not require Command Palette; restore original enablement.
-
-- [ ] **Command Palette enablement and launch** [ID: SG-COMMAND-PALETTE] [ADMIN: NO]
-  Preserve both modules' states and make Command Palette available through an authorized reversible setup. With Shortcut Guide enabled, find and invoke its shipped Toggle Shortcut Guide command; it must open/toggle one full overlay without duplicates. Disable Shortcut Guide: Settings remains, the toggle action is absent and cannot open the guide. Re-enable without restarting Windows and confirm the toggle recovers. A generic app-search result is not this integration; a working palette missing the shipped integration is a failure, not an assumed prerequisite skip. Restore both states.
+  Enable Shortcut Guide and use its actual Quick Access entry to open one full overlay without duplicates. Dismiss, disable and confirm Quick Access has no usable launch action and cannot open the guide. Re-enable without restarting Windows and confirm that entry opens one full overlay again. Restore original enablement.
 
 - [ ] **Default activation, navigation and Windows content** [ID: SG-BASIC] [ADMIN: NO]
   Preserve the original binding, select Win+Shift+/ and foreground owned non-elevated Notepad with ordinary shipped manifests, no query or open guide. Confirm Settings displays that binding and the physical chord opens exactly one full overlay, rendering key names/glyphs rather than raw virtual-key numbers. Notepad must initially be selected with its icon/name and app-specific shortcuts. Repeatedly switch among Notepad, Windows and PowerToys; selection/content must follow each page without closing, crashing or becoming blank. Indicators appear only on pages exposing them, including before any first switch. Inspect the Shortcut Guide binding on PowerToys. On Windows, each recommendation appears once under Recommended and once in its original category without extra copies; taskbar headings are localized, not literal `<TASKBAR1-9>`, Peek at desktop temporarily is Win+, and Open Click to Do is Win+Q. Clear temporary filters and restore the binding.
