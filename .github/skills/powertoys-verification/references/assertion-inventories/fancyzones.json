@@ -1,7 +1,7 @@
 {
   "Schema": "PtAssertionInventory.v1",
-  "Revision": 2,
-  "SourceSha256": "05D32FC8AE70316890D8D9B01A62C7A4F8475CEEDE955C9BD57E54BF617B0285",
+  "Revision": 3,
+  "SourceSha256": "988A0D808E2ECDC5E52B52F97AC663366150E8188D706B0115D24C9637624787",
   "Items": [
     { "Id": "FZ-ENTRY", "Assertions": [
       { "Id": "FZ-ENTRY.settings", "Description": "Settings Launch layout editor opens the monitor/layout surface." },
@@ -213,12 +213,6 @@
       { "Id": "FZ-CLI-WRITE.invalid", "Description": "Invalid GUID, unknown layout, invalid monitor, out-of-range digit and template-hotkey requests independently report errors without unrelated mutations." },
       { "Id": "FZ-CLI-WRITE.editor", "Description": "CLI open-editor and its documented aliases open the editor." },
       { "Id": "FZ-CLI-WRITE.settings", "Description": "CLI open-settings and its documented alias open the FancyZones Settings page." }
-    ] },
-    { "Id": "FZ-CMDPAL", "Assertions": [
-      { "Id": "FZ-CMDPAL.entries", "Description": "With the installed PowerToys extension enabled, FancyZones editor and Settings commands each open their intended destination." },
-      { "Id": "FZ-CMDPAL.apply", "Description": "Command Palette applies owned grid and canvas layouts to one monitor and all monitors independently; previews and monitor identities agree with configuration." },
-      { "Id": "FZ-CMDPAL.refresh", "Description": "After an owned layout edit and separately an authorized monitor change, revisiting shows refreshed layout/monitor data; retain the initial best-effort refresh observation." },
-      { "Id": "FZ-CMDPAL.pin", "Description": "An owned layout command can be pinned to the dock, reopened and invoked with its target preserved; remove only the owned pin and verify prior dock state." }
     ] },
     { "Id": "FZ-LOCALIZATION", "Assertions": [
       { "Id": "FZ-LOCALIZATION.editor", "Description": "With an installed supported non-English Windows language and authorized language restoration, editor labels/dialogs localize and Unicode layout names remain intact." }

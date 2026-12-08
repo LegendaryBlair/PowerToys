@@ -26,7 +26,7 @@
   stated environment. Missing conditions remain required, independently reported
   coverage; do not change the shared desktop's language or diagnostic consent silently.
 
-## Registry Preview (19 items)
+## Registry Preview (16 items)
 
 ### Registry fixtures and files
 
@@ -122,27 +122,6 @@
   Preview and inspect its command labels, tooltips and dialogs. Verify the UI
   follows that language rather than remaining unexpectedly English. Record the
   language; an English-only run cannot satisfy this condition.
-
-### Command Palette integration
-
-- [ ] **Open the module and its Settings** [ID: RP-CMDPAL] [ADMIN: NO]
-  On a build containing the PowerToys Command Palette extension, locate the actual
-  extension's Registry Preview commands, not a Search apps PowerToys shortcut.
-  Invoke Open Registry Preview and verify the editor appears; independently
-  invoke the Settings command and verify the correct page. With the module
-  disabled, verify the launch command is unavailable but Settings remains available.
-  Preserve the original palette query/navigation, history and provider lifetime.
-
-- [ ] **Pin the module commands** [ID: RP-CMDPAL-PIN] [ADMIN: NO]
-  On a build containing stable PowerToys command IDs, pin the Registry Preview
-  launch and Settings commands independently, reopen Command Palette, and verify
-  each pin remains usable and routes correctly. Restore each original pinned
-  state without removing unrelated pins or changing their order.
-
-- [ ] **Localized extension labels** [ID: RP-CMDPAL-LOCALIZATION] [ADMIN: NO]
-  With a supported non-English language and the localized PowerToys extension,
-  verify Registry Preview launch title/subtitle and Settings subtitle use the
-  expected translations. Preserve palette and language state.
 
 ### Conditional release integration
 

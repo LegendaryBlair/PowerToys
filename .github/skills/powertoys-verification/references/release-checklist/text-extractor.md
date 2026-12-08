@@ -14,7 +14,7 @@
 - Use the shared [session-safety](../session-safety.md), [clipboard](../clipboard-guard.md), [shortcut](../shortcut-recorder.md) and [capture](../helper-workflow.md) contracts. Keep per-condition observations even when cases share setup.
 - WinUI-specific cases require a build containing the Text Extractor WinUI migration. Do not use legacy WPF control names or a named event as proof of a physical shortcut.
 
-## Text Extractor (17 items)
+## Text Extractor (16 items)
 
 ### Activation and dismissal
 
@@ -59,9 +59,6 @@
 
 - [ ] **Open Settings from the overlay** [ID: TE-SETTINGS-ENTRY] [ADMIN: NO]
   On WinUI builds, activate and use the toolbar Settings button; verify the Text Extractor Settings page opens and overlays close. Repeat using the right-click Settings item. Preserve the original Settings window's page, expansion, scroll and placement.
-
-- [ ] **Command Palette integration** [ID: TE-CMDPAL] [ADMIN: NO]
-  With the installed PowerToys extension available, run its Text Extractor activation command and observe the overlay. Use its Text Extractor settings command and verify the correct Settings page. Disable Text Extractor through Settings and verify the activation command is unavailable while the settings command remains available; restore original state.
 
 - [ ] **Localized attribution link** [ID: TE-ATTRIBUTION] [ADMIN: NO]
   On builds with localizable Settings attribution links, inspect Text Extractor's attribution label in an available non-English UI and activate it in an owned browser tab. Verify it reaches the Text-Grab project; close only the owned tab and restore the original language/Settings state.

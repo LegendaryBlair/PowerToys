@@ -26,7 +26,7 @@
   and [fixture guide](../environment-variables-fixtures.md). Use the existing frozen inventory;
   do not redefine assertions per run.
 
-## Environment Variables (29 items)
+## Environment Variables (27 items)
 
 ### Settings and entry points
 
@@ -121,14 +121,6 @@ observation; a representative sample cannot stand in for the complete matrix.
 
 - [ ] **Clean-install defaults** [ID: EV-CLEAN-INSTALL] [ADMIN: NO]
   In a genuinely clean account/install fixture, confirm the module is initially disabled in both Runner and Settings and first Save does not flip it on. Do not delete this user's settings or infer defaults from current configured state.
-
-### Command Palette integration
-
-- [ ] **Entry, pinning and fallback isolation** [ID: EV-CMDPAL] [ADMIN: NO]
-  Preserve original companion enablement, pins/order/provider settings and UI state. Invoke the Environment Variables command to open the editor and its Settings command to navigate to this module. Pin the module command and invoke it; change its fallback setting and confirm another command's setting is unchanged, then restore both and original pins/order. A disabled companion may be enabled through shipped UI when safely reversible; otherwise name the missing preservation capability. A working catalog missing a required shipped command is not merely an unattempted launch.
-
-- [ ] **Command Palette localization** [ID: EV-CMDPAL-LOCALIZATION] [ADMIN: NO]
-  With the non-English companion fixture, confirm Environment Variables commands in the PowerToys extension use the selected localized labels. Preserve companion state; ordinary entry/pinning and module labels do not substitute for this check.
 
 ### Appearance and localization
 

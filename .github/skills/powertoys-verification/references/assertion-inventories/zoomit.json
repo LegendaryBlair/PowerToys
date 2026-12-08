@@ -1,7 +1,7 @@
 {
   "Schema": "PtAssertionInventory.v1",
-  "Revision": 1,
-  "SourceSha256": "258FB9EC358E92240035FB0AB4C4FEA975E5AE740CDAD502F3E3FA3F15882407",
+  "Revision": 2,
+  "SourceSha256": "4677CA1421F35BB75A0ABAD993A7ADE230E48C7A745C5E06984288B902FE0597",
   "Items": [
     {
       "Id": "ZI-TRAY-VISIBILITY",
@@ -425,42 +425,6 @@
           "Description": "Create distinct compatible MP4 clips A and B and append B to A using **None**, **Fade to black**, and **Fade to white**. Confirm every output plays A then B, includes both durations, shows only the selected transition without corrupt frames, and Save or Cancel leaves ZoomIt ready for another recording.",
           "Sources": [
             "#47529"
-          ]
-        }
-      ]
-    },
-    {
-      "Id": "ZI-CMDPAL-STATE",
-      "Assertions": [
-        {
-          "Id": "ZI-CMDPAL-STATE.behavior",
-          "Description": "With ZoomIt enabled, search Command Palette and confirm distinct actions for **Zoom**, **Draw**, **Break**, **Live Zoom**, **Snip**, and **Record**, plus **ZoomIt settings**. Disable ZoomIt and confirm the six mode actions disappear while Settings remains and opens the correct page; re-enable it and confirm the actions return.",
-          "Sources": [
-            "#44006"
-          ]
-        }
-      ]
-    },
-    {
-      "Id": "ZI-CMDPAL-INVOKE",
-      "Assertions": [
-        {
-          "Id": "ZI-CMDPAL-INVOKE.behavior",
-          "Description": "Invoke each of the six ZoomIt mode actions from Command Palette and confirm the palette dismisses before ZoomIt captures or magnifies the desktop and each action starts only its named mode. With ZoomIt enabled but its process unavailable, invoke an action and confirm Command Palette shows a **ZoomIt is not running** error rather than crashing or silently leaving a stale overlay.",
-          "Sources": [
-            "#44006"
-          ]
-        }
-      ]
-    },
-    {
-      "Id": "ZI-CMDPAL-PINS",
-      "Assertions": [
-        {
-          "Id": "ZI-CMDPAL-PINS.behavior",
-          "Description": "Pin all six ZoomIt actions and the Settings result to Command Palette Home, restart Command Palette or PowerToys, and confirm all seven entries remain pinned with distinct identities and still invoke the correct mode or Settings page.",
-          "Sources": [
-            "#45840"
           ]
         }
       ]

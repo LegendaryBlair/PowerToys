@@ -1,7 +1,7 @@
 {
   "Schema": "PtAssertionInventory.v1",
-  "Revision": 1,
-  "SourceSha256": "831A9FF95823CA611AD5F4CFE84DD79C652B566C4AB4D99C817BA9BEE2809400",
+  "Revision": 2,
+  "SourceSha256": "6AC0990E81C8E73EE9C311CA0B02BD06605D15A60E104403ABE2E3A8592A8AE3",
   "Items": [
     {
       "Id": "CAL-CLEAN-DEFAULT",
@@ -111,42 +111,6 @@
           "Description": "Repeat Screenshot mode with the packaged fixture. Confirm it captures the intended app once, remains frozen when the packaged source changes, preserves aspect ratio while resizing, and closes independently of the source. Use ordinary app content rather than protected video or hardware-overlay surfaces.",
           "Sources": [
             "#40720"
-          ]
-        }
-      ]
-    },
-    {
-      "Id": "CAL-CMDPAL-STATE",
-      "Assertions": [
-        {
-          "Id": "CAL-CMDPAL-STATE.behavior",
-          "Description": "Disable Crop And Lock, open Command Palette, and search for the module. Confirm **Crop And Lock settings** remains available and opens the correct Settings page, while the Reparent, Thumbnail, and Screenshot actions are absent. Enable the module, reopen Command Palette, and confirm all three mode actions appear.",
-          "Sources": [
-            "#44006, #40720"
-          ]
-        }
-      ]
-    },
-    {
-      "Id": "CAL-CMDPAL-INVOKE",
-      "Assertions": [
-        {
-          "Id": "CAL-CMDPAL-INVOKE.behavior",
-          "Description": "With the controlled Win32 fixture foreground before opening Command Palette, invoke each Crop And Lock mode result in turn. Confirm Command Palette dismisses, the selector targets the original fixture rather than Command Palette, and the resulting crop has the corresponding Reparent, live Thumbnail, or frozen Screenshot behavior.",
-          "Sources": [
-            "#44006, #40720"
-          ]
-        }
-      ]
-    },
-    {
-      "Id": "CAL-CMDPAL-PINS",
-      "Assertions": [
-        {
-          "Id": "CAL-CMDPAL-PINS.behavior",
-          "Description": "Pin the Reparent, Thumbnail, Screenshot, and Settings results to Command Palette Home. Restart Command Palette or PowerToys and confirm all four entries remain pinned, retain distinct identities, and still invoke the correct mode or Settings page.",
-          "Sources": [
-            "#45840"
           ]
         }
       ]

@@ -25,7 +25,7 @@
   cannot expose the pixels.
 - See the [module profile](../modules/crop-and-lock.md) for control interaction and restoration mechanics, and use the [frozen inventory](../assertion-inventories/crop-and-lock.json) without run-local regrouping.
 
-## Crop And Lock (13 items)
+## Crop And Lock (10 items)
 
 ### Settings, defaults and shortcuts
 
@@ -63,17 +63,6 @@
 
 - [ ] **Frozen packaged-app screenshot** [ID: CAL-SCREENSHOT-PACKAGED] [ADMIN: NO]
   Repeat Screenshot mode with the packaged fixture. Confirm it captures the intended app once, remains frozen when the packaged source changes, preserves aspect ratio while resizing, and closes independently of the source. Use ordinary app content rather than protected video or hardware-overlay surfaces.
-
-### Command Palette integration
-
-- [ ] **Command availability and Settings** [ID: CAL-CMDPAL-STATE] [ADMIN: NO]
-  Disable Crop And Lock, open Command Palette, and search for the module. Confirm **Crop And Lock settings** remains available and opens the correct Settings page, while the Reparent, Thumbnail, and Screenshot actions are absent. Enable the module, reopen Command Palette, and confirm all three mode actions appear.
-
-- [ ] **Invoke every mode from Command Palette** [ID: CAL-CMDPAL-INVOKE] [ADMIN: NO]
-  With the controlled Win32 fixture foreground before opening Command Palette, invoke each Crop And Lock mode result in turn. Confirm Command Palette dismisses, the selector targets the original fixture rather than Command Palette, and the resulting crop has the corresponding Reparent, live Thumbnail, or frozen Screenshot behavior.
-
-- [ ] **Pinned command persistence** [ID: CAL-CMDPAL-PINS] [ADMIN: NO]
-  Pin the Reparent, Thumbnail, Screenshot, and Settings results to Command Palette Home. Restart Command Palette or PowerToys and confirm all four entries remain pinned, retain distinct identities, and still invoke the correct mode or Settings page.
 
 ### Upgrade persistence
 

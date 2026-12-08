@@ -1,7 +1,7 @@
 {
   "Schema": "PtAssertionInventory.v1",
-  "Revision": 3,
-  "SourceSha256": "8C55434E068A1CB5B730EAB4D763E758FBD77C1BFDEB2E5BBA46F203FE563A91",
+  "Revision": 4,
+  "SourceSha256": "64517BE4E02401AFDE22DA4D6407154C65D55A563B8C7AE7EC3F004DB5C2D4D3",
   "Items": [
     {
       "Id": "EV-SETTINGS-LAUNCH",
@@ -616,40 +616,6 @@
         {
           "Id": "EV-P12.first-save",
           "Description": "First Save does not unexpectedly flip the initial disabled state."
-        }
-      ]
-    },
-    {
-      "Id": "EV-CMDPAL",
-      "Assertions": [
-        {
-          "Id": "EV-P14.cmdpal",
-          "Description": "Invoke the actual Environment Variables command and observe editor arrival."
-        },
-        {
-          "Id": "EV-P14.settings",
-          "Description": "Invoke its Settings command and observe navigation to this module."
-        },
-        {
-          "Id": "EV-P15.pin",
-          "Description": "Pin the module command through UI and observe its pinned identity."
-        },
-        {
-          "Id": "EV-P15.invoke-pinned",
-          "Description": "Invoking that pinned command opens the editor."
-        },
-        {
-          "Id": "EV-P15.fallback",
-          "Description": "Changing this command's fallback setting leaves another command's setting unchanged; restore both and original pins/order."
-        }
-      ]
-    },
-    {
-      "Id": "EV-CMDPAL-LOCALIZATION",
-      "Assertions": [
-        {
-          "Id": "EV-P16.labels",
-          "Description": "Environment Variables commands in the PowerToys extension use the selected localized labels."
         }
       ]
     },

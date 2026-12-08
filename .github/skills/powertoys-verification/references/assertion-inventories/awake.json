@@ -1,7 +1,7 @@
 {
   "Schema": "PtAssertionInventory.v1",
-  "Revision": 2,
-  "SourceSha256": "41FEF748119E194A3C9C9D1F2DBD66B431315005EA4DDF04239A1F2EB9217ABF",
+  "Revision": 3,
+  "SourceSha256": "1DD95BA7134EB601BC962E87F5C4D309BF2B3B7E9D47D5F24BCB74EDE2DD6121",
   "Items": [
     { "Id": "AWAKE-ENABLE", "Assertions": [
       { "Id": "AWAKE-ENABLE.off", "Description": "Disabling through Settings removes the Awake process and tray icon and disables behavior controls." },
@@ -69,11 +69,6 @@
       { "Id": "AWAKE-POWER.resume", "Description": "On a dedicated recoverable fixture, real sleep/resume reapplies active requests and Settings remains functional." },
       { "Id": "AWAKE-POWER.source", "Description": "On suitable hardware, both actual AC-to-battery and battery-to-AC transitions reapply active requests." },
       { "Id": "AWAKE-POWER.failure", "Description": "With authorized failure instrumentation, SetThreadExecutionState failure logs an error and returns to passive/tray fallback." }
-    ] },
-    { "Id": "AWAKE-CMDPAL", "Assertions": [
-      { "Id": "AWAKE-CMDPAL.settings", "Description": "The shipped PowerToys extension opens Awake Settings through its Settings command." },
-      { "Id": "AWAKE-CMDPAL.modes", "Description": "When enabled, independently execute indefinite, 30-minute, 1-hour, 2-hour and Turn off commands; refreshed status, Settings and runtime agree." },
-      { "Id": "AWAKE-CMDPAL.disabled", "Description": "When Awake is disabled, Settings entry remains while active-mode commands are absent." }
     ] },
     { "Id": "AWAKE-SHARED", "Assertions": [
       { "Id": "AWAKE-SHARED.update", "Description": "Check for updates with Awake enabled and separately disabled preserves that choice and every other module enabled value; no update installation." },

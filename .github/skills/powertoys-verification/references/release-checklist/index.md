@@ -9,26 +9,26 @@ One file per module; a verification run loads only its module's file.
 |---|---:|---|
 | Advanced Paste | 29 / 32 | `advanced-paste.md` |
 | Always On Top | 15 / 56 | `always-on-top.md` |
-| Awake | 17 / 50 | `awake.md` |
-| Color Picker | 17 / 25 | `color-picker.md` |
-| Crop And Lock | 13 / 14 | `crop-and-lock.md` |
-| Environment Variables | 29 / 135 | `environment-variables.md` |
-| FancyZones | 35 / 171 | `fancyzones.md` |
+| Awake | 16 / 47 | `awake.md` |
+| Color Picker | 16 / 23 | `color-picker.md` |
+| Crop And Lock | 10 / 11 | `crop-and-lock.md` |
+| Environment Variables | 27 / 129 | `environment-variables.md` |
+| FancyZones | 34 / 167 | `fancyzones.md` |
 | File Locksmith | 10 / 10 | `file-locksmith.md` |
-| Hosts File Editor | 21 / 60 | `hosts-file-editor.md` |
+| Hosts File Editor | 19 / 50 | `hosts-file-editor.md` |
 | Image Resizer | 12 / 18 | `image-resizer.md` |
-| Keyboard Manager | 24 / 135 | `keyboard-manager.md` |
+| Keyboard Manager | 24 / 133 | `keyboard-manager.md` |
 | New+ | 9 / 9 | `new-plus.md` |
 | Peek | 18 / 18 | `peek.md` |
 | Power Display | 33 / 138 | `power-display.md` |
 | PowerRename | 16 / 17 | `power-rename.md` |
 | PowerToys Settings | 25 / 50 | `settings.md` |
 | Quick Accent | 18 / 57 | `quick-accent.md` |
-| Registry Preview | 19 / 39 | `registry-preview.md` |
+| Registry Preview | 16 / 33 | `registry-preview.md` |
 | Shortcut Guide | 17 / 90 | `shortcut-guide.md` |
-| Text Extractor | 17 / 45 | `text-extractor.md` |
-| Workspaces | 38 / 72 | `workspaces.md` |
-| ZoomIt | 39 / 39 | `zoomit.md` |
+| Text Extractor | 16 / 42 | `text-extractor.md` |
+| Workspaces | 36 / 68 | `workspaces.md` |
+| ZoomIt | 36 / 36 | `zoomit.md` |
 
 Every checklist uses **Legend -> brief Fixtures & conventions -> functional categories**.
 Its prose states the complete flow and outcomes; the matching
@@ -36,6 +36,7 @@ Its prose states the complete flow and outcomes; the matching
 Run every required input and entry route in a merged case, not a representative sample.
 Keep source-history analysis in the original authoring/run inputs, not in a second checklist appendix.
 
-Quick Access/Command Palette, ordinary/elevated scopes and different original-state variants
+Quick Access, ordinary/elevated scopes and different original-state variants
 retain independent results. Conditional coverage, including theme/localization, remains in
-its current module. Command Palette has a module profile but no standalone checklist here.
+its current module. Command Palette integration is excluded from module-only checklists here;
+Command Palette has a module profile but no standalone checklist here.

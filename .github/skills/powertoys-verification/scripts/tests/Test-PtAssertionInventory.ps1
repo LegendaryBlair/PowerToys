@@ -11,17 +11,17 @@ function Reject([scriptblock]$Body,[string]$Pattern){
     throw "Expected rejection: $Pattern"
 }
 $expectedInventories=[ordered]@{
-    'awake'=@(17,50)
+    'awake'=@(16,47)
     'always-on-top'=@(15,56)
-    'advanced-paste'=@(29,32); 'color-picker'=@(17,25); 'crop-and-lock'=@(13,14)
-    'environment-variables'=@(29,135); 'file-locksmith'=@(10,10); 'image-resizer'=@(12,18)
-    'keyboard-manager'=@(24,135)
-    'fancyzones'=@(35,171)
-    'text-extractor'=@(17,45)
-    'registry-preview'=@(19,39)
-    'hosts-file-editor'=@(21,60)
+    'advanced-paste'=@(29,32); 'color-picker'=@(16,23); 'crop-and-lock'=@(10,11)
+    'environment-variables'=@(27,129); 'file-locksmith'=@(10,10); 'image-resizer'=@(12,18)
+    'keyboard-manager'=@(24,133)
+    'fancyzones'=@(34,167)
+    'text-extractor'=@(16,42)
+    'registry-preview'=@(16,33)
+    'hosts-file-editor'=@(19,50)
     'new-plus'=@(9,9); 'peek'=@(18,18); 'power-display'=@(33,138); 'power-rename'=@(16,17); 'settings'=@(25,50)
-    'shortcut-guide'=@(17,90); 'workspaces'=@(38,72); 'zoomit'=@(39,39); 'quick-accent'=@(18,57)
+    'shortcut-guide'=@(17,90); 'workspaces'=@(36,68); 'zoomit'=@(36,36); 'quick-accent'=@(18,57)
 }
 $checklists=@(Get-ChildItem "$skill\references\release-checklist" -Filter '*.md' |
     Where-Object Name -NE 'index.md' | ForEach-Object BaseName)
@@ -81,6 +81,13 @@ $results+=@(@{Name='Shortcut Guide excludes Command Palette integration from mod
 Require (@($sg.Items|Where-Object Id -CEQ 'L46').Count -eq 0 -and
     @($sg.Items.Assertions|Where-Object Id -Like 'L46.*').Count -eq 0) 'Shortcut Guide module-only coverage must not include the retired clean-profile L46 scenario'
 $results+=@(@{Name='Shortcut Guide excludes clean-profile L46 from module-only coverage';Status='PASS'})
+foreach($name in $expectedInventories.Keys){
+    $checklistText=[IO.File]::ReadAllText("$skill\references\release-checklist\$name.md")
+    $inventoryText=[IO.File]::ReadAllText("$skill\references\assertion-inventories\$name.json")
+    Require ($checklistText -notmatch '(?i)command palette|cmdpal|powertoys extension' -and
+        $inventoryText -notmatch '(?i)command palette|cmdpal|powertoys extension') "Retired Command Palette integration remains in module checklist/inventory: $name"
+}
+$results+=@(@{Name='Module-only checklists and inventories exclude Command Palette integration';Status='PASS'})
 $source=Join-Path $Workspace 'legacy-named-source.md'
 $text="- [ ] **Legacy named source** [ID: legacy] [ADMIN: NO]`n  - **CP01 [ADMIN: NO]** First required behavior.`n  - **CP04 [ADMIN: NO]** Second required behavior.`n"
 Write-PtReportText $source $text
@@ -143,7 +150,7 @@ $results+=@(@{Name='Merged workflows retain original independent observations';S
 $fancyzones=ConvertFrom-PtReportJson ([IO.File]::ReadAllText("$skill\references\assertion-inventories\fancyzones.json"))
 $retained=ConvertTo-Json -InputObject @($fancyzones.Items.Assertions|Sort-Object Id|Select-Object Id,Description) -Compress
 Require ((Get-PtReportHash ([Text.Encoding]::UTF8.GetBytes($retained))) -ceq
-    '22D98DEB23C9E269D3769F4E82BDF9FA2149D9751767D2D6CE3FD250817A67F1') 'FancyZones regrouping lost or changed an original assertion.'
+    '2DAFA3118EB910B223DA2800DDFD46729652B077C2C28AB0D33EAF06F7EE7644') 'FancyZones regrouping lost or changed an original assertion.'
 foreach($mapping in @(
     @{Id='FZ-CREATE';Previous=@('FZ-CREATE','FZ-CANVAS','FZ-GRID','FZ-COMMIT');Children=14},
     @{Id='FZ-DRAG';Previous=@('FZ-DRAG','FZ-DRAG-DISPLAY');Children=8},

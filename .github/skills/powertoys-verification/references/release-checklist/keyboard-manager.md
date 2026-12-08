@@ -20,7 +20,7 @@
 ### Settings and entry points
 
 - [ ] **Open the configured editor** [ID: KM-ENTRY] [ADMIN: NO]
-  Open Keyboard Manager from its Settings page and confirm the configured editor is usable. With the new editor selected and module enabled, separately test the configured editor shortcut, its Dashboard shortcut listing, the Command Palette open command and its Dock pin/relaunch route when that integration is installed. Clear the editor shortcut through Settings and verify the old binding no longer opens it; restore and verify the original binding. Do not expect the removed independent service-toggle shortcut.
+  Open Keyboard Manager from its Settings page and confirm the configured editor is usable. With the new editor selected and module enabled, separately test the configured editor shortcut and its Dashboard shortcut listing. Clear the editor shortcut through Settings and verify the old binding no longer opens it; restore and verify the original binding. Do not expect the removed independent service-toggle shortcut.
 
 - [ ] **Choose the editor experience** [ID: KM-EDITOR-MODES] [ADMIN: NO]
   Switch between the new experience and classic Remap keys/Remap shortcuts through Settings and open each destination. Preserve existing mappings and the explicit preference across reopening. In a separately authorized clean/migration fixture, missing `useNewEditor` selects the new editor; an explicit false preference remains classic. Do not delete live settings to manufacture the missing-property condition.

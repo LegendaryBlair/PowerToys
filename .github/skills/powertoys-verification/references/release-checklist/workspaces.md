@@ -31,7 +31,7 @@ Each item is annotated with an admin-requirement tag:
 
 - See the [module profile](../modules/workspaces.md) and [frozen inventory](../assertion-inventories/workspaces.json) for operating guidance and fixed assertions.
 
-## Workspaces (38 items)
+## Workspaces (36 items)
 
 ### Settings and entry points
 
@@ -48,7 +48,7 @@ Each item is annotated with an admin-requirement tag:
   Change the activation shortcut to an unused chord, save it, and confirm the new chord opens the editor while the previous chord no longer does. Restore the original chord afterward.
 
 - [ ] **Disabled and re-enabled entry points** [ID: WS05] [ADMIN: NO]
-  Disable Workspaces and confirm **Launch editor** is disabled, the activation shortcut does not open the editor, Quick Access has no usable Workspaces launch action, and Command Palette still exposes **Workspaces settings** but not **Open Workspaces editor** or per-workspace results. Re-enable Workspaces and confirm Settings, Quick Access, the configured shortcut, and Command Palette results work again without restarting Windows.
+  Disable Workspaces and confirm **Launch editor** is disabled, the activation shortcut does not open the editor, and Quick Access has no usable Workspaces launch action. Re-enable Workspaces and confirm Settings, Quick Access, and the configured shortcut work again without restarting Windows.
 
 - [ ] **Clean-install default** [ID: WS06] [ADMIN: YES]
   On a clean installation or clean user profile with no existing PowerToys `settings.json`, start PowerToys and open Settings. Confirm Workspaces is **disabled from first render** and never briefly starts/enables before Settings persists its defaults.
@@ -151,14 +151,6 @@ Each item is annotated with an admin-requirement tag:
 
 - [ ] **Disconnect a captured monitor** [ID: WS37] [ADMIN: NO]
   Capture apps across two monitors, disconnect one monitor, then launch. Confirm every app is recovered onto the remaining monitor and no window is left off-screen.
-
-### Command Palette integration
-
-- [ ] **Command Palette editor entry** [ID: WS38] [ADMIN: NO]
-  With Workspaces enabled, open Command Palette's PowerToys extension and select **Open Workspaces editor**. Confirm exactly one **Workspaces Editor** window opens.
-
-- [ ] **Command Palette workspace result** [ID: WS39] [ADMIN: NO]
-  Create a workspace with a unique name and two positioned apps, then reopen Command Palette. Confirm a result with that workspace name appears, reports the correct app count/last-launched state, and its details list both apps; invoking it launches the saved workspace with the persisted positions.
 
 ### Fluent UI regression
 

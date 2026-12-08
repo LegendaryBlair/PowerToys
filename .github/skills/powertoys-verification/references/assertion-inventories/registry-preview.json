@@ -1,7 +1,7 @@
 {
   "Schema": "PtAssertionInventory.v1",
-  "Revision": 2,
-  "SourceSha256": "E07DD49D4C3D9609430B1D19BBA300E98EFCA3A089ECE9D3CB0A5AAFAFD487C9",
+  "Revision": 3,
+  "SourceSha256": "5C46C59A295DEF81F6809CC092BFBA20D5B9DF1D96411513B094130AF893D5FC",
   "Items": [
     {
       "Id": "RP-FIXTURE",
@@ -101,27 +101,6 @@
       "Id": "RP-LOCALIZATION",
       "Assertions": [
         { "Id": "RP-LOCALIZATION.module", "Description": "In an installed authorized non-English Windows display language, Registry Preview command labels, tooltips and dialogs follow the selected language; English-only observation is insufficient." }
-      ]
-    },
-    {
-      "Id": "RP-CMDPAL",
-      "Assertions": [
-        { "Id": "RP-CMDPAL.launch", "Description": "On a build with the PowerToys Command Palette extension, its actual Open Registry Preview command starts the editor, rather than invoking a PowerToys Search apps shortcut." },
-        { "Id": "RP-CMDPAL.settings", "Description": "The extension's Registry Preview Settings command opens the correct Settings page independently of editor launch." },
-        { "Id": "RP-CMDPAL.disabled", "Description": "With Registry Preview disabled, its Command Palette launch command is unavailable while its Settings command remains available; preserve query/navigation/history/provider state." }
-      ]
-    },
-    {
-      "Id": "RP-CMDPAL-PIN",
-      "Assertions": [
-        { "Id": "RP-CMDPAL-PIN.launch", "Description": "On a build with stable command IDs, pin the Registry Preview launch command, reopen Command Palette and verify the pin remains usable and launches the editor; restore original pin state/order." },
-        { "Id": "RP-CMDPAL-PIN.settings", "Description": "Independently pin the Registry Preview Settings command, reopen Command Palette and verify the pin remains usable and opens the correct page; restore original pin state/order." }
-      ]
-    },
-    {
-      "Id": "RP-CMDPAL-LOCALIZATION",
-      "Assertions": [
-        { "Id": "RP-CMDPAL-LOCALIZATION.labels", "Description": "In a supported non-English language with the localized extension, Registry Preview launch title/subtitle and Settings subtitle use expected translations; preserve palette/language state." }
       ]
     },
     {

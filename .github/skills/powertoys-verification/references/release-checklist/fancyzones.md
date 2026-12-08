@@ -32,7 +32,7 @@
   Do not interrupt this shared desktop or move unrelated windows merely to satisfy a matrix.
   Missing conditions remain individually reported, not removed from the inventory.
 
-## FancyZones (35 items)
+## FancyZones (34 items)
 
 ### Settings and editor entry
 
@@ -285,7 +285,7 @@ observe the drop/unsnap result. Release owned buttons and modifiers even after f
   Change the chord and verify the new binding, then disable and verify no rotation.
   Do not test this on a shared desktop by moving unknown windows.
 
-### Command-line and Command Palette integration
+### Command-line integration
 
 - [ ] **Read CLI information and help** [ID: FZ-CLI-READ] [ADMIN: NO]
   On builds with FancyZonesCLI, exercise root and per-command help, monitor enumeration,
@@ -302,15 +302,6 @@ observe the drop/unsnap result. Release owned buttons and modifiers even after f
   Invalid GUIDs, unknown layouts, invalid monitor indices, out-of-range digits and attempts
   to assign a template hotkey must report errors without modifying unrelated state.
   Use CLI editor and Settings launch commands as separate entry assertions.
-
-- [ ] **Use the PowerToys Command Palette extension** [ID: FZ-CMDPAL] [ADMIN: NO]
-  With the installed extension enabled, find FancyZones editor, Settings and layout
-  commands. Open each destination; apply owned grid and canvas layouts to one monitor
-  and all monitors independently. Verify layout previews and monitor identities agree
-  with live configuration. After an owned layout edit or authorized monitor change,
-  revisit the page and verify refreshed data; retain the first observation because refresh
-  is best-effort. Pin an owned layout command to the dock, reopen and invoke it, then
-  remove only that pin and verify prior dock state is restored.
 
 ### Localization, servicing and policy
 

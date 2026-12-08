@@ -1,7 +1,7 @@
 {
   "Schema": "PtAssertionInventory.v1",
-  "Revision": 2,
-  "SourceSha256": "4C10FC0216A0D3ACBE02C0D5D0BD0E37510C5C4AED5C7D8F2FED3B534F5C0836",
+  "Revision": 3,
+  "SourceSha256": "ABE4D1FB49EDDACA4C01A5B28AABD22985F9CDAFBAD73FF702CFBE6579E78E21",
   "Items": [
     {
       "Id": "CP-BINDINGS",
@@ -149,24 +149,11 @@
       ]
     },
     {
-      "Id": "CP-CMDPAL",
-      "Assertions": [
-        {
-          "Id": "CP20",
-          "Description": "In Command Palette's PowerToys extension, open Color Picker,\n    open its Settings page, and use saved colors to copy an existing history entry. When the module is disabled,\n    the Settings command remains but picker/saved-color commands are absent. Restore module state and clipboard.\n    Missing expected extension commands are an integration failure, not merely an assumed unavailable prerequisite.\n    Sources #44006, #44520."
-        },
-        {
-          "Id": "CP21",
-          "Description": "Pin a Color Picker PowerToys-extension command in Command Palette,\n    leave and return to its start page, then use the pinned command. The command remains identifiable and performs\n    its intended action. Remove only the pin created by the test. Source #45840."
-        }
-      ]
-    },
-    {
       "Id": "CP-LOCALIZATION",
       "Assertions": [
         {
           "Id": "CP15",
-          "Description": "In a supported non-English Windows display language, open\n    Color Picker/editor and inspect their visible labels and tooltips for that language. Also inspect the Color\n    Picker command titles, descriptions and saved-colors labels in Command Palette's PowerToys extension (#44520).\n    Restore the original language if changed. If changing the language requires an unavailable language pack, sign-out or shared-session\n    disruption, record that condition rather than claiming localization from English resources. Source L37."
+          "Description": "In a supported non-English Windows display language, open\n    Color Picker/editor and inspect their visible labels and tooltips for that language.\n    Restore the original language if changed. If changing the language requires an unavailable language pack, sign-out or shared-session\n    disruption, record that condition rather than claiming localization from English resources. Source L37."
         }
       ]
     },

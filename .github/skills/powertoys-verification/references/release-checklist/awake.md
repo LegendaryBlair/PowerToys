@@ -21,7 +21,7 @@
   an appropriate authorized environment and independent recovery/observation. Do not disconnect
   or lock the shared desktop, replace installed binaries, or change policy merely to obtain coverage.
 
-## Awake (17 items)
+## Awake (16 items)
 
 ### Settings and power requests
 
@@ -122,13 +122,6 @@
   artifact or synthesize a broadcast as a substitute for real resume/power-source coverage.
 
 ### Integrations and diagnostics
-
-- [ ] **Command Palette Awake commands** [ID: AWAKE-CMDPAL] [ADMIN: NO]
-  With the shipped PowerToys extension available and its UI/provider state preserved, open Awake
-  Settings through Command Palette. When Awake is enabled, exercise indefinite, 30-minute,
-  1-hour, 2-hour and Turn off commands, independently comparing refreshed status, Settings and
-  runtime behavior. When disabled, the Settings command remains but active-mode commands are absent.
-  A toast alone is not proof of the requested state.
 
 - [ ] **Shared Settings state preservation** [ID: AWAKE-SHARED] [ADMIN: NO]
   Check for updates through Settings with Awake enabled and separately disabled, retaining each

@@ -30,15 +30,15 @@ try{
         $text=[IO.File]::ReadAllText("$skill\references\release-checklist\environment-variables.md")
         $aliases=@($inventory.Items.Assertions.Id|ForEach-Object {($_ -split '\.')[0]}|Sort-Object -Unique)
         $expected=@(1..20|ForEach-Object {'EV-B{0:D2}' -f $_})+@('EV-B03-S','EV-B04-S','EV-B05-S','EV-L01','EV-T01')+
-            @(1..16|ForEach-Object {'EV-P{0:D2}' -f $_})
+            @(1..14|ForEach-Object {'EV-P{0:D2}' -f $_})
         Require (@(Compare-Object $expected $aliases).Count -eq 0) 'Original source coverage changed'
-        Require ($inventory.Revision -eq 3 -and $inventory.Items.Count -eq 29 -and @($inventory.Items.Assertions).Count -eq 135) 'Frozen revision/counts changed'
+        Require ($inventory.Revision -eq 4 -and $inventory.Items.Count -eq 27 -and @($inventory.Items.Assertions).Count -eq 129) 'Frozen revision/counts changed'
         foreach($removed in 'Provenance and applicability','Original baseline','PR disposition map','Coverage accounting',
             'Canonical execution inventory','Draft validation matrices','Entry points and conditional coverage'){
             Require (-not $text.Contains($removed)) "Removed narrative heading remains: $removed"
         }
         Require ($text.Contains('## Legend') -and $text.Contains('## Fixtures & conventions') -and
-            $text.Contains('## Environment Variables (29 items)')) 'Workspaces-style layout missing'
+            $text.Contains('## Environment Variables (27 items)')) 'Workspaces-style layout missing'
         Require ([regex]::Matches($text,'(?m)^  - \*\*EV-').Count -eq 0) 'Detailed child list still duplicated in checklist'
         Require (@($inventory.Items.Assertions|Where-Object {$_.Description -match '^- \*\*EV-'}).Count -eq 0) 'Inventory descriptions still contain source-label markup'
         foreach($id in $expected){
@@ -60,10 +60,10 @@ try{
             foreach($rule in 'EV-P01','EV-P02'){Require ($core.Assertions.Id -ccontains "$rule.$surface") 'Validation surface/rule omitted'}
         }
         $quick=@($inventory.Items|Where-Object Id -EQ 'EV-QUICK-ACCESS')[0]
-        $companion=@($inventory.Items|Where-Object Id -EQ 'EV-CMDPAL')[0]
         Require ($quick.Assertions.Count -eq 1 -and $quick.Assertions[0].Id -ceq 'EV-P14.quick-access') 'Quick Access gained a Command Palette dependency'
-        foreach($id in 'EV-P14.cmdpal','EV-P14.settings','EV-P15.pin','EV-P15.invoke-pinned','EV-P15.fallback'){
-            Require ($companion.Assertions.Id -ccontains $id) 'Companion route or pin/fallback assertion omitted'
+        Require (@($inventory.Items|Where-Object Id -In 'EV-CMDPAL','EV-CMDPAL-LOCALIZATION').Count -eq 0) 'Retired Command Palette scenarios remain in Environment Variables inventory'
+        foreach($id in 'EV-P14.cmdpal','EV-P14.settings','EV-P15.pin','EV-P15.invoke-pinned','EV-P15.fallback','EV-P16.labels'){
+            Require ($inventory.Items.Assertions.Id -cnotcontains $id) "Retired Command Palette assertion remains: $id"
         }
         Require (@($inventory.Items.Assertions|Where-Object Id -Like 'EV-P09.ordinary*').Count -eq 0) 'Ordinary startup counted again'
         $control=@($inventory.Items|Where-Object Id -EQ 'EV-CONTROL-INPUT')[0]

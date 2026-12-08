@@ -6,26 +6,26 @@ Every supplied module checklist has a reviewed, versioned Scenario A inventory:
 |---|---|---|---|
 | Advanced Paste | 1 | 29 | 32 |
 | Always On Top | 4 | 15 | 56 |
-| Awake | 2 | 17 | 50 |
-| Color Picker | 2 | 17 | 25 |
-| Crop And Lock | 1 | 13 | 14 |
-| Environment Variables | 3 | 29 | 135 |
-| FancyZones | 2 | 35 | 171 |
+| Awake | 3 | 16 | 47 |
+| Color Picker | 3 | 16 | 23 |
+| Crop And Lock | 2 | 10 | 11 |
+| Environment Variables | 4 | 27 | 129 |
+| FancyZones | 3 | 34 | 167 |
 | File Locksmith | 6 | 10 | 10 |
-| Hosts File Editor | 1 | 21 | 60 |
+| Hosts File Editor | 2 | 19 | 50 |
 | Image Resizer | 1 | 12 | 18 |
-| Keyboard Manager | 2 | 24 | 135 |
+| Keyboard Manager | 4 | 24 | 133 |
 | New+ | 1 | 9 | 9 |
 | Peek | 1 | 18 | 18 |
 | Power Display | 2 | 33 | 138 |
 | PowerRename | 2 | 16 | 17 |
 | PowerToys Settings | 4 | 25 | 50 |
 | Quick Accent | 2 | 18 | 57 |
-| Registry Preview | 2 | 19 | 39 |
+| Registry Preview | 3 | 16 | 33 |
 | Shortcut Guide | 4 | 17 | 90 |
-| Text Extractor | 1 | 17 | 45 |
-| Workspaces | 2 | 38 | 72 |
-| ZoomIt | 1 | 39 | 39 |
+| Text Extractor | 2 | 16 | 42 |
+| Workspaces | 3 | 36 | 68 |
+| ZoomIt | 2 | 36 | 36 |
 
 `Import-PtAssertionInventory` validates schema, revision, source SHA256, scenario coverage,
 IDs, nonempty descriptions and retention of named source assertions. The hash is over
@@ -164,8 +164,8 @@ Revision 2 clarifies the disabled-Settings reload conflict and its cleanup prere
 all 50 child IDs and expectations remain unchanged. Earlier archives retain revision 1.
 
 Registry Preview retains the full editor/Settings release section, its Registry Editor
-export/import fixture and cross-cutting localization/diagnostic conditions. Command
-Palette, title/theme, clean-install and guarded-teardown claims are separate children.
+export/import fixture and cross-cutting localization/diagnostic conditions. Title/theme,
+clean-install and guarded-teardown claims are separate children.
 The effective-default association expectation is retained pending specification review;
 OpenWith registration alone cannot satisfy it. Conditional matrices and inventory
 availability do not establish execution readiness.
@@ -177,9 +177,21 @@ reports and cumulative results are not rewritten or rescored.
 
 Hosts File Editor retains live-file and external-editor observations separately,
 ordinary/elevated entry paths, startup warning choices, filtering, additional content
-and isolated backup-retention policies. Command Palette, language, startup and shared
-Settings conditions remain explicit. Its inventory does not grant permission to replace
-the system hosts file, weaken permissions or modify unrelated mappings/backups.
+and isolated backup-retention policies. Language, startup and shared Settings conditions
+remain explicit. Its inventory does not grant permission to replace the system hosts file,
+weaken permissions or modify unrelated mappings/backups.
+
+Module-only scope retirement (Command Palette integration): Awake rev 3 (`AWAKE-CMDPAL`),
+Color Picker rev 3 (`CP-CMDPAL` and the extension portion of `CP15`), Crop And Lock rev 2
+(`CAL-CMDPAL-*`), Environment Variables rev 4 (`EV-CMDPAL`, `EV-CMDPAL-LOCALIZATION`),
+FancyZones rev 3 (`FZ-CMDPAL`), Hosts File Editor rev 2 (`HFE-CMDPAL`, `HFE-CMDPAL-CUSTOM`,
+`HFE-LOCALIZATION.extension`), Keyboard Manager rev 4 (`KM-ENTRY.cmdpal`, `KM-ENTRY.pin`),
+Registry Preview rev 3 (`RP-CMDPAL`, `RP-CMDPAL-PIN`, `RP-CMDPAL-LOCALIZATION`),
+Text Extractor rev 2 (`TE-CMDPAL`), Workspaces rev 3 (`WS38`, `WS39`, `WS05.disabled-palette`,
+and Command Palette mention in `WS05.reenabled`) and ZoomIt rev 2 (`ZI-CMDPAL-*`) retire
+Command Palette integration checks from module-only checklists, matching Always On Top rev 4
+and Shortcut Guide rev 4. Historical archives remain unchanged; retiring these checks does
+not establish that Command Palette integration passed.
 
 The thin template rejects different run-local Items for all 22 Scenario A modules
 and snapshots both source files. Direct recorder callers must record both as inputs too.

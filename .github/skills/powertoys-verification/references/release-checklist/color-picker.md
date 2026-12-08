@@ -4,7 +4,7 @@
 
 - `[ADMIN: NO]` - standard-user coverage, subject to the stated fixtures.
 - `[ADMIN: YES]` - requires an authorized elevated Runner/session.
-- `[ID: ...]` - stable scenario identifier; all CP01-CP25 children remain independently reportable.
+- `[ID: ...]` - stable scenario identifier; all retained children remain independently reportable.
 - `[CLARITY: REWRITTEN]` - an existing requirement has an explicit executable interpretation.
 
 ## Fixtures & conventions
@@ -21,9 +21,8 @@
   or manufacture registry/elevation fallback conditions without authorization.
 - Use the [module profile](../modules/color-picker.md) for interaction/restoration and the
   [frozen inventory](../assertion-inventories/color-picker.json) for detailed assertions.
-  A missing integration command does not prove its dependent pin/history actions failed.
 
-## Color Picker (17 items)
+## Color Picker (16 items)
 
 ### Activation and entry points
 
@@ -72,15 +71,10 @@
 - [ ] **Adjustment popup** [ID: CP-ADJUST] [ADMIN: NO] [CLARITY: REWRITTEN]
   Open Adjust color for the editor's selected color. Confirm the popup shows that color and its editing controls; dismiss without leaving an unintended color/history change.
 
-### Command Palette integration
-
-- [ ] **Commands, disabled filtering and pinning** [ID: CP-CMDPAL] [ADMIN: NO]
-  In the PowerToys extension, invoke Color Picker, its Settings command and a saved color that copies the expected history value. Pin a discovered command, leave and return to Home, and confirm the identifiable pin still performs its action. With Color Picker disabled, Settings remains but picker/saved-color commands are absent. Restore module/clipboard state and remove only the owned pin. Observe command availability before its dependent actions; missing shipped commands are an integration failure.
-
 ### Localization
 
-- [ ] **Module and extension language** [ID: CP-LOCALIZATION] [ADMIN: NO] [CLARITY: REWRITTEN]
-  In a supported non-English Windows display language, inspect picker/editor labels and tooltips, plus Command Palette's Color Picker titles, descriptions and saved-color labels. Confirm the selected translations rather than English resource presence. Restore the original language; unavailable packs or disruptive sign-out requirements remain explicit blockers.
+- [ ] **Module language** [ID: CP-LOCALIZATION] [ADMIN: NO] [CLARITY: REWRITTEN]
+  In a supported non-English Windows display language, inspect picker/editor labels and tooltips. Confirm the selected translations rather than English resource presence. Restore the original language; unavailable packs or disruptive sign-out requirements remain explicit blockers.
 
 - [ ] **Settings attribution language** [ID: CP-ATTRIBUTION] [ADMIN: NO]
   In a supported non-English Settings language, inspect both attribution links. Translatable wording must be localized, contributor/product names preserved and link targets unchanged. English-only rendering or an `x:Uid` is not proof.

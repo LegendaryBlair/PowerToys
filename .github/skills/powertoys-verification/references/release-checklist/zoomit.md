@@ -32,7 +32,7 @@
   observer rather than assuming UIA or screenshots can inspect the overlay.
 - See the [module profile](../modules/zoomit.md) for control interaction and restoration mechanics, and use the [frozen inventory](../assertion-inventories/zoomit.json) without run-local regrouping.
 
-## ZoomIt (39 items)
+## ZoomIt (36 items)
 
 ### Module state, tray icon and shortcuts
 
@@ -155,14 +155,3 @@
 
 - [ ] **Append transitions and recovery** [ID: ZI-APPEND] [ADMIN: NO]
   Create distinct compatible MP4 clips A and B and append B to A using **None**, **Fade to black**, and **Fade to white**. Confirm every output plays A then B, includes both durations, shows only the selected transition without corrupt frames, and Save or Cancel leaves ZoomIt ready for another recording.
-
-### Command Palette integration
-
-- [ ] **Enabled and disabled command availability** [ID: ZI-CMDPAL-STATE] [ADMIN: NO]
-  With ZoomIt enabled, search Command Palette and confirm distinct actions for **Zoom**, **Draw**, **Break**, **Live Zoom**, **Snip**, and **Record**, plus **ZoomIt settings**. Disable ZoomIt and confirm the six mode actions disappear while Settings remains and opens the correct page; re-enable it and confirm the actions return.
-
-- [ ] **Mode invocation and missing-process error** [ID: ZI-CMDPAL-INVOKE] [ADMIN: NO]
-  Invoke each of the six ZoomIt mode actions from Command Palette and confirm the palette dismisses before ZoomIt captures or magnifies the desktop and each action starts only its named mode. With ZoomIt enabled but its process unavailable, invoke an action and confirm Command Palette shows a **ZoomIt is not running** error rather than crashing or silently leaving a stale overlay.
-
-- [ ] **Pinned command persistence** [ID: ZI-CMDPAL-PINS] [ADMIN: NO]
-  Pin all six ZoomIt actions and the Settings result to Command Palette Home, restart Command Palette or PowerToys, and confirm all seven entries remain pinned with distinct identities and still invoke the correct mode or Settings page.

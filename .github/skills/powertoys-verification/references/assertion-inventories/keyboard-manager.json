@@ -1,7 +1,7 @@
 {
   "Schema": "PtAssertionInventory.v1",
-  "Revision": 3,
-  "SourceSha256": "1F85EE80C8F81A852ACC25FC0C7724A4EADD81994AB883DC81D302A25C464906",
+  "Revision": 4,
+  "SourceSha256": "F10B5E440A39821A9B64041C3368A2CB972CB36E53FDD22B9338C5949D673A17",
   "Items": [
     {
       "Id": "KM-ENTRY",
@@ -9,8 +9,6 @@
         { "Id": "KM-ENTRY.settings", "Description": "The Keyboard Manager Settings entry opens the configured usable editor." },
         { "Id": "KM-ENTRY.shortcut", "Description": "With new editor selected and module enabled, the configured editor shortcut opens it through actual keyboard input." },
         { "Id": "KM-ENTRY.dashboard", "Description": "With new editor selected and module enabled, Dashboard lists its configured editor shortcut." },
-        { "Id": "KM-ENTRY.cmdpal", "Description": "With the installed PowerToys Command Palette integration, its open-editor command opens the new editor." },
-        { "Id": "KM-ENTRY.pin", "Description": "With Dock integration available and owned pin restoration, pin and relaunch the new editor command from the Dock." },
         { "Id": "KM-ENTRY.clear-restore", "Description": "Clearing the editor shortcut stops its old binding from opening the editor; restoring it restores activation. The removed separate service-toggle shortcut is not required." }
       ]
     },

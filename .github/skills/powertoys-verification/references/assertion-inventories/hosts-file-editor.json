@@ -1,7 +1,7 @@
 {
   "Schema": "PtAssertionInventory.v1",
-  "Revision": 1,
-  "SourceSha256": "EE1A69126783CB80D5DD389C18CEE42B4D752301096ADAB7BF39E3F2495EE496",
+  "Revision": 2,
+  "SourceSha256": "ADB3E56EE235C5EEB1E7341D75536C5017EEC0817A689EBAA789064AC5CE94E4",
   "Items": [
     {
       "Id": "HFE-LAUNCH",
@@ -136,31 +136,9 @@
     },
     {
       "Id": "HFE-LOCALIZATION",
-      "Sources": ["baseline:31-32", "baseline:44", "PR:44520"],
+      "Sources": ["baseline:31-32", "baseline:44"],
       "Assertions": [
-        {"Id": "HFE-LOCALIZATION.editor", "Description": "With an installed authorized non-English Windows display language, Hosts command labels, warning, tooltips and dialogs follow that language; English-only observations do not satisfy this condition."},
-        {"Id": "HFE-LOCALIZATION.extension", "Description": "With an authorized supported non-English language and the localized PowerToys extension, Hosts ordinary/admin launch titles and subtitles and the Settings subtitle show the expected translations."}
-      ]
-    },
-    {
-      "Id": "HFE-CMDPAL",
-      "Sources": ["PR:44006", "PR:50935"],
-      "Assertions": [
-        {"Id": "HFE-CMDPAL.open", "Description": "Invoking ordinary Hosts launch in the actual PowerToys Command Palette extension opens the intended ordinary editor, not an app-search shortcut or a directly signaled event."},
-        {"Id": "HFE-CMDPAL.admin", "Description": "Invoking the extension's administrator launch with authorized consent creates the intended elevated editor; event delivery alone is insufficient."},
-        {"Id": "HFE-CMDPAL.settings", "Description": "The extension's Hosts Settings command lands on the actual Hosts Settings page."},
-        {"Id": "HFE-CMDPAL.disabled", "Description": "When Hosts is disabled, both extension launch commands are unavailable while the Hosts Settings command remains available."},
-        {"Id": "HFE-CMDPAL.admin-shortcut", "Description": "On a build containing #50935, pressing Ctrl+Shift+Enter on the selected ordinary Hosts launch command invokes its administrator action and reaches an elevated editor with authorized consent; menu invocation is a separate path."}
-      ]
-    },
-    {
-      "Id": "HFE-CMDPAL-CUSTOM",
-      "Sources": ["PR:45840", "PR:50047"],
-      "Assertions": [
-        {"Id": "HFE-CMDPAL-CUSTOM.pin-open", "Description": "Pinning the ordinary Hosts launch command survives reopening Command Palette and that pin still launches the intended editor; original pin state/order is restored."},
-        {"Id": "HFE-CMDPAL-CUSTOM.pin-admin", "Description": "Pinning the administrator Hosts launch command survives reopening and remains independently usable with authorized elevation consent; original pin state/order is restored."},
-        {"Id": "HFE-CMDPAL-CUSTOM.pin-settings", "Description": "Pinning Hosts Settings survives reopening and remains independently usable at the correct page; original pin state/order is restored."},
-        {"Id": "HFE-CMDPAL-CUSTOM.fallback", "Description": "Changing only ordinary Hosts launch's fallback setting persists across reopening extension settings without changing administrator launch or Hosts Settings fallback preferences; original preferences are restored."}
+        {"Id": "HFE-LOCALIZATION.editor", "Description": "With an installed authorized non-English Windows display language, Hosts command labels, warning, tooltips and dialogs follow that language; English-only observations do not satisfy this condition."}
       ]
     },
     {

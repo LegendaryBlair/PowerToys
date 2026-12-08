@@ -1,7 +1,7 @@
 {
   "Schema": "PtAssertionInventory.v1",
-  "Revision": 2,
-  "SourceSha256": "598282B7B804304D23F167E37619FCAB686A2CA370E608E6BEA80B4385265EDA",
+  "Revision": 3,
+  "SourceSha256": "73CDE85F5991E9FF2D94B51011CA906D8145705E3C01E4A9C57E02B0332155E7",
   "Items": [
     {
       "Id": "WS01",
@@ -59,12 +59,8 @@
           "Description": "Quick Access has no usable disabled-module launch action."
         },
         {
-          "Id": "WS05.disabled-palette",
-          "Description": "Command Palette retains Workspaces settings but not Open Workspaces editor or per-workspace results."
-        },
-        {
           "Id": "WS05.reenabled",
-          "Description": "Re-enable and verify Settings, Quick Access, configured chord and Command Palette results work without restarting Windows."
+          "Description": "Re-enable and verify Settings, Quick Access and the configured chord work without restarting Windows."
         }
       ]
     },
@@ -447,28 +443,6 @@
         {
           "Id": "WS37.monitor-removed",
           "Description": "Capture across two monitors, disconnect one and launch: every app recovers onto the remaining monitor; none remains off-screen."
-        }
-      ]
-    },
-    {
-      "Id": "WS38",
-      "Assertions": [
-        {
-          "Id": "WS38.palette-editor",
-          "Description": "Enabled Command Palette PowerToys extension Open Workspaces editor opens exactly one Workspaces Editor."
-        }
-      ]
-    },
-    {
-      "Id": "WS39",
-      "Assertions": [
-        {
-          "Id": "WS39.palette-result",
-          "Description": "After creating a uniquely named workspace with two positioned apps and reopening Command Palette, the named result has correct app count/last-launched state and details list both apps."
-        },
-        {
-          "Id": "WS39.palette-launch",
-          "Description": "Invoking that result launches the saved workspace with its persisted positions."
         }
       ]
     },

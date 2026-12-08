@@ -29,7 +29,7 @@
   failure-injection, full-Runner-restart and diagnostic-consent fixtures are
   conditional; do not manufacture them by damaging this shared installation.
 
-## Hosts File Editor (21 items)
+## Hosts File Editor (19 items)
 
 ### Settings and entry points
 
@@ -142,32 +142,10 @@
   and legible after each live transition. Restore Windows app mode and its
   Settings window state. PowerToys' own theme or reopening alone is not equivalent.
 
-- [ ] **Localized editor and extension labels** [ID: HFE-LOCALIZATION] [ADMIN: NO]
+- [ ] **Localized editor labels** [ID: HFE-LOCALIZATION] [ADMIN: NO]
   With an installed, authorized non-English Windows display language, verify
   Hosts commands, warning, tooltips and dialogs follow that language.
-  Independently, on builds containing the localized PowerToys extension,
-  verify Hosts launch titles/subtitles and Settings subtitle in Command Palette.
-  Preserve original language, palette and Settings state.
-
-### Command Palette integration
-
-- [ ] **Invoke actual Hosts extension commands** [ID: HFE-CMDPAL] [ADMIN: COND]
-  In the PowerToys Command Palette extension, independently invoke ordinary
-  Hosts launch, administrator launch with authorized consent, and Hosts Settings.
-  Verify the actual destination and privilege, not merely event delivery.
-  With Hosts disabled, both launch commands must be unavailable while Settings
-  remains available. On builds with the administrator-shortcut change, select
-  ordinary Open Hosts File Editor and press Ctrl+Shift+Enter; verify the
-  administrator action, separately from menu invocation.
-
-- [ ] **Persist independent command customization** [ID: HFE-CMDPAL-CUSTOM] [ADMIN: COND]
-  On builds with stable command IDs, separately pin ordinary launch,
-  administrator launch and Hosts Settings, reopen Command Palette, and verify
-  each remains independently usable at its destination. Administrator use
-  requires consent. On builds with distinct fallback IDs, change only ordinary
-  Hosts launch's fallback setting and reopen extension settings; verify that
-  setting persists without changing administrator launch or Hosts Settings.
-  Restore original pins, order, fallback settings, query/history and providers.
+  Preserve original language and Settings state.
 
 ### Conditional release integration
 
