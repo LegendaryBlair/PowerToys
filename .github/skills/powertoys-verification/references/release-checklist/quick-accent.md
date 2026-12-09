@@ -3,7 +3,6 @@
 ## Legend
 
 - `[ADMIN: NO]` - standard-user coverage with an owned, non-elevated text fixture.
-- `[ADMIN: COND]` - retain ordinary and elevated variants independently.
 - `[ID: ...]` - stable case identifier; report the children in the [assertion inventory](../assertion-inventories/quick-accent.json) independently.
 - Environment-dependent children remain required and are reported separately when their fixture is unavailable. A configured value alone does not establish its effect.
 

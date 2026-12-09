@@ -4,28 +4,28 @@ Every supplied module checklist has a reviewed, versioned Scenario A inventory:
 
 | Module | Revision | Scenarios | Required children |
 |---|---|---|---|
-| Advanced Paste | 1 | 29 | 32 |
-| Always On Top | 4 | 15 | 56 |
-| Awake | 3 | 16 | 47 |
+| Advanced Paste | 2 | 29 | 32 |
+| Always On Top | 5 | 16 | 56 |
+| Awake | 4 | 17 | 47 |
 | Color Picker | 3 | 16 | 23 |
-| Crop And Lock | 2 | 10 | 11 |
-| Environment Variables | 4 | 27 | 129 |
-| FancyZones | 3 | 34 | 167 |
-| File Locksmith | 6 | 10 | 10 |
-| Hosts File Editor | 2 | 19 | 50 |
-| Image Resizer | 1 | 12 | 18 |
-| Keyboard Manager | 4 | 24 | 133 |
-| New+ | 1 | 9 | 9 |
-| Peek | 1 | 18 | 18 |
-| Power Display | 2 | 33 | 138 |
-| PowerRename | 2 | 16 | 17 |
-| PowerToys Settings | 4 | 25 | 50 |
-| Quick Accent | 2 | 18 | 57 |
-| Registry Preview | 3 | 16 | 33 |
-| Shortcut Guide | 4 | 17 | 90 |
-| Text Extractor | 2 | 16 | 42 |
-| Workspaces | 3 | 36 | 68 |
-| ZoomIt | 2 | 36 | 36 |
+| Crop And Lock | 4 | 9 | 10 |
+| Environment Variables | 10 | 22 | 119 |
+| FancyZones | 4 | 34 | 167 |
+| File Locksmith | 7 | 10 | 10 |
+| Hosts File Editor | 7 | 18 | 45 |
+| Image Resizer | 2 | 12 | 18 |
+| Keyboard Manager | 6 | 25 | 132 |
+| New+ | 2 | 9 | 9 |
+| Peek | 2 | 18 | 18 |
+| Power Display | 4 | 34 | 137 |
+| PowerRename | 3 | 16 | 17 |
+| PowerToys Settings | 5 | 25 | 50 |
+| Quick Accent | 3 | 18 | 57 |
+| Registry Preview | 8 | 13 | 28 |
+| Shortcut Guide | 5 | 17 | 90 |
+| Text Extractor | 4 | 15 | 41 |
+| Workspaces | 5 | 35 | 67 |
+| ZoomIt | 3 | 36 | 36 |
 
 `Import-PtAssertionInventory` validates schema, revision, source SHA256, scenario coverage,
 IDs, nonempty descriptions and retention of named source assertions. The hash is over
@@ -192,6 +192,48 @@ and Command Palette mention in `WS05.reenabled`) and ZoomIt rev 2 (`ZI-CMDPAL-*`
 Command Palette integration checks from module-only checklists, matching Always On Top rev 4
 and Shortcut Guide rev 4. Historical archives remain unchanged; retiring these checks does
 not establish that Command Palette integration passed.
+
+Binary elevation metadata (`[ADMIN: COND]` retirement): all 21 checklists that previously
+carried `[ADMIN: COND]` legends or scenarios now use strictly `[ADMIN: NO]` or
+`[ADMIN: YES]` so an unattended run can skip elevated scenarios cleanly without partial
+per-item skipping. Mixed scenarios were split into separate non-admin and elevated items
+while preserving all 1,234 original assertion IDs and descriptions unchanged (`AOT-SOUND` /
+`AOT-SOUND-FAILED`, `AWAKE-DIAGNOSTICS` / `AWAKE-POLICY`, `EV-CJK-STARTUP` /
+`EV-CJK-STARTUP-ADMIN`, `EV-UTF8-STARTUP` / `EV-UTF8-STARTUP-ADMIN`, `HFE-LAUNCH` /
+`HFE-LAUNCH-ADMIN`, `HFE-TITLE` / `HFE-TITLE-ADMIN`, `KM-APP-SCOPE` /
+`KM-APP-SCOPE-ADMIN`, `KM-PROGRAM` / `KM-PROGRAM-ADMIN`, and `PD-PROFILE-ORDER` /
+`PD-PROFILE-ORDER-ADMIN`); the remaining formerly-`COND` scenarios were reclassified to
+`[ADMIN: NO]` or `[ADMIN: YES]`. Historical archives remain unchanged.
+
+CJK startup retirement (pending dedicated CJK test environment): Environment Variables rev 6
+retires `EV-CJK-STARTUP` (`EV-P09.cjk-normal`) and `EV-CJK-STARTUP-ADMIN` (`EV-P09.cjk-admin`),
+Hosts File Editor rev 4 retires `HFE-TITLE.cjk-standard` and `HFE-TITLE.cjk-elevated`, and
+Registry Preview rev 5 retires `RP-STARTUP.cjk`. Ordinary non-CJK startup title checks remain;
+historical archives remain unchanged.
+
+Clean-install disabled-default retirement (PR #47144 module-parity checks): Crop And Lock rev 4
+(`CAL-CLEAN-DEFAULT`), Environment Variables rev 7 (`EV-CLEAN-INSTALL`), Hosts File Editor rev 5
+(`HFE-FIRST-RUN`), Power Display rev 4 (`PD-ENABLE.default`), Registry Preview rev 6
+(`RP-FIRST-RUN`), and Workspaces rev 5 (`WS06`) retire clean-install default-disabled first-run
+checks from module-only checklists, matching Always On Top rev 2 and Shortcut Guide rev 4.
+Historical archives remain unchanged.
+
+Module telemetry retirement (Diagnostic Data Viewer checks): Environment Variables rev 8
+(`EV-TELEMETRY`), Hosts File Editor rev 6 (`HFE-TELEMETRY`), Keyboard Manager rev 6
+(`KM-TELEMETRY`), Registry Preview rev 7 (`RP-TELEMETRY`), and Text Extractor rev 4
+(`TE-TELEMETRY`) retire module-level Diagnostic Data Viewer telemetry checks from module UX
+checklists, matching Always On Top rev 3. Historical archives remain unchanged.
+
+Non-English OS localization retirement (pending dedicated localized test environment):
+Environment Variables rev 9 (`EV-LOCALIZATION`), Hosts File Editor rev 7 (`HFE-LOCALIZATION`),
+and Registry Preview rev 8 (`RP-LOCALIZATION`) retire cross-cutting OS localization checks
+from these three module checklists. Historical archives remain unchanged.
+
+UTF-8 startup encoding retirement (covered by PR #50688 unit tests): Environment Variables
+rev 10 retires `EV-UTF8-STARTUP` (`EV-P10.unicode-normal`) and `EV-UTF8-STARTUP-ADMIN`
+(`EV-P10.unicode-admin`), since `WindowProcedureTests.cs` covers the Unicode WndProc and
+localized title round-trips while ACP 65001 requires a system code-page change and reboot.
+`EV-NOTIFICATIONS` remains in the module checklist; historical archives remain unchanged.
 
 The thin template rejects different run-local Items for all 22 Scenario A modules
 and snapshots both source files. Direct recorder callers must record both as inputs too.

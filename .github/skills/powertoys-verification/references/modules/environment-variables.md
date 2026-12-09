@@ -18,7 +18,7 @@ This profile uses the WIP [run-local resource contract](../session-safety.md) an
 that baseline with private environment preservation; it does not replace the recorder,
 Settings adapter or ownership checks. See [WIP integration](../environment-variables-fixtures.md#wip-run-integration).
 Use the [frozen assertion inventory](../assertion-inventories/environment-variables.json)
-through `Import-PtAssertionInventory`: 29 functional scenarios have fixed child definitions
+through `Import-PtAssertionInventory`: 22 functional scenarios have fixed child definitions
 in the JSON inventory, not an agent-generated grouping. Ordinary startup aliases
 Settings launch and normal profile reopen. Applied-edit coverage always includes both
 originally-absent and existing-value fixtures; companion and conditional matrices remain explicit.
@@ -95,43 +95,64 @@ claiming their confirmation. One route's success does not replace another entry 
 
 ## Control locator and interaction index
 
-Capture `winapp ui inspect --depth 14 -w $hwnd --json` into private memory inside a recorded
-step, where `$hwnd` is the verified current window. Follow the
-[private recording boundary](../environment-variables-fixtures.md#wip-run-integration)
+The first column identifies the control for a human; English labels are examples, not
+locale-independent selectors. Capture `winapp ui inspect --depth 14 -w $hwnd --json` into
+private memory inside a recorded step, where `$hwnd` is the verified current window, and
+follow the [private recording boundary](../environment-variables-fixtures.md#wip-run-integration)
 instead of letting raw environment output enter the recorder. `selector` values expire
-after UI changes. Explicit AutomationIds below come from XAML; `x:Name` seeds require
-live discovery. Resource `x:Uid` is not an AutomationId.
-Scoped CLI query arguments below use Control View and the selected tool's
-[documented query support](../winapp-ui-testing.md#scoped-and-typed-queries). Supply the
-current HWND with `-w`; adapt displayed text to the actual UI language.
+after UI changes. Explicit AutomationIds below come from XAML; `x:Name` seeds require live
+discovery, and resource `x:Uid` is not an AutomationId. `>` describes a scoped search, not
+executable CSS or a guaranteed direct-child relationship; require a unique match and
+re-resolve after transitions. Scoped CLI query arguments below use Control View and the
+selected tool's [documented query support](../winapp-ui-testing.md#scoped-and-typed-queries).
+Supply the current HWND with `-w` and adapt displayed text to the actual UI language.
 
-| Interaction | UI state & scope | Control locator | How to interact |
-|---|---|---|---|
-| Navigate Settings | Settings | Search's child Edit; module result by accessible Name/role | SetValue; inspect result and its supported Invoke/Select pattern. |
-| Toggle module | Module settings | Card seed `EnvironmentVariablesEnableToggleControlHeaderText`; local ToggleSwitch | Read state, Toggle/Invoke child, re-observe. |
-| Choose admin launch | Enabled Module settings; Settings unelevated | Card seed `EnvironmentVariablesToggleLaunchAdministrator`; local ToggleSwitch | Toggle/read state; observe persistence separately. |
-| Launch editor | Enabled Module settings | Card seed `EnvironmentVariablesLaunchButtonControl` | Try supported Invoke; retain ineffective attempt before foreground-guarded Click on current card. Observe editor arrival. |
-| Locate User header | Current editor; card may be collapsed or expanded; CLI scoped-query support | CLI query arguments: `User --root UserVariablesExpander --type Button --class-name Microsoft.UI.Xaml.Controls.Expander` (`User` is the en-US text) | Run read-only `search` with `-w $hwnd --json`; require exactly one result with `hasMore=false`, then use its fresh selector. This identifies the header, not an expansion operation. |
-| Locate System header | Current editor; card may be collapsed or expanded; CLI scoped-query support | CLI query arguments: `System --root SystemVariablesExpander --type Button --class-name Microsoft.UI.Xaml.Controls.Expander` (`System` is the en-US text) | Use the same scoped-query procedure and independently confirm a unique current match. Reading Add availability does not require expansion; row inspection and any expansion action need their own observation. |
-| Read Add availability | Editor group header, collapsed or expanded | `type=Button`, `automationId=AddDefaultVariableUserBtn` / `AddDefaultVariableSystemBtn` | Read `IsEnabled` and record each result independently; no card expansion or input is required. |
-| Add default variable | Editor group header, collapsed or expanded | `type=Button`, `automationId=AddDefaultVariableUserBtn` / `AddDefaultVariableSystemBtn` | Invoke only the permitted enabled scope; verify the resulting draft. |
-| Fill default draft | Default draft only | AutomationIds `DefaultVariableNameTextBox`, `DefaultVariableValueTextBox`; local `PrimaryButton`/`SecondaryButton` | SetValue, read both fields/commit state, then Save or Cancel. |
-| Open User variable menu | Expanded User group; registered owned name | Exact SettingsCard containing owned-name Text and its `VariableOptionsButton` | Use `Get-PtEnvUserVariableOptionsSelector` with fresh tree/journal/resource ID; Invoke returned selector. No flat first/last button. |
-| Edit owned value | Variable menu -> Variable draft | `EditVariableMenuItem`; runtime `EditVariableDialogNameTxtBox` / `EditVariableDialogValueTxtBox` | Invoke Edit, then `Set-PtEnvOwnedVariableValue` with HWND/journal/resource ID/value. It guards target before input and Save. |
-| Rename owned variable | Variable draft; both names registered/collision-checked | Current name Edit | Verify original before input and destination before Save. Value-only helper does not implement rename. |
-| Remove variable | Exact variable menu | `RemoveVariableMenuItem`; confirmation title and local Primary/Close button | Invoke Remove; exact owned title required before Yes. No/dismiss is not deletion. |
-| Open profile draft | Editor, exact profile owner | `NewProfileButton`; or local `ProfileOptionsButton` -> `EditProfileMenuItem` | Invoke; inspect intended profile/dialog before editing. Discover provider patterns live. |
-| Fill/commit profile | Profile draft | `ProfileNameTextBox`, `ProfileEnabledToggle`; local Primary/Secondary buttons | SetValue/Toggle; outer Add/Save commits, outer Cancel does not. |
-| Add profile variable | Profile draft | `AddProfileVariableButton`; flyout New/Existing segmented choices | Invoke; inspect current flyout and Select/Invoke the desired segment. |
-| Fill/commit flyout | Profile-variable flyout | Source seeds `AddNewVariableName`, `AddNewVariableValue`, `ConfirmAddVariableBtn`, `CancelAddVariableBtn`; exact owned Existing-list row | Discover current IDs/patterns; SetValue or Select owned entry, Add/Cancel. Outer profile commit remains required. |
-| Toggle profile | Editor, exact profile expander | Its local ToggleSwitch | Read state, Toggle and observe application separately. |
-| Delete profile | Editor, exact profile expander | Local `ProfileOptionsButton` -> `RemoveProfileMenuItem` | Invoke; verify confirmation title before Yes. |
-| Edit PATH entry | Variable draft, verified PATH owner | Row-local `VariableListEntryValueTextBox`, `PathEntryOptionsButton` | SetValue then move focus for LostFocus commit; re-resolve after each change. |
-| Reorder/delete/insert PATH entry | Selected row's PATH menu | `MoveUpPathEntryMenuItem`, `MoveDownPathEntryMenuItem`, `DeletePathEntryMenuItem`, `InsertBeforePathEntryMenuItem`, `InsertAfterPathEntryMenuItem` | Invoke intended item; outer Save commits. No drag/drop assumption. |
-| Remove PATH duplicates | Variable draft; included build, PATH owner | `RemoveDuplicatePathEntriesButton` | Discover availability, Invoke, then Save/Cancel separately. |
-| Close owned surface | Tracked editor/native dialog | Current Close/Cancel or owned HWND close action | Normal close, wait for owned identity to exit. Editor close does not unapply profiles. |
+**Settings window.** Start on the preserved Settings window. Dependent controls require
+module enablement; read toggle state before changing it.
 
-### Read-out notes
+| Control (English label / purpose) | Scoped UIA locator | Interaction / commit behavior |
+|---|---|---|
+| Navigate to Environment Variables | Settings > Search child `Edit`; module result matched by accessible Name/role. | SetValue on Search, then inspect the result and use its supported Invoke/Select pattern. |
+| Environment Variables - enable switch | Module settings > card seed `EnvironmentVariablesEnableToggleControlHeaderText` > local `ToggleSwitch`. | Read state, Toggle/Invoke child, and re-observe. |
+| Launch as administrator | Enabled Module settings (Settings unelevated) > card seed `EnvironmentVariablesToggleLaunchAdministrator` > local `ToggleSwitch`. | Toggle and read state; observe persistence separately. |
+| Launch Environment Variables | Enabled Module settings > card seed `EnvironmentVariablesLaunchButtonControl`. | Try supported Invoke; retain an ineffective attempt before foreground-guarded Click on the current card. Observe editor arrival. |
+
+**Environment Variables editor — main surface.** Resolve controls in the verified editor
+HWND (no modal open). Profile and variable rows repeat control IDs, so always scope to the
+exact owned SettingsCard or expander before acting.
+
+| Control (English label / purpose) | Scoped UIA locator | Interaction / commit behavior |
+|---|---|---|
+| User / System group headers | Current editor (collapsed or expanded) > CLI queries `User --root UserVariablesExpander --type Button --class-name Microsoft.UI.Xaml.Controls.Expander` and `System --root SystemVariablesExpander --type Button --class-name Microsoft.UI.Xaml.Controls.Expander` (`User`/`System` are en-US text). | Run read-only `search` with `-w $hwnd --json`; require exactly one result with `hasMore=false`, then use its fresh selector. This identifies the header, not expansion; row inspection and expansion need their own observation. |
+| Add default User / System variable | Editor group header (collapsed or expanded) > `type=Button`, `automationId=AddDefaultVariableUserBtn` / `AddDefaultVariableSystemBtn`. | Read `IsEnabled` independently without card expansion; Invoke only the permitted enabled scope and verify the resulting draft. |
+| Owned User variable options menu | Expanded User group > exact SettingsCard containing registered owned-name `Text` > `VariableOptionsButton`. | Use `Get-PtEnvUserVariableOptionsSelector` with fresh tree/journal/resource ID and Invoke the returned selector. Never use a flat first/last button. |
+| New / Edit profile entry | Editor > `NewProfileButton`; or exact profile expander > local `ProfileOptionsButton` > `EditProfileMenuItem`. | Invoke and inspect the intended profile/dialog before editing; discover provider patterns live. |
+| Profile enabled switch | Editor > exact profile expander > local `ToggleSwitch`. | Read state, Toggle, and observe registry application separately. |
+| Remove variable / Remove profile | Exact variable or profile menu > `RemoveVariableMenuItem` / `RemoveProfileMenuItem`; then confirmation popup > exact owned target title and local Primary/Close button. | Invoke Remove; verify the exact owned title before Yes. No/dismiss is not deletion. |
+| Close owned editor / native dialog | Tracked editor or native `#32770` > current Close/Cancel or owned HWND close action. | Normal close and wait for the owned identity to exit. Editor close does not unapply profiles. |
+
+**Default & Variable edit dialogs (including PATH).** Operate only while the matching
+modal is open and its target variable has been verified as owned.
+
+| Control (English label / purpose) | Scoped UIA locator | Interaction / commit behavior |
+|---|---|---|
+| Default variable draft fields & actions | Default draft > `DefaultVariableNameTextBox`, `DefaultVariableValueTextBox`; local `PrimaryButton` / `SecondaryButton`. | SetValue, read both fields and commit state, then Save or Cancel. |
+| Edit owned variable value | Variable menu > `EditVariableMenuItem` > Variable draft > `EditVariableDialogNameTxtBox` / `EditVariableDialogValueTxtBox`. | Invoke Edit, then call `Set-PtEnvOwnedVariableValue` with HWND/journal/resource ID/value (guards target before input and Save). |
+| Rename owned variable | Variable draft > current name `Edit` (both source and destination names registered and collision-checked). | Verify original before input and destination before Save. The value-only helper does not implement rename. |
+| PATH entry value & row options | Variable draft for verified PATH owner > row-local `VariableListEntryValueTextBox`, `PathEntryOptionsButton`. | SetValue then move focus for LostFocus commit; re-resolve after each change. |
+| PATH entry menu actions | Selected row's PATH menu > `MoveUpPathEntryMenuItem`, `MoveDownPathEntryMenuItem`, `DeletePathEntryMenuItem`, `InsertBeforePathEntryMenuItem`, `InsertAfterPathEntryMenuItem`. | Invoke the intended item; outer Save commits. Do not assume drag/drop. |
+| Remove duplicate PATH entries | Variable draft (included build, PATH owner) > `RemoveDuplicatePathEntriesButton`. | Discover availability, Invoke, then Save or Cancel separately. |
+
+**Profile draft dialog & Profile-variable flyout.** Adding or canceling a variable inside
+the flyout closes only the flyout; the outer profile dialog must still be committed or canceled.
+
+| Control (English label / purpose) | Scoped UIA locator | Interaction / commit behavior |
+|---|---|---|
+| Profile draft fields & outer actions | Profile draft > `ProfileNameTextBox`, `ProfileEnabledToggle`; local Primary/Secondary buttons. | SetValue/Toggle; outer Add/Save commits, outer Cancel discards. |
+| Add profile variable & mode switch | Profile draft > `AddProfileVariableButton` > flyout New/Existing segmented choices. | Invoke; inspect the current flyout and Select/Invoke the desired segment. |
+| Profile-variable flyout fields & actions | Profile-variable flyout > source seeds `AddNewVariableName`, `AddNewVariableValue`, `ConfirmAddVariableBtn`, `CancelAddVariableBtn`; exact owned Existing-list row. | Discover current IDs/patterns; SetValue or Select owned entry, then Add/Cancel. Outer profile commit remains required. |
+
+## How to observe the results
 
 - General `enabled.EnvironmentVariables` is boolean; module
   `properties.LaunchAdministrator.value` is serialized through `BoolPropertyJsonConverter`.

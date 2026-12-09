@@ -21,7 +21,7 @@ defines functions; it does not probe the desktop, launch PowerToys or create a r
 | `Reject-PtVerificationArtifact -Attempt -Path -Reason` | Closes an unused reservation after its producer stops. `-RemoveFile` applies only to that exact unused file. Cannot remove registered evidence, hide a driver error or undo a verdict. |
 | `Add-PtVerificationObservation -Attempt -AssertionId -Actual [-Evidence] [-Detail]` | Appends raw facts without assigning a verdict; returns the observation sequence. Optional `-MediaRanges` map evidence to video intervals. |
 | `Add-PtVerificationAssertion -Attempt -AssertionId -Verdict -Category -Reason` | Assigns a reviewed judgment. Supply `-Evidence` or `-ObservationSequence` from this assertion and attempt; the latter inherits its evidence and ranges. |
-| `Add-PtVerificationDispositions -Run -ItemId -Dispositions [-EvidencePaths]` | Records a batch of concrete `BLOCKED` or `NOT-OBSERVED` outcomes. Rejects duplicate/unknown IDs, PASS/FAIL, or replacing existing observations. |
+| `Add-PtVerificationDispositions -Run -ItemId -Dispositions [-EvidencePaths]` | Records a batch of concrete `BLOCKED`, `SKIPPED` or `NOT-OBSERVED` outcomes. Rejects duplicate/unknown IDs, PASS/FAIL, or replacing existing observations. |
 | `Get-PtVerificationReview -Run [-ItemId] [-MaxTextCharacters]` | Incremental, **not integrity-validated**. Only dirty cases are reprojected. Returns bounded text previews (512 characters by default), truncation flags, observation sequences and evidence counts. |
 | `Get-PtVerificationAttempt -Run -AttemptId` | Retrieves a **stopped** handle for post-capture judgment; it cannot execute steps. Do not serialize/reconstruct handles. |
 | `Complete-PtVerificationItem -Run -ItemId -Reason [-Caveats]` / `Reopen-PtVerificationItem -Run -ItemId -Reason` | Record explicit closeout, or reopen just the affected item in an unsealed run. Neither changes assertion history. |
@@ -37,7 +37,7 @@ defines functions; it does not probe the desktop, launch PowerToys or create a r
   applies and `Other` sources as needed. Use real files and unique ASCII-safe basenames.
   Directory traversal, reserved device names and redirecting reparse points are rejected;
   OneDrive placeholders that hydrate in place are allowed.
-- `Items` carry a unique `Id`, `Description`, `Admin` (`NO`, `COND`, `YES`), `Clarity`
+- `Items` carry a unique `Id`, `Description`, `Admin` (`NO`, `YES`), `Clarity`
   (`CLEAR`, `REWRITTEN`, `VAGUE-*`), Boolean `UserVisible`, and nonempty `Assertions`
   with IDs unique within the item. All children count. New runs reject `Required=false`;
   legacy metadata does not make an assertion optional.

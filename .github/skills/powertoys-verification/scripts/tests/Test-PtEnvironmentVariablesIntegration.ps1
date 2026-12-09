@@ -29,16 +29,16 @@ try{
     Check 'Functional checklist and explicit inventory retain all existing requirements' {
         $text=[IO.File]::ReadAllText("$skill\references\release-checklist\environment-variables.md")
         $aliases=@($inventory.Items.Assertions.Id|ForEach-Object {($_ -split '\.')[0]}|Sort-Object -Unique)
-        $expected=@(1..20|ForEach-Object {'EV-B{0:D2}' -f $_})+@('EV-B03-S','EV-B04-S','EV-B05-S','EV-L01','EV-T01')+
-            @(1..14|ForEach-Object {'EV-P{0:D2}' -f $_})
+        $expected=@(1..20|ForEach-Object {'EV-B{0:D2}' -f $_})+@('EV-B03-S','EV-B04-S','EV-B05-S')+
+            @(1..14|Where-Object {$_ -notin 9,12}|ForEach-Object {'EV-P{0:D2}' -f $_})
         Require (@(Compare-Object $expected $aliases).Count -eq 0) 'Original source coverage changed'
-        Require ($inventory.Revision -eq 4 -and $inventory.Items.Count -eq 27 -and @($inventory.Items.Assertions).Count -eq 129) 'Frozen revision/counts changed'
+        Require ($inventory.Revision -eq 10 -and $inventory.Items.Count -eq 22 -and @($inventory.Items.Assertions).Count -eq 119) 'Frozen revision/counts changed'
         foreach($removed in 'Provenance and applicability','Original baseline','PR disposition map','Coverage accounting',
             'Canonical execution inventory','Draft validation matrices','Entry points and conditional coverage'){
             Require (-not $text.Contains($removed)) "Removed narrative heading remains: $removed"
         }
         Require ($text.Contains('## Legend') -and $text.Contains('## Fixtures & conventions') -and
-            $text.Contains('## Environment Variables (27 items)')) 'Workspaces-style layout missing'
+            $text.Contains('## Environment Variables (22 items)')) 'Workspaces-style layout missing'
         Require ([regex]::Matches($text,'(?m)^  - \*\*EV-').Count -eq 0) 'Detailed child list still duplicated in checklist'
         Require (@($inventory.Items.Assertions|Where-Object {$_.Description -match '^- \*\*EV-'}).Count -eq 0) 'Inventory descriptions still contain source-label markup'
         foreach($id in $expected){
@@ -69,6 +69,10 @@ try{
         $control=@($inventory.Items|Where-Object Id -EQ 'EV-CONTROL-INPUT')[0]
         $controlSystem=@($inventory.Items|Where-Object Id -EQ 'EV-CONTROL-INPUT-SYSTEM')[0]
         Require ($control.Admin -ceq 'NO' -and $controlSystem.Admin -ceq 'YES') 'Control-input scope metadata is mixed'
+        Require (@($inventory.Items|Where-Object Id -In 'EV-CJK-STARTUP','EV-CJK-STARTUP-ADMIN','EV-UTF8-STARTUP','EV-UTF8-STARTUP-ADMIN','EV-CLEAN-INSTALL','EV-TELEMETRY','EV-LOCALIZATION').Count -eq 0) 'Retired CJK/UTF-8/clean-install/telemetry/localization scenarios remain in Environment Variables inventory'
+        foreach($id in 'EV-P09.cjk-normal','EV-P09.cjk-admin','EV-P10.unicode-normal','EV-P10.unicode-admin','EV-P12.runner','EV-P12.settings','EV-P12.first-save','EV-T01.events','EV-L01.labels','EV-L01.dialogs'){
+            Require ($inventory.Items.Assertions.Id -cnotcontains $id) "Retired CJK/UTF-8/clean-install/telemetry/localization assertion remains: $id"
+        }
         Require (($control.Assertions.Id -join ',') -ceq 'EV-P03.user-names,EV-P03.user-values') 'Non-admin control-input assertions changed'
         Require (($controlSystem.Assertions.Id -join ',') -ceq 'EV-P03.system-names,EV-P03.system-values') 'System control-input assertions changed'
         Require (@($inventory.Items.Assertions|Where-Object Id -in 'EV-P03.names','EV-P03.values').Count -eq 0) 'Mixed-scope legacy assertions were reused'

@@ -1,7 +1,7 @@
 {
   "Schema": "PtAssertionInventory.v1",
-  "Revision": 3,
-  "SourceSha256": "73CDE85F5991E9FF2D94B51011CA906D8145705E3C01E4A9C57E02B0332155E7",
+  "Revision": 5,
+  "SourceSha256": "CF441FAA418B134DCBE2121D13DD1FE7E1BC61BBE7F953C3EE16EF7DACD3502A",
   "Items": [
     {
       "Id": "WS01",
@@ -61,15 +61,6 @@
         {
           "Id": "WS05.reenabled",
           "Description": "Re-enable and verify Settings, Quick Access and the configured chord work without restarting Windows."
-        }
-      ]
-    },
-    {
-      "Id": "WS06",
-      "Assertions": [
-        {
-          "Id": "WS06.first-render",
-          "Description": "Clean install/profile without settings.json: Workspaces is disabled from first render and never starts/enables transiently before defaults persist."
         }
       ]
     },

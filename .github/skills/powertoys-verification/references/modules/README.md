@@ -32,7 +32,7 @@ Some flows are common to several modules and live in their own top-level docs (n
 | Always On Top | `always-on-top.md` | Discovery-stage operating profile with native/composed-scene methods and 17-scenario/62-assertion inventory. Actual coverage and restoration are recorded per run; shortcut scoping and specialist fixtures remain separate readiness gaps |
 | Awake | `awake.md` | Discovery-stage Settings/tray/CLI operating profile with 17 scenarios and 50 assertions; global power-state observer, explicit cache/ownership limits and conditional session/hardware coverage |
 | Color Picker | `color-picker.md` | Shared WIP harness baseline; WinUI profile and 25-assertion checklist migrated from the Color Picker branch |
-| Environment Variables | `environment-variables.md` | Shared WIP harness, private restoration helper and functional 29-scenario checklist with frozen assertion IDs |
+| Environment Variables | `environment-variables.md` | Shared WIP harness, private restoration helper and functional 22-scenario checklist with frozen assertion IDs |
 | FancyZones | `fancyzones.md` | 35-scenario/171-assertion operating guide; shared-fixture flows, scoped input/capture, persistence and dependency-ordered recovery. Full-inventory confirmation remains required |
 | Hosts File Editor | `hosts-file-editor.md` | Discovery-stage operating profile; 21 scenarios and 60 assertions. Private conflict-guarded hosts preservation, actual modal/row scopes and independent file/UI observations; conditional integrations need their own readiness evidence |
 | Workspaces | `workspaces.md` | ✅ written 2026-08-12 (bottom-up automation profile plus an embedded top-down human workflow and sanitized visual landmarks) |

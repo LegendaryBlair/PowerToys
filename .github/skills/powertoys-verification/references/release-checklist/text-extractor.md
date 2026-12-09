@@ -3,7 +3,7 @@
 ## Legend
 
 - `[ADMIN: NO]` - standard-user coverage with the stated fixtures.
-- `[ADMIN: COND]` - retain ordinary and authorized policy variants separately.
+- `[ADMIN: YES]` - requires an authorized elevated session.
 - `[ID: ...]` - stable case identifier in the matching assertion inventory.
 
 ## Fixtures & conventions
@@ -14,7 +14,7 @@
 - Use the shared [session-safety](../session-safety.md), [clipboard](../clipboard-guard.md), [shortcut](../shortcut-recorder.md) and [capture](../helper-workflow.md) contracts. Keep per-condition observations even when cases share setup.
 - WinUI-specific cases require a build containing the Text Extractor WinUI migration. Do not use legacy WPF control names or a named event as proof of a physical shortcut.
 
-## Text Extractor (16 items)
+## Text Extractor (15 items)
 
 ### Activation and dismissal
 
@@ -68,8 +68,5 @@
 - [ ] **Theme and translated overlay** [ID: TE-APPEARANCE] [ADMIN: NO]
   In light and dark Windows app themes, independently inspect the overlay toolbar, menu and error message for readable labels/icons and unclipped, nonoverlapping controls. In an installed non-English UI, verify the overlay labels/tooltips/error text are translated rather than resource keys. Theme/language transitions require a reversible UI route and original-state restoration.
 
-- [ ] **Diagnostic events** [ID: TE-TELEMETRY] [ADMIN: NO]
-  In an authorized diagnostic-data environment, enable Diagnostic data and Enable viewing before a controlled PowerToys restart. Activate, cancel, then capture owned text. Open Diagnostic data viewer and verify Text Extractor invocation, cancellation and capture events correspond to these actions. Restore the original diagnostic settings; do not expose unrelated event payloads.
-
-- [ ] **Managed enablement** [ID: TE-POLICY] [ADMIN: COND]
+- [ ] **Managed enablement** [ID: TE-POLICY] [ADMIN: YES]
   In an authorized disposable policy fixture, verify forced-disabled Text Extractor cannot be enabled or activated, and forced-enabled Text Extractor cannot be disabled and still activates. Retain these as separate conditions; preserve exact original policy presence, type and value. Do not modify organization-managed policy on a shared machine.

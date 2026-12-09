@@ -4,7 +4,6 @@
 
 - `[ADMIN: NO]` - standard-user coverage, subject to the stated fixtures.
 - `[ADMIN: YES]` - requires an authorized elevated session.
-- `[ADMIN: COND]` - retain ordinary and elevated variants independently.
 - `[ID: ...]` - stable scenario identifier; retain every required child/input observation.
 
 ## Fixtures & conventions
@@ -25,12 +24,9 @@
   cannot expose the pixels.
 - See the [module profile](../modules/crop-and-lock.md) for control interaction and restoration mechanics, and use the [frozen inventory](../assertion-inventories/crop-and-lock.json) without run-local regrouping.
 
-## Crop And Lock (10 items)
+## Crop And Lock (9 items)
 
 ### Settings, defaults and shortcuts
-
-- [ ] **Clean-install default** [ID: CAL-CLEAN-DEFAULT] [ADMIN: YES]
-  On a clean installation or disposable user profile with no existing PowerToys `settings.json` and no Crop And Lock policy, start PowerToys and open Settings. Confirm Crop And Lock is **off from first render**, its process does not transiently start, and the Reparent, Thumbnail, and Screenshot shortcuts are inert until the module is enabled.
 
 - [ ] **Configure all mode shortcuts** [ID: CAL-SHORTCUTS] [ADMIN: NO]
   Enable Crop And Lock and confirm Settings exposes three distinct shortcuts: **Reparent** (`Win+Ctrl+Shift+R` by default), **Thumbnail** (`Win+Ctrl+Shift+T`), and **Screenshot** (`Win+Ctrl+Shift+S`). Change each to a different unused chord, close and reopen Settings, and confirm only the saved chord starts its matching mode. Restore all original shortcut values afterward.

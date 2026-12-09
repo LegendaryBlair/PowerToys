@@ -8,7 +8,7 @@ No function launches the product or changes a setting to prepare a passing resul
 
 Use the WIP `templates\verification-run.ps1` with explicit `Items`, `ResourcePlan` and
 `CleanupPlan`; do not copy a prior report's run-local controller or its report generator.
-Load the 29-scenario frozen inventory with `Import-PtAssertionInventory`; do not derive
+Load the 22-scenario frozen inventory with `Import-PtAssertionInventory`; do not derive
 children from old tables or reuse an archived run's grouping:
 
 ```powershell

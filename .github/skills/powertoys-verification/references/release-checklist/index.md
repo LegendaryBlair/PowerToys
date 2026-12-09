@@ -8,26 +8,26 @@ One file per module; a verification run loads only its module's file.
 | Module | Scenarios / required assertions | File |
 |---|---:|---|
 | Advanced Paste | 29 / 32 | `advanced-paste.md` |
-| Always On Top | 15 / 56 | `always-on-top.md` |
-| Awake | 16 / 47 | `awake.md` |
+| Always On Top | 16 / 56 | `always-on-top.md` |
+| Awake | 17 / 47 | `awake.md` |
 | Color Picker | 16 / 23 | `color-picker.md` |
-| Crop And Lock | 10 / 11 | `crop-and-lock.md` |
-| Environment Variables | 27 / 129 | `environment-variables.md` |
+| Crop And Lock | 9 / 10 | `crop-and-lock.md` |
+| Environment Variables | 22 / 119 | `environment-variables.md` |
 | FancyZones | 34 / 167 | `fancyzones.md` |
 | File Locksmith | 10 / 10 | `file-locksmith.md` |
-| Hosts File Editor | 19 / 50 | `hosts-file-editor.md` |
+| Hosts File Editor | 18 / 45 | `hosts-file-editor.md` |
 | Image Resizer | 12 / 18 | `image-resizer.md` |
-| Keyboard Manager | 24 / 133 | `keyboard-manager.md` |
+| Keyboard Manager | 25 / 132 | `keyboard-manager.md` |
 | New+ | 9 / 9 | `new-plus.md` |
 | Peek | 18 / 18 | `peek.md` |
-| Power Display | 33 / 138 | `power-display.md` |
+| Power Display | 34 / 137 | `power-display.md` |
 | PowerRename | 16 / 17 | `power-rename.md` |
 | PowerToys Settings | 25 / 50 | `settings.md` |
 | Quick Accent | 18 / 57 | `quick-accent.md` |
-| Registry Preview | 16 / 33 | `registry-preview.md` |
+| Registry Preview | 13 / 28 | `registry-preview.md` |
 | Shortcut Guide | 17 / 90 | `shortcut-guide.md` |
-| Text Extractor | 16 / 42 | `text-extractor.md` |
-| Workspaces | 36 / 68 | `workspaces.md` |
+| Text Extractor | 15 / 41 | `text-extractor.md` |
+| Workspaces | 35 / 67 | `workspaces.md` |
 | ZoomIt | 36 / 36 | `zoomit.md` |
 
 Every checklist uses **Legend -> brief Fixtures & conventions -> functional categories**.

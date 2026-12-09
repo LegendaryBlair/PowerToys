@@ -372,7 +372,7 @@ function New-PtVerificationRun {
         Assert-PtReportName $item.Id
         if (-not $ids.Add($item.Id)) { throw "Duplicate item ID: $($item.Id)" }
         if ($item.UserVisible -isnot [bool] -or [string]::IsNullOrWhiteSpace($item.Description) -or
-            $item.Admin -cnotin @('NO','COND','YES') -or $item.Clarity -cnotmatch '^(CLEAR|REWRITTEN|VAGUE-[A-Z0-9-]+)$') {
+            $item.Admin -cnotin @('NO','YES') -or $item.Clarity -cnotmatch '^(CLEAR|REWRITTEN|VAGUE-[A-Z0-9-]+)$') {
             throw "Item requires verbatim Description/Admin/Clarity and boolean UserVisible: $($item.Id)"
         }
         $children = [Collections.Generic.HashSet[string]]::new([StringComparer]::OrdinalIgnoreCase)
@@ -1149,8 +1149,10 @@ function Assert-PtVerificationVerdictCategory {
     param([string]$Verdict,[string]$Category)
     $blocked=@('BLK-ENV','BLK-HARDWARE','BLK-DRAG-REQUIRED','BLK-DESTRUCTIVE','BLK-VISUAL-RENDER',
         'BLK-OVERLAY-INPUT-BLOCK','BLK-EXTERNAL-APP','BLK-INFRASTRUCTURE','BLK-INCOMPLETE')
+    $skipped=@('SKIP-ADMIN','SKIP-POLICY')
     if(($Verdict -eq 'FAIL' -and $Category -cnotin @('product','checklist-stale','checklist-ambiguous')) -or
         ($Verdict -eq 'BLOCKED' -and $Category -cnotin $blocked) -or
+        ($Verdict -eq 'SKIPPED' -and $Category -cnotin $skipped) -or
         ($Verdict -eq 'NOT-OBSERVED' -and $Category -cne 'not-observed')){
         throw 'Unknown verdict taxonomy category.'
     }
@@ -1168,7 +1170,7 @@ function Add-PtVerificationAssertion {
     param(
         [Parameter(Mandatory)]$Attempt,
         [Parameter(Mandatory)][string]$AssertionId,
-        [Parameter(Mandatory)][ValidateSet('PASS','FAIL','BLOCKED','NOT-OBSERVED')][string]$Verdict,
+        [Parameter(Mandatory)][ValidateSet('PASS','FAIL','BLOCKED','SKIPPED','NOT-OBSERVED')][string]$Verdict,
         [Parameter(Mandatory)][ValidateNotNullOrEmpty()][string]$Category,
         [Parameter(Mandatory)][ValidateNotNullOrEmpty()][string]$Reason,
         [object[]]$Evidence = @(),
@@ -1334,8 +1336,8 @@ function Add-PtVerificationDispositions {
         if(-not $row -or $row.Id -cnotin $item[0].Assertions.Id -or -not $ids.Add($row.Id)){
             throw 'Dispositions require unique assertion IDs from this item.'
         }
-        if($row.Verdict -cnotin 'BLOCKED','NOT-OBSERVED'){
-            throw 'Dispositions only accept explicit BLOCKED or NOT-OBSERVED taxonomy.'
+        if($row.Verdict -cnotin 'BLOCKED','SKIPPED','NOT-OBSERVED'){
+            throw 'Dispositions only accept explicit BLOCKED, SKIPPED or NOT-OBSERVED taxonomy.'
         }
         Assert-PtVerificationVerdictCategory $row.Verdict $row.Category
         Assert-PtReportSummaryText $row.Reason 'Reason'
@@ -1582,7 +1584,7 @@ function ConvertTo-PtReportState {
             if ($unfinished.Count) { $issues.Add('Attempt remains open/interrupted.') }
             if (@($currentSteps | Where-Object Status -ne 'Completed').Count) { $issues.Add('Latest Normal attempt has step errors/incomplete execution; infrastructure is not a product verdict.') }
             if (-not $currentSteps.Count) { $issues.Add('No Normal command/probe step was recorded.') }
-            if ($missing.Count) { $issues.Add('Subassertions are failed, blocked or NOT-OBSERVED: ' + ($missing.Id -join ', ')) }
+            if ($missing.Count) { $issues.Add('Subassertions are failed, blocked, skipped or NOT-OBSERVED: ' + ($missing.Id -join ', ')) }
             if ($item.UserVisible -and -not $assertionRollup) {
                 $capturedVisuals = @($events | Where-Object {
                     $_.Type -eq 'ArtifactAdded' -and $_.Data.File.Kind -in 'Screenshot','Video' -and $_.AttemptId -cin $normalIds -and
@@ -1593,6 +1595,7 @@ function ConvertTo-PtReportState {
                         -not $_.ReferenceOnly -and (-not $_.Synthetic -or $metadata.Scenario -eq 'InfrastructureAcceptance') })
                 if (-not $visual.Count) { $issues.Add('Missing Normal-path screenshot or video evidence for user-visible behavior.') }
             }
+            $allSkipped = $assertions.Count -gt 0 -and (@($assertions | Where-Object Verdict -eq 'SKIPPED').Count -eq $assertions.Count)
             if ($failures.Count) {
                 $verdict = 'FAIL'
                 $category = if (@($failures | Where-Object { $_.Data.Category -eq 'product' }).Count) { 'product' } else { $failures[0].Data.Category }
@@ -1600,6 +1603,8 @@ function ConvertTo-PtReportState {
                 $verdict = 'PASS'; $category = ($assertions | ForEach-Object Category | Select-Object -Unique) -join '; '
             } elseif (@($currentSteps | Where-Object Status -eq 'Error').Count) {
                 $category = 'BLK-INFRASTRUCTURE'
+            } elseif ($allSkipped) {
+                $verdict = 'SKIPPED'; $category = ($assertions | ForEach-Object Category | Select-Object -Unique) -join '; '
             } elseif (@($missing | Where-Object Verdict -eq 'BLOCKED').Count) {
                 $category = @($missing | Where-Object Verdict -eq 'BLOCKED')[0].Category
             }
@@ -1624,7 +1629,7 @@ function ConvertTo-PtReportState {
         $problems.Add('Required PR video coverage is incomplete: '+(@($videoCoverage.Flows|Where-Object Status -In 'Missing','Blocked'|
             ForEach-Object {"$($_.Id) ($($_.Status))"}) -join ', ')+'. Product verdicts remain separate.')
     }
-    if (@($items | Where-Object Verdict -ne 'PASS').Count) { $problems.Add('Inventory contains failed, blocked or unobserved/incomplete items.') }
+    if (@($items | Where-Object Verdict -ne 'PASS').Count) { $problems.Add('Inventory contains failed, blocked, skipped or unobserved/incomplete items.') }
     if (@($items | ForEach-Object Assertions | Where-Object Verdict -ne 'PASS').Count) {
         $problems.Add('Subassertion inventory contains non-passing Normal coverage.')
     }
@@ -1799,7 +1804,8 @@ function Get-PtVerificationReview {
         ProcessedEvents=$processed; RecomputedItems=$recomputed
         VideoCoverage=$videoCoverage
         Counts=[pscustomobject]@{ Total=$rows.Count; Pass=@($rows|Where-Object Verdict -eq PASS).Count
-            Fail=@($rows|Where-Object Verdict -eq FAIL).Count; Blocked=@($rows|Where-Object Verdict -eq BLOCKED).Count }
+            Fail=@($rows|Where-Object Verdict -eq FAIL).Count; Blocked=@($rows|Where-Object Verdict -eq BLOCKED).Count
+            Skipped=@($rows|Where-Object Verdict -eq SKIPPED).Count }
         Items=$rows
     }
 }
@@ -1870,8 +1876,9 @@ function Export-PtVerificationReport {
         $product = @($state.Items | Where-Object { $_.Verdict -eq 'FAIL' -and $_.Category -eq 'product' }).Count
         $checklist = @($state.Items | Where-Object { $_.Verdict -eq 'FAIL' -and $_.Category -like 'checklist-*' }).Count
         $blocked = @($state.Items | Where-Object Verdict -eq 'BLOCKED').Count
+        $skipped = @($state.Items | Where-Object Verdict -eq 'SKIPPED').Count
         $lines.Add("- **Signoff**: **$($state.Signoff)**")
-        $lines.Add("- **PASS**: $pass; **FAIL (product)**: $product; **FAIL (checklist)**: $checklist; **BLOCKED**: $blocked; **Total**: $($state.Items.Count); **PASS%**: $([Math]::Round(100 * $pass / $state.Items.Count, 2))")
+        $lines.Add("- **PASS**: $pass; **FAIL (product)**: $product; **FAIL (checklist)**: $checklist; **BLOCKED**: $blocked; **SKIPPED**: $skipped; **Total**: $($state.Items.Count); **PASS%**: $([Math]::Round(100 * $pass / $state.Items.Count, 2))")
         $lines.Add("- **BITS**: $(ConvertTo-PtReportCell $state.Metadata.Bits); **Scenario**: $($state.Metadata.Scenario)")
         if ($state.Metadata.Scenario -eq 'InfrastructureAcceptance') { $lines.Add('- **INFRASTRUCTURE ACCEPTANCE ONLY. Not a product signoff. Synthetic fixtures are labeled.**') }
         $lines.Add('- **Top blocker categories**: ' + ((@($state.Items | Where-Object Verdict -eq 'BLOCKED' | Group-Object Category | Sort-Object Count -Descending) | ForEach-Object { "$($_.Name): $($_.Count)" }) -join ', '))

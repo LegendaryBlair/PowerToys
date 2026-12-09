@@ -4,7 +4,6 @@
 
 - `[ADMIN: NO]` - standard-user coverage, subject to the stated fixtures.
 - `[ADMIN: YES]` - requires an authorized elevated session.
-- `[ADMIN: COND]` - retain ordinary and elevated variants independently.
 - `[ID: ...]` - stable scenario identifier; retain every required child/input observation.
 
 ## Fixtures & conventions
@@ -57,7 +56,7 @@
 
 ### Startup and administrator mode
 
-- [ ] **Restart and retain administrator choice** [ID: SET-RESTART-ADMIN] [ADMIN: COND]
+- [ ] **Restart and retain administrator choice** [ID: SET-RESTART-ADMIN] [ADMIN: YES]
   From a non-elevated run, click **Restart as administrator**, approve UAC, and confirm Runner and Settings are elevated. Check **Always run as administrator**, restart PowerToys, and confirm it returns elevated. Clear the checkbox, restart through the non-admin path, and confirm both processes return to medium integrity.
 
 - [ ] **Automatic startup across reboots** [ID: SET-STARTUP] [ADMIN: YES]

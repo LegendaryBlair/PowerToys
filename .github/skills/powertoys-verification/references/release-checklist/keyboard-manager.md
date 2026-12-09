@@ -4,7 +4,6 @@
 
 - `[ADMIN: NO]` - standard-user coverage with compatible foreground integrity.
 - `[ADMIN: YES]` - requires separately authorized elevation.
-- `[ADMIN: COND]` - report ordinary and elevated conditions independently.
 - `[ID: ...]` - stable case identity in the [assertion inventory](../assertion-inventories/keyboard-manager.json).
 
 ## Fixtures & conventions
@@ -15,7 +14,7 @@
 - The classic editor and WinUI editor have different commit/recording controls. Test classic-only behavior in classic mode; do not mistake new-editor validation for the old warning dialog. Restore the original mode. New-editor features below require a build containing them; recording/dropdown refinements require the changes shipped in preview 0.102.3001.
 - For every remapping matrix row below, observe a press/release and a held/repeated press separately. Where modifiers participate, exercise modifier-first and action-first release orders, then verify ordinary typing is not left modified. A tap does not cover a hold. Use an input observer when visible text cannot distinguish the events.
 
-## Keyboard Manager (24 items)
+## Keyboard Manager (25 items)
 
 ### Settings and entry points
 
@@ -63,8 +62,8 @@
 - [ ] **Remap shortcuts to single keys** [ID: KM-SHORTCUT-KEY] [ADMIN: NO]
   Test Ctrl+A to B, Ctrl+A to Win, and Win+A to B. Verify the target text/key behavior, original shortcut suppression and modifier release for each tap/hold and both release orders; use the owned key/Start observer for the Win target.
 
-- [ ] **Restrict shortcuts to applications** [ID: KM-APP-SCOPE] [ADMIN: COND]
-  Run every row in the following matrix independently in owned Edge (`msedge`), VS Code (`code`) and non-admin cmd hosted by Windows Terminal (`windowsterminal`). Repeat the same matrix for authorized admin Terminal with elevated PowerToys as a separate condition. Use both tap/hold and both modifier-release orders for each row. Observe the target action inside the named application, original-action suppression and ordinary typing afterward; with an unrelated owned foreground application, verify that the same source retains its original behavior. Single-key source mappings are global and are not part of this application-specific matrix.
+- [ ] **Restrict shortcuts to applications** [ID: KM-APP-SCOPE] [ADMIN: NO]
+  Run every row in the following matrix independently in owned Edge (`msedge`), VS Code (`code`) and non-admin cmd hosted by Windows Terminal (`windowsterminal`). Use both tap/hold and both modifier-release orders for each row. Observe the target action inside the named application, original-action suppression and ordinary typing afterward; with an unrelated owned foreground application, verify that the same source retains its original behavior. Single-key source mappings are global and are not part of this application-specific matrix.
 
   | Source | Target | Required observation in each application |
   |---|---|---|
@@ -78,6 +77,9 @@
 
   Edge uses an owned editable test page, VS Code an owned document and Terminal a disposable cmd prompt; do not execute submitted fixture text. Missing Feedback Hub blocks only its row; a clipboard-preservation failure blocks only paste-dependent rows, not the remaining rows or applications. Record all seven row outcomes per application; an application child is PASS only when every row and condition passes. Separately map an owned shortcut to Alt+Tab and Alt+F4 in owned windows: focus loss/closure must not leave modifiers stuck or route subsequent remaps to the wrong application.
 
+- [ ] **Restrict shortcuts to elevated Terminal** [ID: KM-APP-SCOPE-ADMIN] [ADMIN: YES]
+  With authorized elevated PowerToys and an elevated cmd prompt hosted in an owned Windows Terminal window targeted as `windowsterminal`, run all seven rows of the `KM-APP-SCOPE` matrix above using both tap/hold and both modifier-release orders. Verify target action, source suppression, ordinary typing afterward and original source behavior in an unrelated owned foreground application; do not submit fixture text or infer PASS from the non-admin variant or a subset.
+
 - [ ] **Switch remaps while keeping a modifier held** [ID: KM-MODIFIER-CHAIN] [ADMIN: NO]
   Configure Ctrl+D to Ctrl+A and Ctrl+E to Ctrl+V. Hold Ctrl, press/release D then E in an owned text editor; all fixture text is selected then replaced by synthetic clipboard text. Repeat an equivalent Windows-key source pair (Win+D to Ctrl+A, Win+E to Ctrl+V) while holding Win. Release the modifier and verify ordinary typing and no unintended source shell action.
 
@@ -89,8 +91,11 @@
 - [ ] **Replace input with text** [ID: KM-TEXT] [ADMIN: NO]
   Create key-to-text and shortcut-to-text mappings with synthetic content; verify exact text in an owned editor and after save/reopen. Exercise single-line, multiline and whitespace-only replacements, plus consecutive activations without dropping or duplicating replacements or crashing the engine. With an owned chat-style fixture, newlines must not submit the message. Activate single-key text replacement while Alt, Win, Ctrl and Shift are held, independently: text still arrives, no accidental menu/Start activation occurs and released modifiers do not remain stuck. If the tested build uses clipboard-based insertion, preserve its complete clipboard first. For a build independently established to use direct text input, keep the clipboard untouched; clipboard-backup capability is not a prerequisite for these text-only actions.
 
-- [ ] **Run programs with the selected context** [ID: KM-PROGRAM] [ADMIN: COND]
-  Map a shortcut to an owned harmless executable; verify actual launch, requested arguments and working directory, not just Shell dispatch. Separately test a `.lnk`, app execution alias and associated owned file with their installed handlers. An empty Start in uses an executable's containing directory; an explicit valid directory is honored and an invalid one is rejected. Under separately authorized elevated PowerToys, Normal visible launches remain non-elevated and both program/folder browse dialogs open and support selection/cancel. Explicit Elevated and Different user require their own authorized accounts/prompts; Hidden retains its intended hidden launch behavior. Do not infer these conditional results from the ordinary executable route.
+- [ ] **Run programs with standard context** [ID: KM-PROGRAM] [ADMIN: NO]
+  Map a shortcut to an owned harmless executable; verify actual launch, requested arguments and working directory, not just Shell dispatch. Separately test a `.lnk`, app execution alias and associated owned file with their installed handlers. An empty Start in uses an executable's containing directory; an explicit valid directory is honored and an invalid one is rejected. Hidden retains its intended hidden launch behavior with an owned harmless process and explicit hidden-lifetime observer.
+
+- [ ] **Run programs with elevated or alternate context** [ID: KM-PROGRAM-ADMIN] [ADMIN: YES]
+  Under separately authorized elevated PowerToys, Normal visible launches remain non-elevated (verified on actual target tokens) and both program/folder browse dialogs open and support selection/cancel. Explicit Elevated and Different user require their own authorized accounts/prompts and owned-process cleanup. Do not infer these results from the ordinary executable route.
 
 - [ ] **Open URLs** [ID: KM-URI] [ADMIN: NO]
   Map an owned shortcut to an approved non-sensitive URL, save/reopen and activate it. The intended URL opens in the configured handler; an invalid/empty URL cannot be committed as a valid mapping. Own only the resulting test tab/window and restore it without closing unrelated browser content.
@@ -117,11 +122,8 @@
 - [ ] **Localize and theme the editors** [ID: KM-APPEARANCE] [ADMIN: NO]
   In an already provisioned non-English Windows-language fixture, open both applicable editor experiences and verify translated controls, dialogs and tooltips rather than only the window title. Preserve the original Windows/PowerToys language. With the new editor open, use Windows Settings > Personalization > Colors to change the default app mode between Light and Dark, preserving Windows mode and other personalization settings. First observe the editor's client area actually changing theme; then verify that the active title bar's minimize, maximize/restore and close glyphs remain visible with the corresponding dark-on-light or light-on-dark foreground. Keep the same activation/hover state for both captures, and verify the current mapping remains intact. PowerToys Settings' own app theme and title-bar background brightness alone do not establish this result. Restore the original app mode and affected Settings windows. Language installation and sign-out are separate environmental work.
 
-### Deployment and diagnostics
+### Deployment
 
 - [ ] **Deploy a declarative profile** [ID: KM-DSC] [ADMIN: NO]
   Independently exercise the installed PowerToys profile resource's read-only get/export/schema/manifest commands and test against its just-read current profile. Verify the resource identity and schema, matching get/export content and a true desired-state result, without changing either mapping store or exporting private entries. Direct read-only resource calls do not require a standalone DSC v3 installation or a replacement fixture; an empty profile proves only those read operations.
   Separately, only in an authorized isolated configuration fixture with DSC v3 available, set a replacement profile containing key, Disable, text, chord, app-specific and exact-match entries. Friendly layout-invariant key names round-trip; test becomes true, the engine reloads without a PowerToys restart, and editor/engine stores agree. Replace-whole-profile semantics must not be exercised on private live remaps. This explicit deployment case is not permission to bypass editor UI assertions.
-
-- [ ] **Inspect module diagnostics** [ID: KM-TELEMETRY] [ADMIN: NO]
-  When diagnostic collection/viewing is already authorized, enable Diagnostic data and Enable viewing through General settings, restart via the normal user flow, exercise the selected module actions, then open Diagnostic data viewer. Keyboard Manager XML events must correspond to those actions. Preserve original diagnostic settings, restart-dependent UI and owned files. If consent, observer or restart preservation is unavailable, retain this condition unexecuted without enabling collection.

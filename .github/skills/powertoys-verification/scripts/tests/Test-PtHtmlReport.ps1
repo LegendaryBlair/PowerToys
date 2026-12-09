@@ -44,8 +44,10 @@ $state = @{
             )}
         @{Id='case-a';Description='Independent passing case';Verdict='PASS';Category='synthetic';Admin='NO';Clarity='CLEAR'
             Assertions=@(@{Id='same';Description='Passing expectation';Reason='Observed';Verdict='PASS';Category='synthetic';Evidence=@()})}
-        @{Id='blocked';Description='Conditional case';Verdict='BLOCKED';Category='BLK-HARDWARE';Admin='COND';Clarity='CLEAR'
+        @{Id='blocked';Description='Conditional case';Verdict='BLOCKED';Category='BLK-HARDWARE';Admin='NO';Clarity='CLEAR'
             Assertions=@(@{Id='condition';Description='Needs unavailable fixture';Reason='Hardware absent';Verdict='BLOCKED';Category='BLK-HARDWARE';Evidence=@()})}
+        @{Id='admin-only';Description='Elevated case';Verdict='SKIPPED';Category='SKIP-ADMIN';Admin='YES';Clarity='CLEAR'
+            Assertions=@(@{Id='elevated';Description='Requires admin';Reason='Current session is not elevated';Verdict='SKIPPED';Category='SKIP-ADMIN';Evidence=@()})}
     )
     Attempts=@(
         @{Id='cleanup-old';ItemId='';Kind='Normal';Phase='Cleanup';Complete=$true;Name='Old'}
@@ -60,7 +62,13 @@ $state = @{
 Check 'HTML covers all assertions safely, without mutating or reinterpreting state' {
     $report = Render $state
     Require ($report.StartsWith('<!doctype html>')) 'Not an HTML document.'
-    Require ([regex]::Matches($report,'<article class="assertion"').Count -eq 4) 'Dropped assertions.'
+    Require ([regex]::Matches($report,'<article class="assertion"').Count -eq 5) 'Dropped assertions.'
+    Require ($report.Contains('aria-label="Checklist item totals"') -and
+        $report.Contains('<strong data-count="PASS">1</strong><span>checklist items PASS</span>') -and
+        $report.Contains('<strong data-count="FAIL">1</strong><span>checklist items FAIL</span>') -and
+        $report.Contains('<strong data-count="BLOCKED">1</strong><span>checklist items BLOCKED</span>') -and
+        $report.Contains('<strong data-count="SKIPPED">1</strong><span>checklist items SKIPPED</span>')) 'Overview metrics must report checklist-item totals including SKIPPED.'
+    Require ($report.Contains('<option>SKIPPED</option>') -and $report.Contains('badge skipped')) 'SKIPPED filter/badge missing.'
     Require ($report.Contains('data-verdict="NOT-OBSERVED"') -and $report.Contains('data-statuses="FAIL NOT-OBSERVED"')) 'Unobserved child hidden under FAIL.'
     $ids = @([regex]::Matches($report,'(?<![-\w])id="([^"]+)"') | ForEach-Object { $_.Groups[1].Value })
     Require (@($ids | Group-Object | Where-Object Count -gt 1).Count -eq 0) 'Duplicate HTML IDs.'

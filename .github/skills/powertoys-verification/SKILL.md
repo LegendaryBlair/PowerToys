@@ -134,7 +134,7 @@ the template's ownership, Settings-baseline and cleanup checks. The generic manu
 below remains for other modules and explicitly scoped recorder work.
 
 For Environment Variables, load `references\assertion-inventories\environment-variables.json`
-with `Import-PtAssertionInventory` and pass its 29-scenario `Items` unchanged to the template.
+with `Import-PtAssertionInventory` and pass its 22-scenario `Items` unchanged to the template.
 Use the private fixture integration for preservation; do not copy an older run's assertion
 grouping or report generator. Shared observations have one owner; both applied-edit baseline
 variants and every specified validation-matrix row remain required.
@@ -294,14 +294,15 @@ Execution and restoration can still withhold run signoff. Scenario B retains its
 |---|---|
 | **PASS** | You drove/observed the behavior and it matched the spec. **A pass is a pass — there is no PASS sub-type.** Record *how* you verified in the item's **Category** field as free text, e.g. "full UIA flow + asserted popup", "settings.json round-trip", "runner-log line", "Shell COM / IExplorerCommand", "screenshot pixel-diff", "output matches fixture", "process spawn/exit", "module CLI", "admin GPO write". |
 | **FAIL** | The item is **red** — something is wrong and action is required. Treat the checklist as test code: a test fails because **the product is wrong** *or* **the test/checklist is wrong**. Record the **cause** in the **Category** field: <br>• **product** — behavior contradicts a valid spec → file a product bug (repro + expected-vs-actual + screenshot/log + build version). <br>• **checklist** — the item itself is broken: *stale* (feature was removed/deprecated — cite the source grep proving it's gone) or *ambiguous* (`[CLARITY: VAGUE-*]`, no definable pass/fail criterion — quote the original wording). Fix the checklist, not the product. |
-| **BLOCKED** | Couldn't run the check in this environment / with this toolset *after ≥2 entry-paths*, or skipped admin-required coverage under the default missing-elevation policy in `references/pre-flight.md`. **Not red against the product.** Tag exactly one concrete reason below. |
+| **BLOCKED** | Couldn't run the check in this environment / with this toolset *after ≥2 entry-paths*. **Not red against the product.** Tag exactly one concrete `BLK-*` reason below. |
+| **SKIPPED** | Intentionally not executed by policy — e.g. `SKIP-ADMIN` (`[ADMIN: YES]` auto-skipped in a non-elevated session per `references/pre-flight.md`) or `SKIP-POLICY` (explicit caller/applicability exclusion). Distinct from `BLOCKED` obstacles; still withholds full module sign-off. |
 
 ### BLOCKED reasons
 Different failure reasons stay distinct because each drives a different remediation.
 
 | Reason | When |
 |---|---|
-| `BLK-ENV` | This specific shell lacks a required condition (elevation, interactive desktop, or Explorer windows). For missing elevation, skip only admin-required coverage by default and continue non-admin checks; cite `references/pre-flight.md` and the elevation probe. For desktop/session obstacles, cite `references/environment-setup.md`. State the required environment for a rerun. |
+| `BLK-ENV` | This specific shell lacks an interactive desktop or Explorer windows (cite `references/environment-setup.md`). Note: missing elevation on `[ADMIN: YES]` items is recorded as `SKIPPED` (`SKIP-ADMIN`), not `BLK-ENV`. State the required environment for a rerun. |
 | `BLK-HARDWARE` | Needs hardware this session lacks — multi-monitor, 2 physical PCs (MWB), real camera / battery / game-mode, or live screen/device capture. State the specific shortfall in **Category**. |
 | `BLK-DRAG-REQUIRED` | The required drag cannot be delivered or independently observed through the available safe input routes. Record the concrete limitation; needing a drag alone is not a blocker. |
 | `BLK-DESTRUCTIVE` | Unsafe reboot, hibernate, installation or registration changes. Authorized Scenario B comparison preparation uses the [guarded baseline lifecycle](references/baseline-installation.md); other unsafe mutations remain blocked. |
@@ -382,8 +383,8 @@ Quick one-liners for modules without dedicated profiles (will be moved to per-mo
 ## Step 6 — Verifier loop per checkbox
 
 Apply the elevation policy in `references/pre-flight.md` before driving: in a non-elevated
-session, record admin-required checks as skipped/BLOCKED without attempting privileged entry-paths,
-then continue the eligible checks, including non-admin portions of conditional items.
+session, record `[ADMIN: YES]` items as `SKIPPED` (`SKIP-ADMIN`) without attempting privileged entry-paths,
+then continue all eligible `[ADMIN: NO]` items.
 
 For each item, use the §2 techniques to drive each assertion on its specified path.
 Record what happened, the evidence and cleanup. Apply §3 to distinguish product failures

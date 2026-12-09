@@ -11,17 +11,17 @@ function Reject([scriptblock]$Body,[string]$Pattern){
     throw "Expected rejection: $Pattern"
 }
 $expectedInventories=[ordered]@{
-    'awake'=@(16,47)
-    'always-on-top'=@(15,56)
-    'advanced-paste'=@(29,32); 'color-picker'=@(16,23); 'crop-and-lock'=@(10,11)
-    'environment-variables'=@(27,129); 'file-locksmith'=@(10,10); 'image-resizer'=@(12,18)
-    'keyboard-manager'=@(24,133)
+    'awake'=@(17,47)
+    'always-on-top'=@(16,56)
+    'advanced-paste'=@(29,32); 'color-picker'=@(16,23); 'crop-and-lock'=@(9,10)
+    'environment-variables'=@(22,119); 'file-locksmith'=@(10,10); 'image-resizer'=@(12,18)
+    'keyboard-manager'=@(25,132)
     'fancyzones'=@(34,167)
-    'text-extractor'=@(16,42)
-    'registry-preview'=@(16,33)
-    'hosts-file-editor'=@(19,50)
-    'new-plus'=@(9,9); 'peek'=@(18,18); 'power-display'=@(33,138); 'power-rename'=@(16,17); 'settings'=@(25,50)
-    'shortcut-guide'=@(17,90); 'workspaces'=@(36,68); 'zoomit'=@(36,36); 'quick-accent'=@(18,57)
+    'text-extractor'=@(15,41)
+    'registry-preview'=@(13,28)
+    'hosts-file-editor'=@(18,45)
+    'new-plus'=@(9,9); 'peek'=@(18,18); 'power-display'=@(34,137); 'power-rename'=@(16,17); 'settings'=@(25,50)
+    'shortcut-guide'=@(17,90); 'workspaces'=@(35,67); 'zoomit'=@(36,36); 'quick-accent'=@(18,57)
 }
 $checklists=@(Get-ChildItem "$skill\references\release-checklist" -Filter '*.md' |
     Where-Object Name -NE 'index.md' | ForEach-Object BaseName)
@@ -86,8 +86,23 @@ foreach($name in $expectedInventories.Keys){
     $inventoryText=[IO.File]::ReadAllText("$skill\references\assertion-inventories\$name.json")
     Require ($checklistText -notmatch '(?i)command palette|cmdpal|powertoys extension' -and
         $inventoryText -notmatch '(?i)command palette|cmdpal|powertoys extension') "Retired Command Palette integration remains in module checklist/inventory: $name"
+    Require ($checklistText -notmatch '\[ADMIN: COND\]') "Retired [ADMIN: COND] tag remains in checklist: $name"
+    Require ($checklistText -notmatch '(?i)\bCJK\b' -and $inventoryText -notmatch '(?i)\bCJK\b') "Retired CJK startup check remains in module checklist/inventory: $name"
+    Require ($inventoryText -notmatch '"(HFE-FIRST-RUN|RP-FIRST-RUN|EV-CLEAN-INSTALL|CAL-CLEAN-DEFAULT|WS06|PD-ENABLE\.default)"') "Retired PR #47144 clean-install default check remains in inventory: $name"
+    Require ($inventoryText -notmatch '"(AOT|EV|HFE|KM|RP|TE)-TELEMETRY"') "Retired module telemetry scenario remains in inventory: $name"
+    Require ($inventoryText -notmatch '"(EV|HFE|RP)-LOCALIZATION"') "Retired module localization scenario remains in inventory: $name"
+    Require ($inventoryText -notmatch '"EV-UTF8-STARTUP(-ADMIN)?"') "Retired UTF-8 startup scenario remains in inventory: $name"
 }
-$results+=@(@{Name='Module-only checklists and inventories exclude Command Palette integration';Status='PASS'})
+$condSource=Join-Path $Workspace 'retired-cond-source.md'
+$condText="- [ ] **Retired conditional case** [ID: cond-case] [ADMIN: COND]`n  Should be rejected.`n"
+Write-PtReportText $condSource $condText
+$condManifest=@{Schema='PtAssertionInventory.v1';Revision=1
+    SourceSha256=Get-PtReportHash ([Text.Encoding]::UTF8.GetBytes($condText))
+    Items=@(@{Id='cond-case';Assertions=@(@{Id='cond-case.behavior';Description='Rejected.'})})}
+$condJson=Join-Path $Workspace 'retired-cond-source.json'
+Write-PtReportText $condJson (ConvertTo-Json $condManifest -Depth 20)
+Reject {Import-PtAssertionInventory $condJson $condSource} 'Missing admin metadata'
+$results+=@(@{Name='Module-only checklists exclude Command Palette integration and retired [ADMIN: COND]';Status='PASS'})
 $source=Join-Path $Workspace 'legacy-named-source.md'
 $text="- [ ] **Legacy named source** [ID: legacy] [ADMIN: NO]`n  - **CP01 [ADMIN: NO]** First required behavior.`n  - **CP04 [ADMIN: NO]** Second required behavior.`n"
 Write-PtReportText $source $text

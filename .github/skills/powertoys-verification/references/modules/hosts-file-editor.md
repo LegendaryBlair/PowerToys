@@ -60,36 +60,55 @@ Never invoke underlying New entry while another ContentDialog is open.
 
 ## Control locator and interaction index
 
-Use shared identity/UIA helpers and `Invoke-PtWinApp`; reacquire after transitions.
-English labels below are discovery hints, not locale-independent selectors.
+The first column identifies the control for a human; English labels are discovery hints,
+not locale-independent selectors. Inspect the exact HWND with `Invoke-PtWinApp` and shared
+identity/UIA helpers, matching current UIA type, Name, AutomationId and supported pattern.
+`>` describes a scoped search, not executable CSS or a guaranteed direct-child relationship.
+Require a unique match and re-resolve after transitions.
 
-| Interaction | UI state & scope | Control locator | How to interact |
-|---|---|---|---|
-| Navigate | Settings rail | AutomationId `HostsNavItem` | Reveal/Select; await launch card. |
-| Launch | Enabled Hosts page | AutomationId `HostsLaunchButtonControl` | Invoke or guarded click; attest process/token. |
-| Set launch option | Hosts page | Class `ToggleSwitch` in `HostsToggleLaunchAdministrator` / `HostsToggleShowStartupWarning` | Toggle/read persistence; fresh launch. |
-| Enable Hosts | Hosts page | Class `ToggleSwitch` in `HostsEnableToggleControlHeaderText` | Toggle only Hosts; observe each surface separately. |
-| Accept / quit | Warning | Accept / Quit Buttons | Invoke; await dismissal / exit. |
-| Open draft | Entries; no modal | New entry Button | Invoke; await actual popup. |
-| Fill draft | Entry popup | Address / Hosts / Comment Edits | ValuePattern.SetValue/readback; no clipboard. |
-| Commit / cancel | Entry popup | Add / Cancel; `PrimaryButton` / `CloseButton` if exposed | Unique Invoke; observe closure and file separately. |
-| Change Active | Owned `Entries` row | Tagged hostname TextBlock, ListItem ancestor, Active ToggleSwitch | Deduplicate identities; toggle/read UI and file. |
-| Filter / clear | Filters flyout | Address / Hosts / Comment Edits; Clear filters | Scope popup; set/read, clear or dismiss. |
-| Reload | Change notice | Reload Button | Invoke; await entries. |
-| Edit additional content | Content modal | `AdditionalLines` Edit; Save / Cancel | Preserve original; append owned comment; commit/cancel. |
-| Set content position | Hosts Settings | ComboBox in `HostsAdditionalLinesPosition` | Select/read Top/Bottom; editor commit separately. |
-| Set backup policy | Backups expander | Backup toggle; Automatically delete backups ComboBox | Toggle/Select; verify persistence before startup. |
-| Browse | Location SettingsCard | Button; new `#32770`, matching PID/native Settings owner | Nonblocking real click; synchronous modal Invoke blocks. Prove Cancel first. |
-| Select / cancel folder | Owned picker | Tree/TreeItems; Button-class Cancel `2` / OK `1` | Native CLI expand/select fresh parent-scoped items; click. No assumed address Edit. |
-| Set retention number | Active count/age/Days card | Spinner, Class `Microsoft.UI.Xaml.Controls.NumberBox` | RangeValuePattern.SetValue; verify value and persistence. |
-| Launch in Quick Access | Launcher page | Localized Hosts Name; ControlType/Class `Button` | Unique Invoke; attest editor. |
-| Toggle in Quick Access | Apps page | Localized Hosts Name; ControlType `Button`, Class `ToggleSwitch` | TogglePattern; More/Back changes scope. |
-| Dismiss Quick Access | Current surface | Attested HWND | Foreground preserved window; await cloak, then dismiss owned overflow. Do not assume Escape. |
-| Change app mode | Windows Colors page | ComboBox `SystemSettings_Personalize_Color_AppsTheme_ComboBox` | Select Light/Dark; same live Hosts PID; restore modes/UI. |
-| Open externally | Entries toolbar | Open hosts file Button | Identify owned document/tab; opening is not auto-refresh. |
-| Close editor | Owned creation/siblings | PID/start/path and HWND | Normal tracked close; verify exit. |
+**Settings window.** Except for the navigation item, start on the Hosts File Editor
+Settings page. Dependent controls require enablement; expand the Backups section and
+scroll cards into view before locating child controls. Read toggle state before changing it.
 
-### Read-out notes
+| Control (English label / purpose) | Scoped UIA locator | Interaction / commit behavior |
+|---|---|---|
+| Hosts File Editor navigation item | Settings rail > `AutomationId=HostsNavItem`. | Reveal and Select; await the launch card before operating page controls. |
+| Hosts File Editor - enable switch | Hosts page > card `HostsEnableToggleControlHeaderText` > `Class=ToggleSwitch`. | Toggle only Hosts; observe each dependent surface separately. |
+| Launch Hosts File Editor | Enabled Hosts page > `AutomationId=HostsLaunchButtonControl`. | Invoke or use a guarded click; attest the resulting process and token. |
+| Launch as administrator / Show warning on startup | Hosts page > cards `HostsToggleLaunchAdministrator` / `HostsToggleShowStartupWarning` > `Class=ToggleSwitch`. | Toggle and read persistence; verify effect on a fresh launch. |
+| Additional lines position | Hosts page > card `HostsAdditionalLinesPosition` > `ComboBox`. | Select and read Top/Bottom; verify editor commit separately. |
+| Backup hosts / Automatically delete backups | Backups expander > Backup `ToggleSwitch`; Automatically delete backups `ComboBox`. | Toggle/Select; verify persistence before startup pruning. |
+| Backup retention count / days | Active count/age/Days card > `Spinner`, `Class=Microsoft.UI.Xaml.Controls.NumberBox`. | Set via `RangeValuePattern.SetValue`; verify value and persistence. |
+| Backup location - Browse | Backups expander > Location SettingsCard > `Button` (spawns a new `#32770` with matching PID and native Settings owner). | Use a nonblocking real click (synchronous modal Invoke blocks). Prove Cancel first. |
+| Folder picker - select / cancel | Owned `#32770` picker > `Tree`/`TreeItems`; Button-class OK (`1`) / Cancel (`2`). | Expand/select fresh parent-scoped items via native CLI and click. Do not assume an address Edit. |
+
+**Hosts File Editor window.** Resolve controls within the tracked editor HWND and its
+owned popups/modals. Never invoke New entry while another ContentDialog is open.
+
+| Control (English label / purpose) | Scoped UIA locator | Interaction / commit behavior |
+|---|---|---|
+| Startup warning - Accept / Quit | Startup warning dialog > Accept / Quit `Buttons`. | Invoke; await warning dismissal or process exit. |
+| New entry | Entries toolbar (no modal open) > New entry `Button`. | Invoke; await the actual Entry popup. |
+| Entry draft - Address / Hosts / Comment | Entry popup > Address / Hosts / Comment `Edits`. | Set via `ValuePattern.SetValue` and read back; do not use clipboard. |
+| Entry draft - Add / Cancel | Entry popup > Add / Cancel `Buttons` (`PrimaryButton` / `CloseButton` if exposed). | Unique Invoke; observe modal closure and file changes separately. |
+| Entry row - Active toggle | Owned `Entries` row > tagged hostname `TextBlock` > `ListItem` ancestor > Active `ToggleSwitch`. | Deduplicate identities; toggle and read UI and file separately. |
+| Filters flyout - fields & Clear filters | Filters flyout popup > Address / Hosts / Comment `Edits`; Clear filters `Button`. | Scope to the popup; set/read, clear or dismiss. |
+| External change notice - Reload | Change notice > Reload `Button`. | Invoke; await realized entries. |
+| Additional content modal | Content modal > `AdditionalLines` `Edit`; Save / Cancel `Buttons`. | Preserve original text; append an owned comment; commit or cancel. |
+| Open hosts file | Entries toolbar > Open hosts file `Button`. | Identify the owned document/tab; opening is not auto-refresh. |
+| Close editor | Owned creation / sibling windows > tracked PID/start/path and HWND. | Normal tracked close; verify process exit. |
+
+**Quick Access & Windows Settings.** Operate these surfaces only for tray-integration or
+live-theme checks, preserving original Windows mode and borrowed window state.
+
+| Control (English label / purpose) | Scoped UIA locator | Interaction / commit behavior |
+|---|---|---|
+| Quick Access - Launch Hosts | Launcher page > localized Hosts Name, `ControlType`/`Class=Button`. | Unique Invoke; attest the launched editor. |
+| Quick Access - Enable toggle | Apps page > localized Hosts Name, `ControlType=Button`, `Class=ToggleSwitch`. | Use TogglePattern; More/Back changes scope. |
+| Quick Access - Dismiss | Current Quick Access surface > attested HWND. | Foreground the preserved window and await cloak, then dismiss owned overflow. Do not assume Escape. |
+| Windows app mode | Windows Colors page > `ComboBox` `SystemSettings_Personalize_Color_AppsTheme_ComboBox`. | Select Light/Dark on the same live Hosts PID; restore modes and UI afterward. |
+
+## How to observe the results
 
 - EntryDialog's XAML name may be absent; inspect the main-tree popup, not its empty
   bridge. Deduplicate with `Select-PtUniqueUiElement`.
@@ -176,7 +195,7 @@ until all obligations are verified; never erase historical unresolved ownership.
   expansion/scroll and minimized frame. Use the shared WinUI float-readback rule.
 - **Conditional:** external auto-refresh remains unverified; it needs an isolated real editor and normal close.
   Notepad opening, disk reads/manual reload are not substitutes. Consent, full-Runner/
-  borrowed-state lifecycle, CmdPal routes/pins, locale/CJK, clean install, faults and
+  borrowed-state lifecycle, CmdPal routes/pins, locale, clean install, faults and
   diagnostics retain their prerequisites/preservation gaps.
 
 ## References

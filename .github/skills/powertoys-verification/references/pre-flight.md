@@ -16,9 +16,9 @@ bits as part of updating this automation dependency.
 
 ## Pre-flight checks (do these first)
 
-1. **Admin check — skip admin-required coverage by default when not elevated.** Run `Test-PtAdmin` and record the result. If it returns `False`, skip `[ADMIN: YES]` items and continue all `[ADMIN: NO]` items. For `[ADMIN: COND]`, run the non-admin portions and skip only the variants that require elevation. Do not abort the module, request additional authorization to skip, or attempt elevation just to run those checks.
+1. **Admin check — skip admin-required coverage by default when not elevated.** Run `Test-PtAdmin` and record the result. If it returns `False`, skip `[ADMIN: YES]` items and continue all `[ADMIN: NO]` items. Do not abort the module, request additional authorization to skip, or attempt elevation just to run those checks.
 
-   Retain every item in the inventory. Record each skipped check as `BLOCKED` with `BLK-ENV (requires elevation; current session is not elevated)` and the `Test-PtAdmin=False` evidence. For a conditional item, preserve the non-admin results and identify the skipped variants; if any required coverage remains skipped, the item cannot be a PASS. Do not claim full sign-off with skipped coverage. This known prerequisite skip does not require trying privileged entry-paths.
+   Retain every item in the inventory. Record each skipped `[ADMIN: YES]` item via `Add-PtVerificationDispositions` as `SKIPPED` with category `SKIP-ADMIN` (`requires elevation; current session is not elevated`) and the `Test-PtAdmin=False` evidence. Do not claim full sign-off with skipped coverage. This known prerequisite skip does not require trying privileged entry-paths.
 
 2. **Target runtime matches the declared BITS.** Identify the intended current-session Runner/host
    by actual path, process generation and integrity. `Test-PtRunnerAdmin` is an elevation probe,

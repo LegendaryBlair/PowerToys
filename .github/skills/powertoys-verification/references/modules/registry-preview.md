@@ -61,28 +61,46 @@ Dirty Open/Write/Save may add save/filename dialogs; inspect rather than bypass 
 
 ## Control locator and interaction index
 
-Use current identities with `Invoke-PtWinApp`; re-resolve after navigation/lifecycle
-changes. IDs below are AutomationIds, not resource keys or reusable runtime slugs.
+The first column identifies the control for a human; English labels are examples, not
+locale-independent selectors. Inspect the exact HWND with `Invoke-PtWinApp` and re-resolve
+after navigation or lifecycle changes. IDs below are AutomationIds, not resource keys or
+reusable runtime slugs. `>` describes a scoped search, not executable CSS or a guaranteed
+direct-child relationship; require a unique match.
 
-| Interaction | UI state & scope | Control locator | How to interact |
-|---|---|---|---|
-| Navigate Settings | Main rail | `RegistryPreviewNavItem` under `AdvancedNavItem` | Reveal/select. |
-| Toggle module | `RegistryPreviewEnableRegistryPreview` | Toggle Name Registry Preview | Toggle; compare UI/config. |
-| Settings launch | Enabled page | `RegistryPreviewLaunchButtonControl` | Invoke; track editor. |
-| Welcome launch | Module page | Button `LaunchButton` | Read `IsEnabled`, physically target, observe process. |
-| Default app | `RegistryPreviewDefaultRegApp` | Named toggle | Toggle; compare registration/effective default. |
-| Open | `commandBar` | Button `openButton` | Physical click; owned picker. |
-| Save as | `commandBar` | Button `saveAsButton` | Physical click; no unowned overwrite. |
-| Reload | `commandBar` | Button `refreshButton` | Click; resolve dirty confirmation. |
-| Save | Dirty editor | Button `saveButton` | Click; resolve filename; read disk. |
-| Edit externally | Saved owned file | Button `editButton` | Physical click; preserved document below. |
-| Edit Monaco | Realized WebView | `Browser`; fresh editor bounds | Guarded clipboard paste, small physical edits. |
-| Select key | Right-hand Tree | `ListControl`, Class `ListView`; unique child Text | Click visible leaf; expand observed ancestors. |
-| Enter path | Owned `#32770` | Observed filename field | Guarded Ctrl+A/Ctrl+V/Enter; verify destination. |
-| Export | Regedit popup | MenuItem Export, fresh `#32768` | Inspect; supported action/access key. |
-| Delete key | Exact owned address/selection | Tree `1`, Class `SysTreeView32` | Focus/Delete; specific confirmation; verify absence. |
-| Import | Reviewed export; key absent | Button `writeButton` | Physical click; exact-file confirmation. |
-| Close | Owned window/siblings | Tracked identities | `Stop-PtOwnedProcess` / `Close-PtTrackedWindow`. |
+**Settings & Welcome windows.** Start on the preserved Settings window (Registry Preview
+page) or the owned Welcome secondary window. Dependent Settings controls require module
+enablement; read toggle state before changing it.
+
+| Control (English label / purpose) | Scoped UIA locator | Interaction / commit behavior |
+|---|---|---|
+| Registry Preview navigation item | Main Settings rail > `AdvancedNavItem` > `RegistryPreviewNavItem`. | Reveal and Select; confirm page content before operating controls. |
+| Registry Preview - enable switch | Registry Preview page > card `RegistryPreviewEnableRegistryPreview` > Toggle named Registry Preview. | Toggle and compare UI and config separately. |
+| Launch Registry Preview | Enabled Registry Preview page > `RegistryPreviewLaunchButtonControl`. | Invoke and track the launched editor process/window. |
+| Default `.reg` app toggle | Enabled Registry Preview page > card `RegistryPreviewDefaultRegApp` > named Toggle. | Toggle; compare registry registration and effective default separately. |
+| Welcome - Launch button | Welcome module page > `Button` `LaunchButton`. | Read `IsEnabled`, physically target, and observe process arrival. |
+
+**Registry Preview editor window.** Resolve controls in the exact tracked editor HWND
+(`WinUIDesktopWin32WindowClass`). Wait for the realized WebView before editing Monaco text.
+
+| Control (English label / purpose) | Scoped UIA locator | Interaction / commit behavior |
+|---|---|---|
+| Open / Save as | Editor `commandBar` > `Button` `openButton` / `saveAsButton`. | Physical click to open the owned file picker; never overwrite unowned files. |
+| Reload | Editor `commandBar` > `Button` `refreshButton`. | Click; resolve any dirty confirmation explicitly. |
+| Save | Dirty editor `commandBar` > `Button` `saveButton`. | Click; resolve filename if prompted, then verify on disk. |
+| Edit externally | Saved owned file, `commandBar` > `Button` `editButton`. | Physical click; preserve external editor documents per the procedure below. |
+| Write to Registry / Import | Reviewed export with key absent, `commandBar` > `Button` `writeButton`. | Physical click; confirm only the exact authorized file prompt. |
+| Monaco editor surface | Realized WebView > `Browser` within fresh editor bounds. | Use guarded clipboard paste and small physical edits. |
+| Right-hand key tree | Right-hand tree > `ListControl` (`Class=ListView`) > unique child `Text`. | Click visible leaf; expand observed ancestors as needed. |
+
+**File dialogs, Regedit & window closure.** Identify owned native dialogs and Regedit
+windows strictly by exact PID, start time and HWND before sending input.
+
+| Control (English label / purpose) | Scoped UIA locator | Interaction / commit behavior |
+|---|---|---|
+| File dialog filename field | Owned `#32770` dialog > observed filename field. | Guarded Ctrl+A / Ctrl+V / Enter; verify the destination path before committing. |
+| Regedit - Export key | Fresh visible `#32768` popup for owned Regedit PID > `MenuItem` Export. | Inspect under the popup HWND; use supported action or access key. |
+| Regedit - Delete key | Owned Regedit at exact owned address/selection > `Tree` `1` (`Class=SysTreeView32`). | Focus and press Delete; confirm the specific key dialog and verify absence. |
+| Close owned window / siblings | Tracked owned window and sibling identities. | Use `Stop-PtOwnedProcess` / `Close-PtTrackedWindow` and verify exit. |
 
 ### Regedit export and import
 
@@ -119,7 +137,7 @@ navigation. Preserve a borrowed page or prove secondary-window ownership. Keep m
 Settings visible during owned Welcome close, then restore its visibility/placement
 and verify the original main identity survives.
 
-### Read-out notes
+## How to observe the results
 
 - Runtime `ListControl` differs from XAML `treeView`; `dataGrid` is independent of Monaco.
   Wait for `Browser`, not merely the tree. Use `Read-PtSharedFileText` for live files.

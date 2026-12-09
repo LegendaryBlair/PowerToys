@@ -3,7 +3,7 @@
 ## Legend
 
 - `[ADMIN: NO]` - standard-user coverage with the stated fixtures.
-- `[ADMIN: COND]` - keep ordinary and explicitly authorized elevated conditions separate.
+- `[ADMIN: YES]` - requires an authorized elevated session or privileged fixture.
 - `[ID: ...]` - stable case identifier in the matching assertion inventory.
 
 ## Fixtures & conventions
@@ -24,15 +24,15 @@
   Never risk the only remote-control display, induce a crash, bypass a blacklist or seed
   crash flags on the ordinary shared desktop. Retain unavailable conditions as unexecuted.
 
-## Power Display (33 items)
+## Power Display (34 items)
 
 ### Settings and entry points
 
 - [ ] **Enable and disable** [ID: PD-ENABLE] [ADMIN: NO]
-  In a clean authorized installation, Power Display starts disabled. From its Settings
-  page, cancel the enable warning and check that it stays disabled; then explicitly
-  accept the warning and check that the module starts. Disable it and confirm the resident
-  process stops and the saved enabled state agrees. Restore the original enabled state.
+  From its Settings page, cancel the enable warning and check that it stays disabled;
+  then explicitly accept the warning and check that the module starts. Disable it and
+  confirm the resident process stops and the saved enabled state agrees. Restore the
+  original enabled state.
 
 - [ ] **Open the flyout** [ID: PD-ENTRY] [ADMIN: NO]
   With the module enabled and ready, independently open it from Settings, Quick Access,
@@ -172,12 +172,11 @@
   list-size change refresh the editor; cleared selections, restored support and selected
   color values stay consistent. Newly chosen unsupported values cannot be saved.
 
-- [ ] **Reorder profiles** [ID: PD-PROFILE-ORDER] [ADMIN: COND]
+- [ ] **Reorder profiles** [ID: PD-PROFILE-ORDER] [ADMIN: NO]
   Create three owned profiles. Move the middle one up/down through its menu and, in an
   ordinary process, drag it to another position. Reopen and verify persisted order with
   IDs, creation times and monitor settings unchanged. The flyout, CLI list and Light Switch
-  pickers use the same order. In an authorized elevated Settings session, dragging is
-  disabled with guidance while menu reordering remains available. Restore original order.
+  pickers use the same order. Restore original order.
 
   | Row key | Independently observed condition |
   |---|---|
@@ -186,6 +185,14 @@
   | PO-FLYOUT | Flyout picker ordered IDs match persisted array order |
   | PO-CLI | CLI profiles ordered IDs match persisted array order |
   | PO-LIGHT / PO-DARK | Each enabled Light Switch picker independently matches that order |
+
+- [ ] **Reorder profiles in elevated Settings** [ID: PD-PROFILE-ORDER-ADMIN] [ADMIN: YES]
+  In an authorized elevated Settings session with owned profiles present, verify dragging
+  is disabled with guidance while Move up/down menu reordering remains available. Restore
+  original order.
+
+  | Row key | Independently observed condition |
+  |---|---|
   | PO-ELEVATED | Authorized elevated Settings disables drag with guidance but permits menu reorder |
 
 - [ ] **Custom VCP names** [ID: PD-MAPPINGS] [ADMIN: NO]
@@ -315,7 +322,7 @@
   independent failure of an unexecuted combination.
 ### Policy and appearance
 
-- [ ] **Group Policy** [ID: PD-POLICY] [ADMIN: COND]
+- [ ] **Group Policy** [ID: PD-POLICY] [ADMIN: YES]
   In an authorized isolated policy fixture, force disabled and check Settings cannot
   enable the module and direct GUI activation cannot bypass policy. Force enabled and
   check the policy-controlled Settings state; return to Not configured and recover normal

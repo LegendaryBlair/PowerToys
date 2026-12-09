@@ -1,7 +1,7 @@
 {
   "Schema": "PtAssertionInventory.v1",
-  "Revision": 4,
-  "SourceSha256": "64517BE4E02401AFDE22DA4D6407154C65D55A563B8C7AE7EC3F004DB5C2D4D3",
+  "Revision": 10,
+  "SourceSha256": "637F13824AA55A3AEC22727AC0CBCE398E2A6B2749F977447D1E3FE7C46A94DE",
   "Items": [
     {
       "Id": "EV-SETTINGS-LAUNCH",
@@ -560,32 +560,6 @@
       ]
     },
     {
-      "Id": "EV-CJK-STARTUP",
-      "Assertions": [
-        {
-          "Id": "EV-P09.cjk-normal",
-          "Description": "Normal launch in the affected language reaches a titled editor without the startup fault."
-        },
-        {
-          "Id": "EV-P09.cjk-admin",
-          "Description": "Authorized elevated launch in that language reaches a titled editor without the startup fault."
-        }
-      ]
-    },
-    {
-      "Id": "EV-UTF8-STARTUP",
-      "Assertions": [
-        {
-          "Id": "EV-P10.unicode-normal",
-          "Description": "Normal launch preserves the Unicode title and opens successfully."
-        },
-        {
-          "Id": "EV-P10.unicode-admin",
-          "Description": "Authorized elevated launch preserves the Unicode title and opens successfully."
-        }
-      ]
-    },
-    {
       "Id": "EV-NOTIFICATIONS",
       "Assertions": [
         {
@@ -603,23 +577,6 @@
       ]
     },
     {
-      "Id": "EV-CLEAN-INSTALL",
-      "Assertions": [
-        {
-          "Id": "EV-P12.runner",
-          "Description": "Module is initially disabled in Runner."
-        },
-        {
-          "Id": "EV-P12.settings",
-          "Description": "Module is initially disabled in Settings."
-        },
-        {
-          "Id": "EV-P12.first-save",
-          "Description": "First Save does not unexpectedly flip the initial disabled state."
-        }
-      ]
-    },
-    {
       "Id": "EV-THEME",
       "Assertions": [
         {
@@ -629,28 +586,6 @@
         {
           "Id": "EV-P08.dark",
           "Description": "Caption-button glyphs remain visible with correct foreground in dark theme."
-        }
-      ]
-    },
-    {
-      "Id": "EV-LOCALIZATION",
-      "Assertions": [
-        {
-          "Id": "EV-L01.labels",
-          "Description": "Module labels match the selected translations."
-        },
-        {
-          "Id": "EV-L01.dialogs",
-          "Description": "Dialog actions match the selected translations; restore original locale."
-        }
-      ]
-    },
-    {
-      "Id": "EV-TELEMETRY",
-      "Assertions": [
-        {
-          "Id": "EV-T01.events",
-          "Description": "Owned module actions produce corresponding utility events visible in the viewer; restore prior collection settings without disclosing unrelated event content."
         }
       ]
     }

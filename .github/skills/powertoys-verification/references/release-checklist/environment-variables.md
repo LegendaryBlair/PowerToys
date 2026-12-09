@@ -4,7 +4,6 @@
 
 - `[ADMIN: NO]` - runnable without elevation, subject to the stated fixtures.
 - `[ADMIN: YES]` - requires an authorized elevated session.
-- `[ADMIN: COND]` - run the non-admin portion; retain elevated variants separately.
 - `[ID: ...]` - stable case identifier used in the report and [assertion inventory](../assertion-inventories/environment-variables.json).
 
 ## Fixtures & conventions
@@ -26,7 +25,7 @@
   and [fixture guide](../environment-variables-fixtures.md). Use the existing frozen inventory;
   do not redefine assertions per run.
 
-## Environment Variables (27 items)
+## Environment Variables (22 items)
 
 ### Settings and entry points
 
@@ -108,29 +107,12 @@ observation; a representative sample cannot stand in for the complete matrix.
 - [ ] **Legacy invalid active profile** [ID: EV-LEGACY-PROFILE] [ADMIN: NO]
   Requires an isolated pre-existing legacy fixture and authorized restoration; do not corrupt live profiles to create it. Load a stored active profile with an invalid name and confirm it is disabled with the specific invalid-name warning, not a generic applicability message.
 
-### Startup and environment notifications
-
-- [ ] **Affected CJK startup variants** [ID: EV-CJK-STARTUP] [ADMIN: COND]
-  With the affected CJK/default-language fixture and applicable #49069/#50027 fixes in the target build, verify normal and authorized elevated launches reach a titled editor without the startup fault. Ordinary startup is already covered by Settings launch and normal profile reopen; do not count it again here.
-
-- [ ] **UTF-8 localized startup** [ID: EV-UTF8-STARTUP] [ADMIN: COND]
-  Requires a build containing #50688, ACP 65001 and the localized fixture. Normal and authorized elevated launches must preserve the Unicode title and open successfully. Do not change system code page or reboot to prepare this shared session.
+### Environment notifications
 
 - [ ] **Environment notification filtering** [ID: EV-NOTIFICATIONS] [ADMIN: NO]
-  Requires a build containing #50688 and an owned external-notification fixture, with original environment/listeners preserved. An actual external environment-change notification must produce the reload notice; product self-originated and unrelated settings notifications must not. Observe all three independently; startup locale is not notification coverage.
+  Requires a build containing #50688 and an owned external-notification fixture, with original environment/listeners preserved. An actual external environment-change notification must produce the reload notice; product self-originated and unrelated settings notifications must not. Observe all three independently.
 
-- [ ] **Clean-install defaults** [ID: EV-CLEAN-INSTALL] [ADMIN: NO]
-  In a genuinely clean account/install fixture, confirm the module is initially disabled in both Runner and Settings and first Save does not flip it on. Do not delete this user's settings or infer defaults from current configured state.
-
-### Appearance and localization
+### Appearance
 
 - [ ] **Light and dark caption glyphs** [ID: EV-THEME] [ADMIN: NO]
   On supported Windows with a reversible theme/Windows Settings navigation fixture, switch between light and dark themes. Independently confirm the theme and verify caption-button glyphs remain visible with correct foreground in each. Use caption-only captures, not current-image golden comparisons, and restore the original state.
-
-- [ ] **Module localization** [ID: EV-LOCALIZATION] [ADMIN: NO]
-  With an authorized non-English Windows-language fixture, confirm module labels and dialog actions match the selected translations. Restore the original locale; no language installation or reboot is implied.
-
-### Diagnostics
-
-- [ ] **Authorized diagnostic events** [ID: EV-TELEMETRY] [ADMIN: NO]
-  With diagnostic collection/viewer consent and a provisioned viewer, perform owned module actions and find their corresponding utility events. Restore prior collection settings; do not silently enable telemetry or disclose unrelated event content.

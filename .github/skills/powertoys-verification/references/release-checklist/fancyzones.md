@@ -4,7 +4,6 @@
 
 - `[ADMIN: NO]` - ordinary standard-user coverage.
 - `[ADMIN: YES]` - requires separately authorized elevation.
-- `[ADMIN: COND]` - retain ordinary and elevated conditions independently.
 - `[ID: ...]` - stable case identifier in the frozen assertion inventory.
 
 ## Fixtures & conventions
@@ -136,7 +135,7 @@ observe the drop/unsnap result. Release owned buttons and modifiers even after f
   condition restores the original size; the other two retain the snapped size.
   The size checks do not require clearing user history.
 
-- [ ] **Respect elevated-window boundaries** [ID: FZ-ELEVATION] [ADMIN: COND]
+- [ ] **Respect elevated-window boundaries** [ID: FZ-ELEVATION] [ADMIN: YES]
   With an authorized elevated owned window, an unelevated PowerToys drag must show the
   privilege notification rather than silently claiming a successful snap. With an
   authorized elevated PowerToys instance, verify the elevated window can be assigned.
@@ -310,7 +309,7 @@ observe the drop/unsnap result. Release owned buttons and modifiers even after f
   switching, reopen the editor and verify labels/dialogs are localized without breaking
   Unicode layout names. Restore the original language; English-only observations do not cover this.
 
-- [ ] **Preserve configuration during upgrade** [ID: FZ-UPGRADE] [ADMIN: COND]
+- [ ] **Preserve configuration during upgrade** [ID: FZ-UPGRADE] [ADMIN: YES]
   Requires an authorized isolated previous-version installation. Create a two-zone canvas
   with a Unicode name and a four-zone grid with one zone split. Apply canvas on the primary
   desktop, grid on a second desktop and, with two monitors, distinct templates per
@@ -323,14 +322,14 @@ observe the drop/unsnap result. Release owned buttons and modifiers even after f
   it runs and neither surface can disable it. With conflicting computer/user policy,
   computer policy wins. Restore captured values and existence, not an assumed Not Configured state.
 
-- [ ] **Apply declarative FancyZones settings** [ID: FZ-DSC] [ADMIN: COND]
+- [ ] **Apply declarative FancyZones settings** [ID: FZ-DSC] [ADMIN: YES]
   In an isolated authorized DSC environment with required PowerShell, DSC and WinGet
   versions, apply the supplied configuration.winget sample and verify FancyZones enabled
   with Shift+Ctrl+Alt+F editor activation. Keep the sample's other module mutations
   isolated and restore them too. With PowerToys initially running it restarts after
   configuration; when initially stopped it remains stopped.
 
-- [ ] **Observe diagnostics and shutdown** [ID: FZ-DIAGNOSTICS] [ADMIN: COND]
+- [ ] **Observe diagnostics and shutdown** [ID: FZ-DIAGNOSTICS] [ADMIN: NO]
   With explicit telemetry-setting consent, enable diagnostics and viewing before a run,
   perform owned editor/CLI/snapping actions, then inspect generated utility events for
   correspondence with those actions. Independently inspect new FancyZones errors from

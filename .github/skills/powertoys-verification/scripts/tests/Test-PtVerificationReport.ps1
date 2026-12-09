@@ -1184,6 +1184,39 @@ Invoke-PtVerificationStep `$attempt -Name interruption -Command '[Environment]::
         Reject { Export-PtVerificationReport $run } 'hash mismatch'
         [IO.File]::WriteAllLines($journal, $lines)
     }
+    Check 'SKIPPED dispositions roll up to item SKIPPED while withholding signoff' {
+        $adminItem = Item 'L-ADMIN'
+        $adminItem.Admin = 'YES'
+        $run = NewRun 'skipped-admin' @((Item 'L1'), $adminItem)
+        Preflight $run
+        $a = Start-PtVerificationAttempt $run -ItemId L1 -Kind Normal -Name 'Standard item observed'
+        Observe $a | Out-Null
+        Stop-PtVerificationAttempt $a -Reason done
+        Complete-PtVerificationItem $run L1 -Reason 'Standard item passed'
+        Reject {
+            Add-PtVerificationDispositions -Run $run -ItemId 'L-ADMIN' -Dispositions @(
+                @{Id='opens';Verdict='SKIPPED';Category='BLK-ENV';Reason='Wrong category for SKIPPED'}
+            )
+        } 'Unknown verdict taxonomy category'
+        Add-PtVerificationDispositions -Run $run -ItemId 'L-ADMIN' -Dispositions @(
+            @{Id='opens';Verdict='SKIPPED';Category='SKIP-ADMIN';Reason='Test-PtAdmin=False; requires elevation'}
+            @{Id='content';Verdict='SKIPPED';Category='SKIP-ADMIN';Reason='Test-PtAdmin=False; requires elevation'}
+        ) | Out-Null
+        Complete-PtVerificationItem $run 'L-ADMIN' -Reason 'Skipped admin-required item in non-elevated session'
+        Cleanup $run
+        $review = Get-PtVerificationReview $run
+        Require ($review.Counts.Pass -eq 1 -and $review.Counts.Skipped -eq 1 -and $review.Counts.Blocked -eq 0) 'Review counts did not separate SKIPPED from BLOCKED'
+        $export = Complete-PtVerificationRun $run -NoFriction
+        $state = Get-Content $export.Results -Raw | ConvertFrom-Json
+        $skipped = @($state.Items | Where-Object Id -CEQ 'L-ADMIN')[0]
+        Require ($skipped.Verdict -eq 'SKIPPED' -and $skipped.Category -eq 'SKIP-ADMIN') 'All-SKIPPED item did not roll up to SKIPPED'
+        Require ($export.Signoff -eq 'WITHHELD') 'Run with SKIPPED items was approved for full signoff'
+        $html = [IO.File]::ReadAllText($export.Report)
+        Require ($html.Contains('<strong data-count="PASS">1</strong><span>checklist items PASS</span>') -and
+            $html.Contains('<strong data-count="SKIPPED">1</strong><span>checklist items SKIPPED</span>') -and
+            $html.Contains('<strong data-count="BLOCKED">0</strong><span>checklist items BLOCKED</span>')) 'HTML report did not display checklist-item PASS/SKIPPED/BLOCKED totals'
+    }
+
     "PASS: $($results.Count) offline groups. Synthetic evidence: $Workspace"
 }
 

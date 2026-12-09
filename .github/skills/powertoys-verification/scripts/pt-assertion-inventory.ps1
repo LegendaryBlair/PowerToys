@@ -45,7 +45,7 @@ function Import-PtAssertionInventory {
         })
         $named=@([regex]::Matches($block,'(?m)^  - \*\*((?:L\d+\.[a-z-]+)|(?:CP\d{2})|(?:EV-(?:B\d{2}(?:-S)?|L01|T01|P\d{2})\.[a-z0-9.-]+))(?:(?:\*\*)?:|\s+\[)')|ForEach-Object {$_.Groups[1].Value})
         foreach($required in $named){if($required -cnotin $assertions.Id){throw "Inventory omitted named assertion: $required"}}
-        $admin=[regex]::Match($block,'\[ADMIN: (NO|YES|COND)\]').Groups[1].Value
+        $admin=[regex]::Match($block,'\[ADMIN: (NO|YES)\]').Groups[1].Value
         if(-not $admin){throw "Missing admin metadata for $($item.Id)"}
         $clarity=if($block.Contains('[CLARITY: REWRITTEN]')){'REWRITTEN'}else{'CLEAR'}
         [pscustomobject]@{Id=$item.Id;Description=$block.Trim();Admin=$admin;Clarity=$clarity;UserVisible=$true;Assertions=$assertions}

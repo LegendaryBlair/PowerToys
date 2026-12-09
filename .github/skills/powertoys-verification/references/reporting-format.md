@@ -157,9 +157,9 @@ export.
 ## §A — Per-item table in details.md (one per checklist item)
 
 ```markdown
-## Item L<line_num> — <verbatim description from the module's checklist> — **<PASS|FAIL|BLOCKED>** <emoji>
+## Item L<line_num> — <verbatim description from the module's checklist> — **<PASS|FAIL|BLOCKED|SKIPPED>** <emoji>
 
-**Admin**: <NO|COND|YES>  |  **Clarity**: <CLEAR|VAGUE-*|REWRITTEN>  |  **Category**: <PASS: verification method (free text)  ·  FAIL: cause = product | checklist-stale | checklist-ambiguous  ·  BLOCKED: a BLK-* reason>
+**Admin**: <NO|YES>  |  **Clarity**: <CLEAR|VAGUE-*|REWRITTEN>  |  **Category**: <PASS: verification method (free text)  ·  FAIL: cause = product | checklist-stale | checklist-ambiguous  ·  BLOCKED: a BLK-* reason  ·  SKIPPED: SKIP-ADMIN | SKIP-POLICY>
 
 ### Verification steps performed
 
@@ -192,7 +192,7 @@ The compact view follows the contract above and links to these sections.
 # <Module> verification report — <YYYY-MM-DD HH:MM>
 
 ## Summary
-- **PASS**: <n>  ·  **FAIL (product)**: <n>  ·  **FAIL (checklist)**: <n>  ·  **BLOCKED**: <n>  ·  **Total**: <n>  ·  **PASS%**: <n>
+- **PASS**: <n>  ·  **FAIL (product)**: <n>  ·  **FAIL (checklist)**: <n>  ·  **BLOCKED**: <n>  ·  **SKIPPED**: <n>  ·  **Total**: <n>  ·  **PASS%**: <n>
 - **Top blocker categories**: <category>: <count>, <category>: <count>, ...
 - **Items needing follow-up**: L<line> (<reason>), L<line> (<reason>), ...
 - **State mutations performed + restored**: <count> settings.json edits restored, <count> registry keys removed, <count> fixture files deleted
@@ -245,10 +245,13 @@ The compact view follows the contract above and links to these sections.
   assertion can replace its result; a partial continuation leaves unrelated coverage intact.
   Delayed review is not a new execution. Keep source attempt/judgment IDs in structured
   results and details, and preserve pending review rather than reusing an older PASS.
-- Show every registered child as **PASS / FAIL / BLOCKED / NOT-OBSERVED**, with its reason
+- Show every registered child as **PASS / FAIL / BLOCKED / SKIPPED / NOT-OBSERVED**, with its reason
   and evidence, even under a failing parent. Missing observations cannot produce
-  item PASS. Without a recorded failure, unfinished assertions leave the item **BLOCKED**.
-  In Scenario A, an execution error or pending closeout remains visible and can withhold run
+  item PASS. Without a recorded failure, unfinished assertions leave the item **BLOCKED**,
+  while an item whose assertions are all **SKIPPED** (`SKIP-ADMIN` or `SKIP-POLICY`) rolls up to
+  **SKIPPED** (still withholding full sign-off). The HTML overview KPI cards report **checklist-item**
+  counts (`PASS / FAIL / BLOCKED / SKIPPED`), while keeping assertion totals in the summary line and
+  detail view. In Scenario A, an execution error or pending closeout remains visible and can withhold run
   signoff, but cannot turn an all-PASS item into **BLOCKED**. `BLK-INCOMPLETE` (missing coverage)
   and `BLK-INFRASTRUCTURE` (driver/recorder obstacle) are not product defects. These categories
   supplement, rather than replace, the existing environment/hardware BLOCKED reasons.

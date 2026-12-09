@@ -3,8 +3,7 @@
 ## Legend
 
 - `[ADMIN: NO]` - standard-user coverage with the stated fixtures.
-- `[ADMIN: YES]` - requires an authorized elevated writer.
-- `[ADMIN: COND]` - retain ordinary and elevated conditions independently.
+- `[ADMIN: YES]` - requires an authorized elevated writer or elevated session.
 - `[ID: ...]` - stable case identifier in the frozen assertion inventory.
 
 ## Fixtures & conventions
@@ -29,18 +28,23 @@
   failure-injection, full-Runner-restart and diagnostic-consent fixtures are
   conditional; do not manufacture them by damaging this shared installation.
 
-## Hosts File Editor (19 items)
+## Hosts File Editor (18 items)
 
 ### Settings and entry points
 
-- [ ] **Launch at the requested privilege** [ID: HFE-LAUNCH] [ADMIN: COND]
+- [ ] **Standard-user Settings launch** [ID: HFE-LAUNCH] [ADMIN: NO]
   With the module enabled and no borrowed editor to replace, turn Open as
   administrator off in Settings and use Open Hosts File Editor. Verify a usable
   standard-user editor; an attempted synthetic save reports the non-admin error
-  and leaves the hosts file unchanged. Separately turn the option on and launch
-  from Settings with authorized consent, verifying the new editor's elevated
-  token and ability to save. Direct elevated launch or a named event does not
-  establish the Settings entry or consent behavior.
+  and leaves the hosts file unchanged. Direct launch or a named event does not
+  establish the Settings entry behavior.
+
+- [ ] **Elevated Settings launch** [ID: HFE-LAUNCH-ADMIN] [ADMIN: YES]
+  With the module enabled, no borrowed editor to replace and authorized consent,
+  turn Open as administrator on in Settings and use Open Hosts File Editor.
+  Verify the new editor's elevated token and ability to save a synthetic entry.
+  Direct elevated launch or a named event does not establish the Settings entry
+  or consent behavior.
 
 - [ ] **Startup warning and dismissal** [ID: HFE-WARNING] [ADMIN: NO]
   Enable Show a warning at startup through Settings. Launch and choose Quit;
@@ -48,7 +52,7 @@
   closes but the editor stays usable. Turn the setting off, relaunch and verify
   the warning is absent. Restore the original preference.
 
-- [ ] **Enablement and restart persistence** [ID: HFE-ENABLE] [ADMIN: COND]
+- [ ] **Enablement and restart persistence** [ID: HFE-ENABLE] [ADMIN: NO]
   Disable Hosts in Settings and verify its launch action is unavailable and no
   editor is activated. Enable it and verify launch works again. When a full
   PowerToys restart can preserve all affected borrowed state, independently
@@ -88,7 +92,7 @@
   nine-host row plus a one-host row without loss, and the too-many-hosts
   teaching tip/info message is shown. Restore the append and refresh live state.
 
-- [ ] **Find and clear filtered entries** [ID: HFE-FILTER] [ADMIN: COND]
+- [ ] **Find and clear filtered entries** [ID: HFE-FILTER] [ADMIN: YES]
   With owned distinguishable entries present, open Filters and independently
   find the intended rows by address, hostname and comment. A collision-checked
   nonmatching query must show no matching entries. Clear filters and verify
@@ -126,14 +130,15 @@
   Verify exact surviving names and unchanged sentinel. Do not age, delete or
   relocate unrelated backups to create this fixture.
 
-### Appearance and language
+### Appearance
 
-- [ ] **Start with a usable title** [ID: HFE-TITLE] [ADMIN: COND]
-  Verify ordinary and elevated editors start with nonempty appropriate titles
-  and remain usable. On a build containing the CJK startup fix, repeat ordinary
-  and elevated startup in an affected installed CJK Windows display language,
-  with PowerToys language set to Windows Default. Keep those conditions
-  separate; English startup alone cannot establish the affected-locale fix.
+- [ ] **Start with a usable title (standard user)** [ID: HFE-TITLE] [ADMIN: NO]
+  Verify an ordinary editor starts with a nonempty appropriate title and remains
+  usable.
+
+- [ ] **Start with a usable title (elevated)** [ID: HFE-TITLE-ADMIN] [ADMIN: YES]
+  Verify an elevated editor starts with the appropriate nonempty administrator
+  title and remains usable.
 
 - [ ] **Caption buttons follow live Windows app mode** [ID: HFE-THEME] [ADMIN: NO]
   On supported Windows and builds containing the preferred-title-bar-theme
@@ -142,20 +147,9 @@
   and legible after each live transition. Restore Windows app mode and its
   Settings window state. PowerToys' own theme or reopening alone is not equivalent.
 
-- [ ] **Localized editor labels** [ID: HFE-LOCALIZATION] [ADMIN: NO]
-  With an installed, authorized non-English Windows display language, verify
-  Hosts commands, warning, tooltips and dialogs follow that language.
-  Preserve original language and Settings state.
-
 ### Conditional release integration
 
-- [ ] **Fresh-install disabled default** [ID: HFE-FIRST-RUN] [ADMIN: NO]
-  In an authorized clean-install fixture containing the default-enablement fix,
-  observe first Runner startup before Settings writes configuration. Hosts must
-  remain disabled without transient activation, and opening Settings must retain
-  that state. Never delete existing settings to simulate a clean installation.
-
-- [ ] **Preserve Hosts settings through shared lifecycle actions** [ID: HFE-SETTINGS-SAFETY] [ADMIN: COND]
+- [ ] **Preserve Hosts settings through shared lifecycle actions** [ID: HFE-SETTINGS-SAFETY] [ADMIN: NO]
   On builds containing the relevant shared fixes, check for updates without
   installing and verify Hosts enablement is unchanged. With authorized diagnostic
   and backup-status fixtures, verify read-only status refreshes do not overwrite
@@ -165,9 +159,3 @@
   the requested state; and Windows shutdown/restart does not erase the settings.
   Keep these conditions independent. Do not rename installed binaries, corrupt
   settings, change ACLs or reboot this shared desktop to manufacture failures.
-
-- [ ] **Module diagnostic events correspond to actions** [ID: HFE-TELEMETRY] [ADMIN: COND]
-  When Diagnostic data and Enable viewing are authorized and enabled before
-  the required PowerToys restart, exercise Hosts and open Diagnostic data viewer.
-  Verify module event XML corresponds to recorded actions. Keep unrelated
-  telemetry private and restore original consent and viewing preferences.

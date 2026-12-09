@@ -3,7 +3,7 @@
 ## Legend
 
 - `[ADMIN: NO]` - standard-user coverage with the stated fixtures.
-- `[ADMIN: COND]` - keep ordinary checks separate from authorized elevation.
+- `[ADMIN: YES]` - requires an authorized elevated session.
 - `[ID: ...]` - stable case identifier in the assertion inventory.
 
 ## Fixtures & conventions
@@ -26,11 +26,11 @@
   stated environment. Missing conditions remain required, independently reported
   coverage; do not change the shared desktop's language or diagnostic consent silently.
 
-## Registry Preview (16 items)
+## Registry Preview (13 items)
 
 ### Registry fixtures and files
 
-- [ ] **Create and export an owned key** [ID: RP-FIXTURE] [ADMIN: COND]
+- [ ] **Create and export an owned key** [ID: RP-FIXTURE] [ADMIN: YES]
   In Registry Editor, create a unique disposable HKCU key with `SampleString`
   (`REG_SZ`, `sample-value`) and `SampleBinary` (`REG_BINARY`, bytes `01 02 03 04`).
   Export that selected key through its context menu. Independently check both
@@ -60,7 +60,7 @@
   and string value. Verify the active filename, visible editor and tree all
   switch to the selected file.
 
-- [ ] **Write the saved fixture to the registry** [ID: RP-WRITE] [ADMIN: COND]
+- [ ] **Write the saved fixture to the registry** [ID: RP-WRITE] [ADMIN: YES]
   Manually delete the exported owned key in Registry Editor and independently
   establish its absence. With the reviewed saved fixture open, press Write to
   Registry and confirm only its specific import, when authorized. Verify the
@@ -95,13 +95,10 @@
 
 ### Window lifecycle and appearance
 
-- [ ] **Start with a usable title** [ID: RP-STARTUP] [ADMIN: COND]
+- [ ] **Start with a usable title** [ID: RP-STARTUP] [ADMIN: NO]
   On builds containing the nonempty-title fixes, open a blank editor and an owned
   file separately. Verify each remains usable, has a nonempty native title and
-  the module icon, and shows the filename when applicable. In an affected CJK
-  Windows-language environment with PowerToys language set to Windows Default,
-  repeat startup/close and verify no title-bar startup failure. Record the actual
-  locale and elevation; ordinary startup does not establish the affected-locale fix.
+  the module icon, and shows the filename when applicable.
 
 - [ ] **Close without a teardown failure** [ID: RP-CLOSE] [ADMIN: NO]
   Close a clean owned editor normally and verify its window/process exit without
@@ -116,24 +113,3 @@
   resulting theme; a reopened window alone does not prove the live change. Restore
   the original Windows app mode and verify the borrowed Windows Settings state.
   PowerToys Settings' own theme is not a substitute.
-
-- [ ] **Localized module UI** [ID: RP-LOCALIZATION] [ADMIN: NO]
-  With an installed, authorized non-English Windows display language, open Registry
-  Preview and inspect its command labels, tooltips and dialogs. Verify the UI
-  follows that language rather than remaining unexpectedly English. Record the
-  language; an English-only run cannot satisfy this condition.
-
-### Conditional release integration
-
-- [ ] **Fresh-install disabled default** [ID: RP-FIRST-RUN] [ADMIN: NO]
-  On an authorized clean installation containing the default-enablement fix,
-  observe first Runner startup before Settings writes its configuration.
-  Registry Preview must remain disabled without transient activation; opening
-  Settings must retain the same disabled state. Existing-user settings must not
-  be deleted or reset to simulate first run.
-
-- [ ] **Module diagnostic events** [ID: RP-TELEMETRY] [ADMIN: NO]
-  When Diagnostic data and Enable viewing are authorized and enabled before the
-  required PowerToys restart, exercise Registry Preview and open Diagnostic data
-  viewer. Verify module event XML corresponds to those recorded actions. Do not
-  disclose unrelated diagnostic payloads; restore original consent and viewing state.

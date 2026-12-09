@@ -3,7 +3,7 @@
 ## Legend
 
 - `[ADMIN: NO]` - ordinary-user coverage, subject to the stated fixtures.
-- `[ADMIN: COND]` - keep ordinary and explicitly authorized privileged conditions separate.
+- `[ADMIN: YES]` - requires an authorized elevated session or privileged fixture.
 - `[ID: ...]` - stable case identifier in the assertion inventory and report.
 
 ## Fixtures & conventions
@@ -21,7 +21,7 @@
   an appropriate authorized environment and independent recovery/observation. Do not disconnect
   or lock the shared desktop, replace installed binaries, or change policy merely to obtain coverage.
 
-## Awake (16 items)
+## Awake (17 items)
 
 ### Settings and power requests
 
@@ -66,7 +66,7 @@
   including the last entry rather than an invalid command. Preserve ordering, labels and values.
   Do not seed this fixture through direct JSON edits during installed-artifact UI verification.
 
-- [ ] **Notification icon after OS servicing** [ID: AWAKE-TRAY-RECOVERY] [ADMIN: COND]
+- [ ] **Notification icon after OS servicing** [ID: AWAKE-TRAY-RECOVERY] [ADMIN: YES]
   On an authorized disposable post-Windows-update/session-start fixture, enable Awake and verify
   its real notification icon becomes available; disable it and verify removal. A normal tray
   observation is not evidence that the OS-servicing condition was exercised.
@@ -114,7 +114,7 @@
   display request. Observe each condition independently without confusing an RDP disconnect
   with a workstation lock. Requires a build containing the lock-state change.
 
-- [ ] **Resume, power source and API failure** [ID: AWAKE-POWER] [ADMIN: COND]
+- [ ] **Resume, power source and API failure** [ID: AWAKE-POWER] [ADMIN: NO]
   In a dedicated recoverable fixture, resume from actual sleep and separately transition AC to
   battery and back: active Awake state is reapplied and Settings remains functional. With authorized
   failure instrumentation, make SetThreadExecutionState fail: verify an error and passive/tray
@@ -130,9 +130,11 @@
   unavailable-module persistence and shutdown/restart; do not remove installed files or restart
   the shared machine for this condition.
 
-- [ ] **Policy and diagnostic events** [ID: AWAKE-DIAGNOSTICS] [ADMIN: COND]
+- [ ] **Policy control** [ID: AWAKE-POLICY] [ADMIN: YES]
   With authorized policy control, force Awake disabled: Settings cannot enable it and standalone
   activation is rejected, but `--help` remains visible and succeeds. Restore the exact policy.
+
+- [ ] **Diagnostic events** [ID: AWAKE-DIAGNOSTICS] [ADMIN: NO]
   With consented diagnostic viewing already available (or separately authorized setup/restart),
   associate mode-change events and successful/failed CLI command events with this run's actions.
   Do not enable telemetry, expose unrelated event payloads, or infer emission from source alone.

@@ -4,7 +4,6 @@
 
 - `[ADMIN: NO]` - standard-user coverage, subject to the stated fixtures.
 - `[ADMIN: YES]` - requires an authorized elevated session.
-- `[ADMIN: COND]` - retain ordinary and elevated variants independently.
 - `[ID: ...]` - stable scenario identifier; retain every required child/input observation.
 
 ## Fixtures & conventions

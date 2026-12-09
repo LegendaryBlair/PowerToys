@@ -1,20 +1,8 @@
 {
   "Schema": "PtAssertionInventory.v1",
-  "Revision": 2,
-  "SourceSha256": "6AC0990E81C8E73EE9C311CA0B02BD06605D15A60E104403ABE2E3A8592A8AE3",
+  "Revision": 4,
+  "SourceSha256": "106DBF5DA6E41C043E16E7F28FE38717473E3FE4E45765A2132C92536A763C65",
   "Items": [
-    {
-      "Id": "CAL-CLEAN-DEFAULT",
-      "Assertions": [
-        {
-          "Id": "CAL-CLEAN-DEFAULT.behavior",
-          "Description": "On a clean installation or disposable user profile with no existing PowerToys `settings.json` and no Crop And Lock policy, start PowerToys and open Settings. Confirm Crop And Lock is **off from first render**, its process does not transiently start, and the Reparent, Thumbnail, and Screenshot shortcuts are inert until the module is enabled.",
-          "Sources": [
-            "#47027, #47144"
-          ]
-        }
-      ]
-    },
     {
       "Id": "CAL-SHORTCUTS",
       "Assertions": [

@@ -3,7 +3,7 @@
 ## Legend
 
 - `[ADMIN: NO]` - standard-user coverage with the stated fixtures.
-- `[ADMIN: COND]` - retain ordinary and authorized elevated conditions separately.
+- `[ADMIN: YES]` - requires an authorized elevated session or elevated owned target.
 - `[ID: ...]` - stable case identifier used by the assertion inventory.
 
 ## Fixtures & conventions
@@ -22,7 +22,7 @@
   Sound, Game Mode and session-end cases retain their
   stated prerequisites; unavailable conditions do not cancel ordinary coverage.
 
-## Always On Top (15 items)
+## Always On Top (16 items)
 
 ### Activation and window lifetime
 
@@ -83,13 +83,16 @@
   and pin it, then add the entry while it is pinned: topmost and border must be removed
   without another shortcut or module restart. Restore the exact original list.
 
-- [ ] **Sound follows the setting and result** [ID: AOT-SOUND] [ADMIN: COND]
+- [ ] **Sound follows the setting and result** [ID: AOT-SOUND] [ADMIN: NO]
   With a usable audio endpoint and a process-attributed audio observer or human listener,
   enable sound and verify feedback for successful pin and successful unpin separately.
   Disable sound and repeat both actions, verifying no feedback.
-  With an explicitly authorized elevated owned target and a non-elevated module,
-  establish that the requested state change failed and verify there is no success
-  sound. A sound-file open or a log statement alone is not proof of audible output.
+  A sound-file open or a log statement alone is not proof of audible output.
+
+- [ ] **No success sound on failed elevated-target pin** [ID: AOT-SOUND-FAILED] [ADMIN: YES]
+  With an explicitly authorized elevated owned target, a non-elevated module, enabled
+  sound and a usable process-attributed audio observer or human listener, establish
+  that the requested state change failed and verify there is no success sound.
 
 - [ ] **Game Mode blocking** [ID: AOT-GAME] [ADMIN: NO]
   Use an owned exclusive Direct3D fullscreen fixture and independently confirm Windows

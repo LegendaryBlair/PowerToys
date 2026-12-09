@@ -4,7 +4,6 @@
 
 - `[ADMIN: NO]` - standard-user coverage, subject to the stated fixtures.
 - `[ADMIN: YES]` - requires an authorized elevated session.
-- `[ADMIN: COND]` - retain ordinary and elevated variants independently.
 - `[ID: ...]` - stable scenario identifier; retain every required child/input observation.
 
 ## Fixtures & conventions
@@ -25,24 +24,24 @@
 
 ### Entry points and scan scope
 
-- [ ] **File context-menu entry** [ID: FL-FILE-ENTRY] [ADMIN: COND]
+- [ ] **File context-menu entry** [ID: FL-FILE-ENTRY] [ADMIN: NO]
   Start the owned installer fixture, right-click its executable and select Unlock with File Locksmith. Confirm the entry launches a window titled File Locksmith and lists the independently established locking PIDs, each with the correct process name and End task button, without duplicate rows. Do not require two entries merely because the installer starts two processes: if only the installer process uses the selected image and `wixstdba.exe` uses a separate image, expect only the installer row. Do not derive the expected PID set from File Locksmith's own output.
 
-- [ ] **Recursive directory scan** [ID: FL-DIRECTORY] [ADMIN: COND]
+- [ ] **Recursive directory scan** [ID: FL-DIRECTORY] [ADMIN: NO]
   **Right-click the directory** containing the executable and select `Unlock with File Locksmith`. Confirm the entry appears and the UI lists the locking process(es) found **recursively** inside that directory tree.
 
-- [ ] **Drive scan** [ID: FL-DRIVE] [ADMIN: COND]
+- [ ] **Drive scan** [ID: FL-DRIVE] [ADMIN: NO]
   **Right-click the drive** where the executable is located and select `Unlock with File Locksmith`. Confirm the entry appears and the UI lists the locking process(es) on that volume. (You can close the PowerToys installer now.)
 
 ### Process list lifecycle
 
-- [ ] **End an owned locking process** [ID: FL-END-TASK] [ADMIN: COND]
+- [ ] **End an owned locking process** [ID: FL-END-TASK] [ADMIN: NO]
   Click **End task** on each listed installer process in the File Locksmith UI. Confirm each **End task** terminates that process (the installer window closes) and its **row is removed** from the list.
 
-- [ ] **Reload newly started processes** [ID: FL-RELOAD] [ADMIN: COND]
+- [ ] **Reload newly started processes** [ID: FL-RELOAD] [ADMIN: NO]
   **Start the installer executable again**, then click the **Reload** button (top-right refresh) in the File Locksmith UI. Confirm the newly-started process(es) using the file are **rediscovered and added** to the list.
 
-- [ ] **Remove exited processes automatically** [ID: FL-AUTO-REMOVE] [ADMIN: COND]
+- [ ] **Remove exited processes automatically** [ID: FL-AUTO-REMOVE] [ADMIN: NO]
   **Close the installer window** (let its process exit) **without** pressing Reload. Confirm File Locksmith **auto-delists** the exited process(es) within ~1–2 s (no manual refresh), and close the window.
 
 ### Elevation and visibility
@@ -58,5 +57,5 @@
 
 ### Module enablement
 
-- [ ] **Disabled and re-enabled shell entry** [ID: FL-MENU-STATE] [ADMIN: COND]
+- [ ] **Disabled and re-enabled shell entry** [ID: FL-MENU-STATE] [ADMIN: NO]
   **Disable** File Locksmith in PowerToys Settings. Right-click a file and confirm `Unlock with File Locksmith` is **absent** from **both** the Win11 tier-1 (modern) menu **and** the classic "Show more options" (`#32768`) menu, while sibling PowerToys entries (e.g. `Rename with PowerRename`) **remain present** — proving the menu still renders and only File Locksmith was gated out (not a render failure). **Re-enable** and confirm the entry **reappears** in both menus.

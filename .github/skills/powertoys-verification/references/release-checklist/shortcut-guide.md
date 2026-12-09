@@ -4,7 +4,6 @@
 
 - `[ADMIN: NO]` - standard-user coverage, subject to the stated fixtures.
 - `[ADMIN: YES]` - requires an authorized elevated session or disposable installation fixture.
-- `[ADMIN: COND]` - retain ordinary and elevated variants independently.
 - `[ID: ...]` - stable scenario identifier; every frozen child and parameter row remains required.
 
 ## Fixtures & conventions
@@ -61,7 +60,7 @@
 - [ ] **Independent close routes** [ID: L60] [ADMIN: NO]
   Open a fresh full guide for each route: Escape, configured chord again, title-bar Close, transparent area outside the pane and foregrounding another tracked app. Each must dismiss once, leave no visible/orphan overlay and permit the next normal invocation.
 
-- [ ] **Elevated foreground and shortcut passthrough** [ID: L61] [ADMIN: COND]
+- [ ] **Elevated foreground and shortcut passthrough** [ID: L61] [ADMIN: YES]
   With PowerToys non-elevated, foreground an authorized elevated Notepad fixture and use the configured chord. Confirm the guide opens above it. Invoke a safe displayed Windows shortcut such as Win+E; confirm the expected Explorer fixture opens and the guide closes. Close only the owned Explorer.
 
 - [ ] **Excluded application** [ID: L62] [ADMIN: NO]

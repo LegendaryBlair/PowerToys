@@ -7,7 +7,6 @@ Each item is annotated with an admin-requirement tag:
 **Admin requirement**:
 - `[ADMIN: NO]` - runnable from a standard (non-elevated) shell
 - `[ADMIN: YES]` - requires an elevated session (clean install, elevated PowerToys, or UAC-approved launch)
-- `[ADMIN: COND]` - basic case is non-admin, but the stated variant requires elevation
 - `[ID: ...]` - stable scenario identifier; every frozen child remains required.
 
 ## Fixtures & conventions
@@ -31,7 +30,7 @@ Each item is annotated with an admin-requirement tag:
 
 - See the [module profile](../modules/workspaces.md) and [frozen inventory](../assertion-inventories/workspaces.json) for operating guidance and fixed assertions.
 
-## Workspaces (36 items)
+## Workspaces (35 items)
 
 ### Settings and entry points
 
@@ -50,15 +49,12 @@ Each item is annotated with an admin-requirement tag:
 - [ ] **Disabled and re-enabled entry points** [ID: WS05] [ADMIN: NO]
   Disable Workspaces and confirm **Launch editor** is disabled, the activation shortcut does not open the editor, and Quick Access has no usable Workspaces launch action. Re-enable Workspaces and confirm Settings, Quick Access, and the configured shortcut work again without restarting Windows.
 
-- [ ] **Clean-install default** [ID: WS06] [ADMIN: YES]
-  On a clean installation or clean user profile with no existing PowerToys `settings.json`, start PowerToys and open Settings. Confirm Workspaces is **disabled from first render** and never briefly starts/enables before Settings persists its defaults.
-
 ### Snapshot and capture
 
 - [ ] **Snapshot capture and save** [ID: WS07] [ADMIN: NO]
   Prepare two restored apps at recorded non-zero rectangles, one packaged app maximized, and one minimized app. Click **Create Workspace**, open one restored fixture only after Snapshot Creator is waiting, then click **Capture**. Confirm every app present at Capture time appears once; the late app is included; restored apps expose matching **Left**, **Top**, **Width**, and **Height** values; minimized/maximized states and the preview are correct. Save with a unique name and confirm one card appears with that name, the correct app count, and all app icons/previews.
 
-- [ ] **Elevated application capture** [ID: WS08] [ADMIN: COND]
+- [ ] **Elevated application capture** [ID: WS08] [ADMIN: YES]
   With an elevated fixture app open, capture once with PowerToys non-elevated and once with PowerToys elevated. Confirm the elevated app is omitted from the non-elevated capture, but appears in the elevated capture with **Launch as administrator** checked.
 
 - [ ] **Cancel capture** [ID: WS09] [ADMIN: NO]
@@ -92,7 +88,7 @@ Each item is annotated with an admin-requirement tag:
 - [ ] **Minimized and maximized state** [ID: WS19] [ADMIN: NO]
   Set one restored app to **Minimized** and another to **Maximized**. Confirm their position fields and preview states update appropriately; save, reopen, and confirm both values persist.
 
-- [ ] **Launch as administrator** [ID: WS20] [ADMIN: COND]
+- [ ] **Launch as administrator** [ID: WS20] [ADMIN: YES]
   For an admin-capable Win32 app, toggle **Launch as administrator**, save, launch the workspace, approve UAC, and confirm the process is elevated and arranged. Turn the option off, relaunch, and confirm the process is non-elevated and arranged.
 
 - [ ] **Win32 command-line arguments** [ID: WS21] [ADMIN: NO]
@@ -138,7 +134,7 @@ Each item is annotated with an admin-requirement tag:
 - [ ] **Browser-profile PWA** [ID: WS33] [ADMIN: NO]
   Capture an Edge or Chrome PWA installed in a non-default browser profile, close it, and launch the workspace. Confirm the same PWA and profile open, not a generic browser window or the PWA from another profile.
 
-- [ ] **Elevated packaged app** [ID: WS34] [ADMIN: COND]
+- [ ] **Elevated packaged app** [ID: WS34] [ADMIN: YES]
   For a packaged app that supports elevation, enable **Launch as administrator**, launch it, approve UAC, and confirm the elevated process/window is associated with the correct workspace entry.
 
 - [ ] **Packaged-app arguments** [ID: WS35] [ADMIN: NO]

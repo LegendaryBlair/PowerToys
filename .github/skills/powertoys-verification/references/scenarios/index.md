@@ -76,7 +76,7 @@ Settings-binding bypass or Scenario A installation is authorized by it.
 
 ## Verdict vocabulary (one taxonomy, two label sets)
 
-The shared engine in `SKILL.md` Step 3 uses **PASS / FAIL(product|checklist) / BLOCKED(reason)**.
+The shared engine in `SKILL.md` Step 3 uses **PASS / FAIL(product|checklist) / BLOCKED(reason) / SKIPPED(SKIP-ADMIN|SKIP-POLICY)**.
 Older PR-validation reports sometimes use **PASS / FAIL / Don't-know-what-to-test / Incapable**. They
 map 1:1 — use the `SKILL.md` set and treat the legacy labels as aliases:
 
@@ -85,7 +85,8 @@ map 1:1 — use the `SKILL.md` set and treat the legacy labels as aliases:
 | PASS | PASS | Drove the behavior; matches the claim. |
 | FAIL (cause=product) | FAIL | Shipped/built behavior contradicts the claim → file a bug. |
 | FAIL (cause=checklist) | Don't know what to test | The item/spec is too vague or stale to judge → fix the checklist, quote the ambiguity. |
-| BLOCKED (`BLK-*`) | Incapable of Testing | Couldn't run the check after ≥2 entry-paths, or skipped admin-required coverage under `../pre-flight.md`'s default missing-elevation policy. Name the concrete obstacle and continue eligible checks. |
+| BLOCKED (`BLK-*`) | Incapable of Testing | Couldn't run the check after ≥2 entry-paths due to a named obstacle. Continue eligible checks. |
+| SKIPPED (`SKIP-ADMIN`, `SKIP-POLICY`) | — | Intentionally not run by policy (e.g. `[ADMIN: YES]` auto-skipped in a non-elevated session per `../pre-flight.md`). Distinct from `BLOCKED`; still withholds full sign-off. |
 
 Whichever label set the caller asks for, keep the **evidence rules identical**: no "source verified /
 live deferred / pre-existing / probably / unlikely" weasel-words to justify a PASS — those flip the

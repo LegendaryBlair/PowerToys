@@ -493,7 +493,7 @@ function ConvertTo-PtVerificationSummary {
         (ConvertFrom-Markdown -InputObject $Text -ErrorAction Stop).Html
     }
     function Badge([string]$Verdict) {
-        $class = switch ($Verdict) { 'PASS' {'pass'} 'FAIL' {'fail'} 'BLOCKED' {'blocked'} default {'other'} }
+        $class = switch ($Verdict) { 'PASS' {'pass'} 'FAIL' {'fail'} 'BLOCKED' {'blocked'} 'SKIPPED' {'skipped'} default {'other'} }
         "<span class=`"badge $class`">$(Encode-Html $Verdict)</span>"
     }
     function Anchor([string]$Prefix, [string]$Id) {
@@ -537,6 +537,7 @@ main { max-width:1280px; margin:auto; padding:30px; } section { margin-bottom:30
 .pass { color:#146c4c; background:#eaf7ef; border-color:#b8ddc8; }
 .fail { color:#a32637; background:#fcebf0; border-color:#e8b6c1; }
 .blocked { color:#82540b; background:#fff3d8; border-color:#e5ca8a; }
+.skipped { color:#4a5a70; background:#edf2f7; border-color:#c5d2e0; }
 .other { color:#536179; background:#edf2f7; border-color:#ccd7e4; }
 .warning { padding:14px; margin:12px 0; border-left:4px solid #b87b19; background:#fff3d8; }
 nav { position:sticky; top:0; z-index:1; display:flex; flex-wrap:wrap; gap:12px 24px; padding:15px 0; margin:20px 0 30px; background:#f3f6fa; border-bottom:1px solid var(--line); }
@@ -583,13 +584,19 @@ nav,.controls,#filter-status { display:none!important; } body { background:white
     }
     if (-not (Get-Field $State 'Completion')) { $html.Add('<p class="warning">Partial run: execution or closeout is unfinished.</p>') }
     $children = @($items | ForEach-Object Assertions)
-    $html.Add('<div class="metrics" aria-label="Assertion totals">')
-    foreach ($verdict in 'PASS','FAIL','BLOCKED','NOT-OBSERVED') {
-        $count = @($children | Where-Object Verdict -eq $verdict).Count
-        $html.Add("<div class=`"metric`"><strong data-count=`"$verdict`">$count</strong><span>assertions $(Encode-Html $verdict)</span></div>")
+    $html.Add('<div class="metrics" aria-label="Checklist item totals">')
+    foreach ($verdict in 'PASS','FAIL','BLOCKED','SKIPPED') {
+        $count = @($items | Where-Object Verdict -eq $verdict).Count
+        $html.Add("<div class=`"metric`"><strong data-count=`"$verdict`">$count</strong><span>checklist items $(Encode-Html $verdict)</span></div>")
     }
+    $childSummary = @(
+        foreach ($verdict in 'PASS','FAIL','BLOCKED','SKIPPED','NOT-OBSERVED') {
+            $childCount = @($children | Where-Object Verdict -eq $verdict).Count
+            if ($childCount -or $verdict -in 'PASS','FAIL') { "$childCount $($verdict.ToLowerInvariant())" }
+        }
+    ) -join ', '
     $html.Add('</div><div class="decision">')
-    $html.Add("<h2>Sign-off: $(Encode-Html $State.Signoff)</h2><p>$($items.Count) checklist items &middot; $($children.Count) assertions &middot; Current restoration: $(Badge $restorationStatus)</p>")
+    $html.Add("<h2>Sign-off: $(Encode-Html $State.Signoff)</h2><p>$($items.Count) checklist items &middot; $($children.Count) assertions ($(Encode-Html $childSummary)) &middot; Current restoration: $(Badge $restorationStatus)</p>")
     $html.Add("<p>Failing items: product $product; checklist $checklist; other $other.</p>")
     if ($reasons.Count) {
         $html.Add('<ul aria-label="Recorded signoff reasons">')
@@ -610,7 +617,7 @@ nav,.controls,#filter-status { display:none!important; } body { background:white
     $html.Add(@'
 <div class="controls" hidden>
 <label for="search">Search</label><input id="search" type="search" placeholder="Item, assertion or observation">
-<label for="verdict">Verdict</label><select id="verdict"><option value="all">All</option><option value="attention">Failures and gaps</option><option>PASS</option><option>FAIL</option><option>BLOCKED</option><option>NOT-OBSERVED</option></select>
+<label for="verdict">Verdict</label><select id="verdict"><option value="all">All</option><option value="attention">Failures and gaps</option><option>PASS</option><option>FAIL</option><option>BLOCKED</option><option>SKIPPED</option><option>NOT-OBSERVED</option></select>
 <button type="button" id="expand-all">Expand visible</button><button type="button" id="collapse-all">Collapse all</button>
 </div><p id="filter-status" role="status" hidden></p>
 '@)
