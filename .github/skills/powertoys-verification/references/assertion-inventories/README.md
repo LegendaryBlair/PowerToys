@@ -7,7 +7,7 @@ Every supplied module checklist has a reviewed, versioned Scenario A inventory:
 | Advanced Paste | 2 | 29 | 32 |
 | Always On Top | 5 | 16 | 56 |
 | Awake | 4 | 17 | 47 |
-| Color Picker | 3 | 16 | 23 |
+| Color Picker | 5 | 13 | 20 |
 | Crop And Lock | 4 | 9 | 10 |
 | Environment Variables | 10 | 22 | 119 |
 | FancyZones | 4 | 34 | 167 |
@@ -20,7 +20,7 @@ Every supplied module checklist has a reviewed, versioned Scenario A inventory:
 | Power Display | 4 | 34 | 137 |
 | PowerRename | 3 | 16 | 17 |
 | PowerToys Settings | 5 | 25 | 50 |
-| Quick Accent | 3 | 18 | 57 |
+| Quick Accent | 5 | 18 | 56 |
 | Registry Preview | 8 | 13 | 28 |
 | Shortcut Guide | 5 | 17 | 90 |
 | Text Extractor | 4 | 15 | 41 |
@@ -234,6 +234,12 @@ rev 10 retires `EV-UTF8-STARTUP` (`EV-P10.unicode-normal`) and `EV-UTF8-STARTUP-
 (`EV-P10.unicode-admin`), since `WindowProcedureTests.cs` covers the Unicode WndProc and
 localized title round-trips while ACP 65001 requires a system code-page change and reboot.
 `EV-NOTIFICATIONS` remains in the module checklist; historical archives remain unchanged.
+
+Color Picker rev 5 retires `CP-REFRESH-RATE` (`CP19`), `CP-LOCALIZATION` (`CP15`), and
+`CP-ATTRIBUTION` (`CP24`), leaving 13 scenarios and 20 required assertions. Quick Accent
+rev 5 retires `QA-RENDER-RTL` (leaving 18 scenarios and 56 required assertions) and updates
+`QA-HOOKS` (`QA-HOOKS-KEYUP`, `QA-HOOKS-INJECTION`) to use `Show-PtDesktopFixture.ps1` and
+`Invoke-PtQuickAccentLlKeyCapture`. Historical archives remain unchanged.
 
 The thin template rejects different run-local Items for all 22 Scenario A modules
 and snapshots both source files. Direct recorder callers must record both as inputs too.

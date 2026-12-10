@@ -1,7 +1,7 @@
 {
   "Schema": "PtAssertionInventory.v1",
-  "Revision": 3,
-  "SourceSha256": "ABE4D1FB49EDDACA4C01A5B28AABD22985F9CDAFBAD73FF702CFBE6579E78E21",
+  "Revision": 5,
+  "SourceSha256": "1B2B20F5A7E43F70CCD9020C123C5BF97EE53AB2869B15DC79F713826BE151A9",
   "Items": [
     {
       "Id": "CP-BINDINGS",
@@ -118,15 +118,6 @@
       ]
     },
     {
-      "Id": "CP-REFRESH-RATE",
-      "Assertions": [
-        {
-          "Id": "CP19",
-          "Description": "Exercise display-frequency reports of `0` and `1`: both use the\n    60 Hz fallback without overflow or one-second sampling. Valid reports greater than `1` retain their actual\n    rate. Record which values the environment can supply. Ordinary picking at 60 Hz does not prove the sentinel\n    branches; missing conditions remain explicitly blocked. Source #49973."
-        }
-      ]
-    },
-    {
       "Id": "CP-HISTORY",
       "Assertions": [
         {
@@ -145,24 +136,6 @@
         {
           "Id": "CP13",
           "Description": "Open Adjust color for the editor's selected color.\n    The adjustment UI shows that color and exposes its editing controls; dismiss it without leaving an unintended\n    color/history change. Source L97."
-        }
-      ]
-    },
-    {
-      "Id": "CP-LOCALIZATION",
-      "Assertions": [
-        {
-          "Id": "CP15",
-          "Description": "In a supported non-English Windows display language, open\n    Color Picker/editor and inspect their visible labels and tooltips for that language.\n    Restore the original language if changed. If changing the language requires an unavailable language pack, sign-out or shared-session\n    disruption, record that condition rather than claiming localization from English resources. Source L37."
-        }
-      ]
-    },
-    {
-      "Id": "CP-ATTRIBUTION",
-      "Assertions": [
-        {
-          "Id": "CP24",
-          "Description": "In a supported non-English Settings language, inspect both Color\n    Picker attribution links. Translatable wording is localized, contributor/product names remain intact and\n    link targets are unchanged. English-only rendering or the existence of an `x:Uid` is not localization proof.\n    Source #49690."
         }
       ]
     },

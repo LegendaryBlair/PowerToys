@@ -10,7 +10,7 @@
 **Default shortcut**: `Win+Shift+C`; read `properties.ActivationShortcut` for the actual binding.
 **Named event**: `ColorPicker.Show` in `scripts\pt-shared-events.ps1`
 **Last verified**: WinUI Preview `0.101.2572.0`, 2026-09-18; winapp 0.6.1, English UI, 200% DPI.
-**Checklist**: [17 scenarios retaining 25 assertions](../release-checklist/color-picker.md).
+**Checklist**: [13 scenarios retaining 20 assertions](../release-checklist/color-picker.md).
 
 The grouped checklist was exercised on WinUI (`WinUIDesktopWin32WindowClass`). Earlier WPF 0.101.2362.0 used
 root-level binaries. Migration `cd7f82c22d` (#49174, milestone 0.102) is dated 2026-09-04 23:27:39 +08:00;
@@ -19,7 +19,7 @@ Preview 0.101.2572.0 contains it. Check actual bits, not only the 0.101 prefix.
 This profile/checklist is maintained on the same WIP engine baseline as Workspaces and
 Shortcut Guide. Use only this worktree's helpers and fixed recorder; the original Color
 Picker branch and its archives remain historical inputs, not runtime dependencies.
-Record the 17 checklist scenarios with their existing CP01-CP25 child IDs; do not create a
+Record the checklist scenarios with their frozen inventory child IDs; do not create a
 different subassertion numbering scheme for each run. Use `Get-PtVerificationInputs` to
 include the actual engine/helpers, checklist, profile and driver before execution. Raw
 observations and explicit cleanup receipts go through the WIP recorder, not a CP-specific
@@ -109,40 +109,63 @@ the baseline's three old activation captions.
 
 Use the [interaction index](#control-locator-and-interaction-index) to drive the controls.
 Clipboard/history changes, the selected color and applied adjustment values belong to
-[read-out notes](#read-out-notes) and checklist assertions, not state-recognition landmarks.
+[How to observe the results](#how-to-observe-the-results) and checklist assertions, not state-recognition landmarks.
 Observe the destination before continuing; an input call succeeding does not establish it.
 
 ## Control locator and interaction index
 
-Resolve the actual HWND and page before matching controls. English names are localization
-hints; confirm the stated AutomationIds/types in a fresh UIA tree. XAML `x:Uid` names are
-resource keys, not selectors. Use the [shared contract](../helper-workflow.md) for
-window/row-scoped resolution and recorded commands; input-moving verbs need the exact
-foreground identity. Table verbs are operations, not complete standalone CLI commands.
+The first column identifies the control for a human; English names are localization hints,
+not locale-independent selectors. Resolve the actual HWND and page before matching controls,
+and confirm the stated AutomationIds/types in a fresh UIA tree. XAML `x:Uid` names are
+resource keys, not selectors. `>` describes a scoped search, not executable CSS or a
+guaranteed direct-child relationship; require a unique match and re-resolve after
+transitions. Use the [shared contract](../helper-workflow.md) for window/row-scoped
+resolution and recorded commands; input-moving verbs need the exact foreground identity.
 Test inputs and expected results come from the checklist.
 
-| Interaction | UI state & scope | Control locator | How to interact |
-|---|---|---|---|
-| Enable or disable Color Picker | Settings HWND, Color Picker page | ToggleSwitch `AutomationId=Toggle_ColorPicker` | Use `Get-PtModuleLifecycleSnapshot`, `Set-PtModuleEnabled` and `Restore-PtModuleLifecycleSnapshot` with the profile below. Close owned picker/editor surfaces and restore clipboard before disabling; observe process state separately. |
-| Assign an activation shortcut | Settings, `ColorPickerNavItem` selected; module enabled | Activation Shortcut card's `EditButton`; owned dialog's `PrimaryButton` / `CloseButton` | Use the common shortcut recorder with page `ColorPickerNavItem`, CP settings file and literal property segments `@('properties','ActivationShortcut')`; capture/set/restore the original binding, not Reset. |
-| Select activation behavior | Settings, Color Picker; module enabled | ComboBox in the **Activation behavior** card | Expand and select the observed localized **Open editor** or **Pick a color first** option using SelectionItemPattern or a targeted physical click; do not use the obsolete three-option model. |
-| Configure a mouse button's action | Settings, Color Picker, **Mouse actions** expanded | ComboBox in the requested Primary/Middle/Secondary click card | Expand the target button's ComboBox, then select its requested option. Scope by the button card: the same option captions occur in all three ComboBoxes. |
-| Sample an owned swatch | Picker active; owned opaque fixture visible and foreground | Current swatch selector/bounds in the fixture HWND, not the picker tooltip | Use recorded `hover` on the swatch, then a physical `click` for primary-button sampling. InvokePattern on the fixture does not exercise the picker's mouse hook; the configured primary action controls what follows. |
-| Select the copied color format | Settings, Color Picker | `ControlType=ComboBox`, `AutomationId=ColorPicker_ComboBox` | Expand and select the requested current format option; use its displayed label, which can include a preview, rather than guessing an index. |
-| Show or hide the color name | Settings, Color Picker | ToggleSwitch in **Show color name** card | Resolve the actual control within its card, read TogglePattern and toggle only when its state differs. Read back with `Get-PtUiObservation`; this is not the module enable toggle. |
-| Enable or disable an editor format | Settings, target named row within **Color formats** | Row's **Enable colorformat** ToggleSwitch; HelpText identifies the format | Resolve within that row and set its desired toggle state. Re-discover after list changes; do not choose the first repeated toggle caption. |
-| Reorder an editor format | Settings, target format row | Row's **More options** Button; owned flyout's **Move up** / **Move down** MenuItem | Open that row's menu and invoke the requested enabled move action. Re-resolve the row after each move; dragging is disabled. |
-| Edit a format definition | Settings, target format row, then its ContentDialog | Clickable format card; dialog Edit `AutomationId=NewColorFormatTextBox`, Button `AutomationId=PrimaryButton` | Scroll the row clear of the viewport edge and physically click its format-name Text or body, not its toggle/menu. Wait for `NewColorFormatTextBox` before editing. Set the format text, move focus within the dialog, and invoke the enabled Update button. Closing without the primary action restores the prior definition. |
-| Copy a formatted color value | Editor HWND, current color and target format entry | Format label, value Text and Copy Button siblings in the actual ItemsRepeater parent | Resolve that entry's Copy Button and invoke it under the clipboard ownership guard. Do not invoke a copy button found outside the target entry. |
-| Select a history color | Editor HWND, `HistoryColors` list | Live ListItem matched to the owned history entry using saved order and visible swatches | Select only the intended item through SelectionItemPattern or an unmodified physical click. Do not assume items have ARGB accessible names. |
-| Remove a history color | Editor, intended history item selected exclusively | `HistoryColors` context flyout; `AutomationId=RemoveMenuItem` | Right-click the intended entry, confirm the intended selection and invoke Remove in the owned popup. The command removes the selected set, not necessarily only the right-clicked item. |
-| Open color adjustment | Editor HWND with a selected history color | Button `AutomationId=CurrentColorButton` | Invoke the selected-color button, then resolve its owned Details flyout/popup and controls without switching foreground away. |
-| Edit RGB or HEX components | Current color's Details flyout | `ControlType=Edit`; `RNumberBox`, `GNumberBox`, `BNumberBox`, `HexCode` AutomationIds | Set requested text values; these RGB controls are TextBoxes, not NumberBox/RangeValue controls. Commit focus within the flyout as needed, then use Select below to apply the edit. |
-| Adjust hue, saturation or value | Same Details flyout | Sliders `HueGradientSlider`, `SaturationGradientSlider`, `ValueGradientSlider` | Use the supported RangeValue pattern, or focus the exact slider and use its keyboard interaction. Keep within its observed range; use Select to apply the edit. |
-| Apply an adjusted color | Same Details flyout after editing | Button `AutomationId=OKButton`, displayed as **Select** | Invoke Select to normalize inputs and execute the selected-color change command. Merely editing a field or dismissing the flyout does not commit the adjusted color. |
-| Change picker magnification | Picker active over the owned swatch, not the editor history strip | Swatch's current selector in the foreground fixture HWND | Send recorded `scroll` with `--wheel <notches>` over the swatch. This is real wheel input; ordinary ScrollPattern on a container does not exercise picker zoom. |
-| Open Color Picker Settings | Editor HWND; Settings starts on another page for navigation checks | Button `AutomationId=OpenSettingsButton` | Invoke the button, then rediscover Settings HWNDs and the selected destination page. Do not force the old Settings HWND or pre-navigate it to manufacture success. |
-| Use Color Picker through Command Palette | Current CmdPal HWND, actual PowerToys extension; module/companion enablement tracked | Runtime extension commands for Open Color Picker, Saved colors or Settings | Discover the provider's actual command, then execute its supported default action/Enter. Application-search results are not these commands; report a missing provider rather than substituting direct activation. |
+**Settings window.** Start on the Color Picker Settings page (`ColorPickerNavItem` selected).
+Dependent controls require module enablement; expand **Mouse actions** or scroll format
+rows into view before locating child controls. Read toggle state before changing it.
+
+| Control (English label / purpose) | Scoped UIA locator | Interaction / commit behavior |
+|---|---|---|
+| Color Picker - enable switch | Color Picker page > `ToggleSwitch` `AutomationId=Toggle_ColorPicker`. | Use `Get-PtModuleLifecycleSnapshot`, `Set-PtModuleEnabled` and `Restore-PtModuleLifecycleSnapshot` with the profile below. Close owned picker/editor surfaces and restore clipboard before disabling; observe process state separately. |
+| Activation shortcut | Enabled Color Picker page > Activation Shortcut card > `EditButton`; owned dialog > `PrimaryButton` / `CloseButton`. | Use the common shortcut recorder with page `ColorPickerNavItem`, CP settings file and literal property segments `@('properties','ActivationShortcut')`; capture/set/restore the original binding, not Reset. |
+| Activation behavior | Enabled Color Picker page > **Activation behavior** card > `ComboBox`. | Expand and select the observed localized **Open editor** or **Pick a color first** option using SelectionItemPattern or a targeted physical click; do not use the obsolete three-option model. |
+| Mouse actions - Primary / Middle / Secondary click | Enabled Color Picker page > expanded **Mouse actions** > requested Primary/Middle/Secondary click card > `ComboBox`. | Expand the target button's ComboBox and select its requested option. Scope by the button card because the same option captions occur in all three ComboBoxes. |
+| Default color format | Color Picker page > `ControlType=ComboBox`, `AutomationId=ColorPicker_ComboBox`. | Expand and select the requested current format option using its displayed label (which can include a preview) rather than guessing an index. |
+| Show color name | Color Picker page > `Group` `AutomationId=ColorPickerShowColorName` > child `ToggleSwitch` (`Button` supporting TogglePattern). | Use `scroll-into-view ColorPickerShowColorName` (rather than cycling away via `GeneralNavItem`, which can be offscreen in the NavView), resolve the toggle inside `ColorPickerShowColorName`, read TogglePattern, and toggle only when its state differs. Read back with `Get-PtUiObservation`; this is not the module enable toggle. |
+| Editor color format - enable switch | Color Picker page > **Color formats** > target named format row > **Enable colorformat** `ToggleSwitch` (HelpText identifies the format). | Resolve within that row and set the desired toggle state. Re-discover after list changes; do not choose the first repeated toggle caption. |
+| Editor color format - reorder | **Color formats** > target format row > **More options** `Button` > owned flyout **Move up** / **Move down** `MenuItem`. | Open that row's menu and invoke the requested enabled move action. Re-resolve the row after each move; dragging is disabled. |
+| Edit color format definition | **Color formats** > clickable format card; ContentDialog > `Edit` `AutomationId=NewColorFormatTextBox`, `Button` `AutomationId=PrimaryButton`. | Scroll the row clear of the viewport edge and physically click its format-name Text or body (not its toggle/menu). Wait for `NewColorFormatTextBox`, set format text, move focus within the dialog, and invoke Update; closing without the primary action restores the prior definition. |
+
+**Picker overlay & owned swatch fixture.** Keep the owned opaque swatch fixture visible
+and foreground while the picker overlay is active; do not target the non-activating picker tooltip.
+
+| Control (English label / purpose) | Scoped UIA locator | Interaction / commit behavior |
+|---|---|---|
+| Sample an owned swatch | Foreground owned opaque fixture HWND while picker is active > current swatch selector/bounds (not the picker tooltip). | Use recorded `hover` on the swatch, then a physical `click` for primary-button sampling. InvokePattern on the fixture does not exercise the picker's mouse hook; the configured primary action controls what follows. |
+| Change picker magnification | Foreground fixture HWND while picker is active > swatch's current selector (not the editor history strip). | Send recorded `scroll` with `--wheel <notches>` over the swatch. This is real wheel input; ordinary ScrollPattern on a container does not exercise picker zoom. |
+
+**Color Picker editor window & Details flyout.** Resolve controls in the exact editor HWND
+and its owned Details flyout or context popup without switching foreground away.
+
+| Control (English label / purpose) | Scoped UIA locator | Interaction / commit behavior |
+|---|---|---|
+| Copy formatted color value | Editor HWND > actual ItemsRepeater parent > target format label, value `Text` and Copy `Button` siblings. | Resolve that entry's Copy Button and invoke it under the clipboard ownership guard. Do not invoke a copy button outside the target entry. |
+| Select history color | Editor HWND > `HistoryColors` list > live `ListItem` matched by saved order and visible swatches. | Select only the intended item through SelectionItemPattern or an unmodified physical click. Do not assume items have ARGB accessible names. |
+| Remove history color | Editor HWND (intended history item selected exclusively) > `HistoryColors` context flyout > `AutomationId=RemoveMenuItem`. | Right-click the intended entry, confirm the intended selection and invoke Remove in the owned popup. Remove acts on the selected set, not necessarily only the right-clicked item. |
+| Open color adjustment | Editor HWND with a selected history color > `Button` `AutomationId=CurrentColorButton`. | Invoke the selected-color button, then resolve its owned Details flyout/popup and controls without switching foreground away. |
+| Edit RGB or HEX components | Current color's Details flyout > `ControlType=Edit`: `RNumberBox`, `GNumberBox`, `BNumberBox`, `HexCode`. | Set requested text values (these RGB controls are TextBoxes, not NumberBox/RangeValue controls). Commit focus within the flyout as needed, then use Select below to apply. |
+| Adjust hue, saturation or value | Current color's Details flyout > `Sliders` `HueGradientSlider`, `SaturationGradientSlider`, `ValueGradientSlider`. | Use RangeValue pattern, or focus the exact slider and use keyboard input within its observed range; use Select to apply the edit. |
+| Apply adjusted color | Current color's Details flyout after editing > `Button` `AutomationId=OKButton` (displayed as **Select**). | Invoke Select to normalize inputs and execute the selected-color change command. Editing a field or dismissing the flyout does not commit. |
+| Open Color Picker Settings | Editor HWND (Settings starts on another page for navigation checks) > `Button` `AutomationId=OpenSettingsButton`. | Invoke the button, then rediscover Settings HWNDs and the selected destination page. Do not force the old Settings HWND or pre-navigate it. |
+
+**Command Palette (integration surface).** Track module and companion enablement before invoking.
+
+| Control (English label / purpose) | Scoped UIA locator | Interaction / commit behavior |
+|---|---|---|
+| Color Picker extension commands | Current CmdPal HWND > PowerToys extension > runtime commands for Open Color Picker, Saved colors or Settings. | Discover the provider's actual command and execute its supported default action/Enter. Application-search results are not these commands; report a missing provider rather than substituting direct activation. |
 
 Declare lifecycle using the actual installed path (not a hard-coded build directory):
 
@@ -160,7 +183,7 @@ belong to the same resident process. Observe their actual content/visibility sep
 Use the [lifecycle](../module-lifecycle.md) and [shortcut recorder](../shortcut-recorder.md)
 contracts; snapshot Settings page/placement before navigation, not after these helpers run.
 
-### Read-out notes
+## How to observe the results
 
 - For shortcut changes, use `EditButton`, `PrimaryButton`, `CloseButton` as described in
   the interaction index; verify saved fields and old/new/restored activation separately.
@@ -207,8 +230,6 @@ contracts; snapshot Settings page/placement before navigation, not after these h
   the page and `EditButton` remain usable. Capture the shortcut baseline at normal width;
   observe the compact Edit/dialog/Cancel flow directly rather than treating the shortcut
   helper's missing navigation landmark as a product failure.
-- Ordinary sampling does not cover the refresh-rate `0/1` fallback. Identify the module's
-  primary-display refresh input; an inactive WMI adapter reporting `1` is not that fixture.
 - For declared semantic JSON comparisons, ignore root-property serialization order but preserve
   behavioral format/history order. This does not waive a byte-level guard conflict; restoration
   still uses the original bytes and known test-written state.
@@ -225,14 +246,14 @@ NOT-OBSERVED means an assertion lacks observation, not automatically a BLOCKED v
 | Symptom / condition | Diagnose / recover | Interpretation boundary |
 |---|---|---|
 | Sampling or a fallback click targets the wrong pixel | Confirm the owned swatch, live bounds, current DPI and [window/coordinate contract](../helper-workflow.md#discover-wait-and-invalidate). Prefer the recorded selector-based hover/click path; consult current CLI help. | A misrouted input is not a color-conversion failure. Historical DPI values or an extra scale correction do not establish current coordinates. |
-| A narrow-layout check uses the wrong size | Apply the DIP sizing/readback rule in [Read-out notes](#read-out-notes) using the current window's DPI and the dimension specified by the case. | Requested outer pixels do not by themselves prove the intended client/layout width. Do not reuse an earlier session's DPI. |
+| A narrow-layout check uses the wrong size | Apply the DIP sizing/readback rule in [How to observe the results](#how-to-observe-the-results) using the current window's DPI and the dimension specified by the case. | Requested outer pixels do not by themselves prove the intended client/layout width. Do not reuse an earlier session's DPI. |
 | A visible row/control does not respond to Invoke | Inspect its supported pattern and current state. Use the physical-click paths in the [interaction index](#control-locator-and-interaction-index) for format rows and the documented Welcome/CmdPal entry; guard the exact foreground. | Button/ListItem type does not imply InvokePattern. A second expand action is not necessarily collapse, and a driver no-op is not a product action. |
 | Recorder is empty, a modifier is missing, or Shell owns focus | Wait for dialog controls and input readiness, verify every saved modifier, and follow [physical entry](#entry-paths). Recover only an identified test-opened Search flyout before more input. | A partial/undelivered chord is not proof of a broken binding. Keep the incomplete attempt; never dismiss unowned UI or substitute a named event for the binding assertion. |
 | CmdPal commands are missing or provider initialization reports an error | Inspect provider configuration, effective module enablement/policy, actual query results and fresh logs. Attribute errors such as `E_NOINTERFACE` to their actual component. See the command conditions below; app search is not this provider. | Required availability can fail once premises and observation are established; missing prerequisites/driver errors require their own cause. An HRESULT alone does not locate the defect, and downstream unexecuted actions remain NOT-OBSERVED. |
 | Named-event helper lookup fails in a driver phase | Apply [per-phase helper initialization](../helper-workflow.md#load-and-check-the-driver-before-mutation) and check the requested friendly-name mapping before signaling. | A script-scope/import failure is not evidence that Color Picker is unavailable. Establish driver readiness without automatically restarting the product. |
 | Clipboard sequence changes but text is still empty/unavailable | Observe the same recorded copy with the bounded read-out and [clipboard ownership contract](../clipboard-guard.md); retain actual data/owner/timing. | Sequence change is not materialized or correct text. Empty data is neither copy success nor permission to bypass the guard or repeat the action blindly. |
 | Initial clipboard preservation cannot materialize a registered format, such as `EnterpriseDataProtectionId` | Preserve the capture error and inspect format/owner metadata only; registered numeric IDs are session-specific. Continue independent no-copy checks and ask the user to provide a disposable clipboard if full copy coverage is needed. | Never remove the protected format or substitute a text-only backup. Picker selection and editor Copy remain blocked until complete preservation is possible. Non-copy adjustment can create owned history fixtures, but verify it leaves the clipboard sequence unchanged. |
-| Saved JSON differs after serialization | Compare at the predeclared semantic/byte level using [Read-out notes](#read-out-notes) and [restoration rules](#fixtures-and-restoration). Identify the writer and preserve original guard bytes. | Root-property reordering alone is not a semantic regression; behavioral array/format order still matters. Semantic equality does not cancel a byte-guard conflict. |
+| Saved JSON differs after serialization | Compare at the predeclared semantic/byte level using [How to observe the results](#how-to-observe-the-results) and [restoration rules](#fixtures-and-restoration). Identify the writer and preserve original guard bytes. | Root-property reordering alone is not a semantic regression; behavioral array/format order still matters. Semantic equality does not cancel a byte-guard conflict. |
 | CmdPal reappears or its flag changes during cleanup | Follow the companion ordering in [Restoration order](#restoration-order), observe both flags and stable writer shutdown, and keep the conflict evidence. | A transient zero-process count is not quiescence. Attribute the lifecycle/write failure separately from the command or color assertion; do not automatically recycle AppX. |
 
 Once the PowerToys provider is loaded, `ColorPickerModuleCommandProvider.BuildCommands`
@@ -326,17 +347,6 @@ whole-module test order. Respect the checklist and each operation's prerequisite
 - Leave Settings-link and Welcome/CmdPal lifecycle checks late when practical, because
   navigation and lifecycle changes can invalidate earlier window identities. Re-resolve
   windows afterward, review run logs and perform the restoration above.
-- For localization coverage, record Windows display language and the PowerToys language
-  override separately. One does not establish the other prerequisite; any authorized language
-  change needs its own captured baseline and restoration plan.
-- For Settings-only attribution localization, guard the existing root `language.json`, select
-  the language through General, close only the Settings window whose lifecycle is controlled
-  by the run, wait for its process to exit, then reopen Settings through the installed runner.
-  This loads the override without restarting unrelated modules or changing Windows display
-  language. Re-resolve HWNDs and localized selectors, observe both link destinations, and
-  restore the original language through the same UI/reopen sequence. Do not apply this route
-  when closing Settings would discard unowned windows; it does not satisfy CP15's Windows
-  display-language prerequisite.
 
 ## Source citations
 

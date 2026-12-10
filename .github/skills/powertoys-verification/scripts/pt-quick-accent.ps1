@@ -106,3 +106,116 @@ function Invoke-PtQuickAccentCharacterDialog {
     }
     if($failure){throw $failure}
 }
+
+function Invoke-PtQuickAccentLlKeyCapture {
+    <#
+    .SYNOPSIS
+    Observe low-level keyboard events (vkCode, up/down, LLKHF_INJECTED, dwExtraInfo) around one action.
+    .NOTES
+    Read-only WH_KEYBOARD_LL observer on a dedicated message-loop thread; never swallows or modifies keys
+    and always unhooks in finally. Intended for QA-HOOKS-INJECTION dwExtraInfo=0x110 verification.
+    #>
+    [CmdletBinding()]
+    param(
+        [Parameter(Mandatory)][scriptblock]$Action,
+        [object[]]$ArgumentList=@(),
+        [ValidateRange(0,5000)][int]$SettleMilliseconds=300
+    )
+    if(-not ('PtQaLlKeyObserver' -as [type])){
+        Add-Type -TypeDefinition @'
+using System;
+using System.Collections.Concurrent;
+using System.Collections.Generic;
+using System.ComponentModel;
+using System.Runtime.InteropServices;
+using System.Threading;
+
+public sealed class PtQaLlKeyObserver : IDisposable {
+    [StructLayout(LayoutKind.Sequential)]
+    struct KBDLLHOOKSTRUCT {
+        public uint vkCode, scanCode, flags, time;
+        public UIntPtr dwExtraInfo;
+    }
+    [StructLayout(LayoutKind.Sequential)]
+    struct MSG {
+        public IntPtr hwnd;
+        public uint message;
+        public UIntPtr wParam;
+        public IntPtr lParam;
+        public uint time;
+        public int x, y;
+    }
+    public sealed class KeyEvent {
+        public uint VkCode;
+        public bool IsUp;
+        public bool Injected;
+        public ulong ExtraInfo;
+    }
+    delegate IntPtr LowLevelKeyboardProc(int nCode, IntPtr wParam, IntPtr lParam);
+    [DllImport("user32.dll", SetLastError=true)] static extern IntPtr SetWindowsHookEx(int idHook, LowLevelKeyboardProc lpfn, IntPtr hMod, uint dwThreadId);
+    [DllImport("user32.dll", SetLastError=true)] static extern bool UnhookWindowsHookEx(IntPtr hhk);
+    [DllImport("user32.dll")] static extern IntPtr CallNextHookEx(IntPtr hhk, int nCode, IntPtr wParam, IntPtr lParam);
+    [DllImport("user32.dll")] static extern int GetMessage(out MSG lpMsg, IntPtr hWnd, uint wMsgFilterMin, uint wMsgFilterMax);
+    [DllImport("user32.dll")] static extern bool PostThreadMessage(uint idThread, uint Msg, UIntPtr wParam, IntPtr lParam);
+    [DllImport("kernel32.dll")] static extern uint GetCurrentThreadId();
+
+    readonly ConcurrentQueue<KeyEvent> _events = new ConcurrentQueue<KeyEvent>();
+    readonly ManualResetEventSlim _ready = new ManualResetEventSlim(false);
+    readonly LowLevelKeyboardProc _proc;
+    readonly Thread _thread;
+    uint _tid;
+    IntPtr _hook;
+    int _hookError;
+
+    public PtQaLlKeyObserver() {
+        _proc = HookCallback;
+        _thread = new Thread(Run) { IsBackground = true };
+        _thread.Start();
+        if (!_ready.Wait(5000)) throw new TimeoutException("Timed out initializing WH_KEYBOARD_LL observer.");
+        if (_hook == IntPtr.Zero) throw new Win32Exception(_hookError, "SetWindowsHookEx(WH_KEYBOARD_LL) failed.");
+    }
+    void Run() {
+        _tid = GetCurrentThreadId();
+        _hook = SetWindowsHookEx(13, _proc, IntPtr.Zero, 0);
+        if (_hook == IntPtr.Zero) { _hookError = Marshal.GetLastWin32Error(); _ready.Set(); return; }
+        _ready.Set();
+        MSG msg;
+        while (GetMessage(out msg, IntPtr.Zero, 0, 0) > 0) { }
+        UnhookWindowsHookEx(_hook);
+        _hook = IntPtr.Zero;
+    }
+    IntPtr HookCallback(int nCode, IntPtr wParam, IntPtr lParam) {
+        if (nCode >= 0) {
+            var s = (KBDLLHOOKSTRUCT)Marshal.PtrToStructure(lParam, typeof(KBDLLHOOKSTRUCT));
+            int m = wParam.ToInt32();
+            _events.Enqueue(new KeyEvent {
+                VkCode = s.vkCode,
+                IsUp = (m == 0x0101 || m == 0x0105),
+                Injected = (s.flags & 0x10) != 0,
+                ExtraInfo = s.dwExtraInfo.ToUInt64()
+            });
+        }
+        return CallNextHookEx(_hook, nCode, wParam, lParam);
+    }
+    public KeyEvent[] Drain() {
+        var list = new List<KeyEvent>();
+        KeyEvent item;
+        while (_events.TryDequeue(out item)) list.Add(item);
+        return list.ToArray();
+    }
+    public void Dispose() {
+        if (_tid != 0) PostThreadMessage(_tid, 0x0012, UIntPtr.Zero, IntPtr.Zero);
+        if (_thread.IsAlive) _thread.Join(3000);
+        _ready.Dispose();
+    }
+}
+'@
+    }
+    $observer=[PtQaLlKeyObserver]::new()
+    try{
+        $null=$observer.Drain()
+        $result=& $Action @ArgumentList
+        if($SettleMilliseconds){Start-Sleep -Milliseconds $SettleMilliseconds}
+        [pscustomobject]@{Result=$result;Events=@($observer.Drain())}
+    }finally{$observer.Dispose()}
+}

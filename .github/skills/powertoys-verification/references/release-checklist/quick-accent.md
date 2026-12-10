@@ -74,7 +74,7 @@
   Then use All available and a key whose list is wider than the current work area. Navigate to the last item and back to the first, with descriptions both off and on. The horizontal scrollbar appears only for overflow; the selected item scrolls into view and its highlight is actually painted at each boundary. Verify insertion of the final selected character. A selected UIA flag alone is not proof of a visible highlight. Retain independent observations for short and overflowing lists with descriptions off and on; neither list-size condition replaces the other.
 
 - [ ] **First frame and theme** [ID: QA-RENDER] [ADMIN: NO]
-  Record activation of different short and overflowing lists, dismiss, then reactivate. The first visible toolbar must show the current list rather than blank/stale contents or a clipped intermediate layout. Check ordinary light/dark appearance where a reversible supported theme control is available. Record frame cadence; a settled screenshot cannot establish first-frame behavior. An additional RTL/fractional-DPI condition requires that actual environment.
+  Record activation of different short and overflowing lists, dismiss, then reactivate. The first visible toolbar must show the current list rather than blank/stale contents or a clipped intermediate layout. Check ordinary light/dark appearance where a reversible supported theme control is available. Record frame cadence; a settled screenshot cannot establish first-frame behavior.
 
 ### Exclusions and integration
 
@@ -85,7 +85,7 @@
   When an authorized game-mode foreground fixture is available, enable prevention in game mode and verify no toolbar there; disable prevention and verify activation. Outside game mode, normal activation must still work. Do not install a game or change system gaming policy to manufacture this condition.
 
 - [ ] **Downstream shortcut state** [ID: QA-HOOKS] [ADMIN: NO]
-  With an already-authorized disposable Keyboard Manager remap and input-event observer, perform a false-start Quick Accent gesture, then the remapped shortcut. The owner key-up must reach the observer and the remap must still work; inserted replacement/arrow events must not retrigger unrelated centralized shortcuts. Without that isolated cross-module fixture, retain these conditions as unexecuted rather than inferring them from ordinary typing.
+  When Keyboard Manager is enabled and its active profile JSON is preserved via `Get-PtFileSnapshot`, configure a temporary collision-checked shortcut-to-shortcut remap (e.g. `LCtrl+LShift+F9 → LCtrl+LShift+K`, verified active before testing) alongside an owned input-event observer (`Show-PtDesktopFixture.ps1`). Perform false-start Quick Accent gestures, then trigger the remapped shortcut: every owner key-up must reach the observer and the remap must still execute. During a Quick Accent commit, observe injected Backspace/Unicode/arrow events via a read-only `WH_KEYBOARD_LL` capture (`Invoke-PtQuickAccentLlKeyCapture`) to verify they carry `dwExtraInfo = 0x110` (`CENTRALIZED_KEYBOARD_HOOK_DONT_TRIGGER_FLAG`) and do not retrigger unrelated centralized shortcuts. Restore the exact KBM profile bytes, signal reload, and verify live runtime undo. Retain as `BLOCKED` only if Keyboard Manager is disabled or store preservation fails.
 
 ### Reference guide and Settings
 

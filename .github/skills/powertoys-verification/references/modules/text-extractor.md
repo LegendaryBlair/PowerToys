@@ -53,24 +53,46 @@ overlays. Observe arrival before continuing. This is not a fixed execution order
 
 ## Control locator and interaction index
 
-| Interaction | UI state & scope | Control locator | How to interact |
-|---|---|---|---|
-| Enable/disable | Text Extractor Settings page | AutomationId `EnableTextExtractorToggleSwitch`, Button with TogglePattern | Shared Resident lifecycle snapshot/transition APIs; restore clipboard and dismiss owned overlays before disable. |
-| Edit shortcut | Settings; enabled module | Group `TextExtractorActivationShortcut` -> Button `EditButton` (AutomationIds) | Shared shortcut recorder: page `TextExtractorNavItem`, property segments `@('properties','ActivationShortcut')`, `-WithinAutomationId TextExtractorActivationShortcut`. Save/restore through the dialog; test activation separately. |
-| Set preference | Settings; enabled module; durable original captured before navigation | ComboBox AutomationId `TextExtractorLanguageComboBox` | Wrap `Select-PtComboBoxItem` in `Invoke-PtTextExtractorPreferenceChange` with the intended native name and wait for persistence in the callback. Restore with the [state adapter](#helper-boundaries), not a nonexistent default-language option. |
-| Capture region | Overlay idle; owned scene on one display | Fresh overlay/scene physical bounds | `winapp ui drag <x,y> <x,y> -w <overlay-hwnd> --json`. Keep endpoints inside the display and pad glyph bounds. Observe copy/error completion. |
-| Capture word | Overlay idle; desired glyph | Fresh physical point inside the word | Zero-distance `drag` supplies coordinate press/release. `click` accepts a selector, not an `x,y` string. |
-| Translate selection | Selecting; owned mouse-down | Current selection and pointer | Keep mouse-down paired with release; hold Shift using `Invoke-PtHeldKeys` during movement. Retain before/after border observations; setting geometry is not a drag. |
-| Open context menu | Overlay idle; below toolbar | Fresh physical interior point | Zero-distance `drag ... --right`. Shift+F10 from toolbar focus is a separate keyboard route, not right-click evidence. |
-| Select context language | Fresh popup belonging to exact OCR PID | MenuItem `OCRLanguageMenuItem_<index>` plus current native Name | Inspect names/indices, invoke one item, then read toolbar and newly opened menu state. Order is not fixed. |
-| Select toolbar language | Overlay idle | ComboBox `OCROverlayLanguagesComboBox` | `Select-PtComboBoxItem` with current native name. For popup readback, query Name plus ClassName `ComboBoxItem` and IsSelected in the exact popup HWND; never cache a runtime slug. |
-| Toggle formatting | Overlay idle / Error overlay | Buttons `SingleLineToggleButton`, `TableToggleButton`, class ToggleButton | Supported Toggle, or guarded S/T for key assertions; read ToggleState. Popup counterparts: `SingleLineMenuItem`, `TableMenuItem`. |
-| Select numbered language | Overlay idle / Error overlay; popup closed | Current language-index/name mapping | Send 1-9 to the exact overlay and read selection afresh. Do not refocus before testing post-error keyboard recovery. |
-| Cancel | Overlay idle / Error overlay / Context menu | Button `CancelButton` / popup MenuItem `CancelMenuItem` | Invoke the required control or send guarded Escape; observe all owned overlays absent. Escape with a popup open may dismiss only the popup. |
-| Open Settings | Overlay idle / Context menu | Button `SettingsButton` / MenuItem `SettingsMenuItem` | Invoke on the correct owner; re-resolve Settings and its selected navigation item. |
-| Read error | Error overlay | AutomationId `ErrorInfoBar`, exposed text and bounds | Inspect descendants and capture passively; compare error rectangle with every toolbar control. |
+The first column identifies the control for a human; English labels are localization hints,
+not locale-independent selectors. Inspect the exact HWND with `Invoke-PtWinApp` and match
+the current UIA type, Name, AutomationId and supported pattern. `>` describes a scoped
+search, not executable CSS or a guaranteed direct-child relationship; require a unique
+match and re-resolve after transitions.
 
-### Read-out notes
+**Settings window (Text Extractor page).** Start on `TextExtractorNavItem`. Dependent
+controls require module enablement; capture the durable original language preference
+through `New-PtTextExtractorState` before navigation.
+
+| Control (English label / purpose) | Scoped UIA locator | Interaction / commit behavior |
+|---|---|---|
+| Text Extractor - enable switch | Text Extractor page > `AutomationId=EnableTextExtractorToggleSwitch` (`Button` with TogglePattern). | Use shared Resident lifecycle snapshot/transition APIs; restore clipboard and dismiss owned overlays before disable. |
+| Activation shortcut | Enabled Text Extractor page > Group `TextExtractorActivationShortcut` > `Button` `EditButton`. | Use the shared shortcut recorder with page `TextExtractorNavItem`, property segments `@('properties','ActivationShortcut')`, and `-WithinAutomationId TextExtractorActivationShortcut`. Save/restore through the dialog; test activation separately. |
+| Preferred language | Enabled Text Extractor page (durable original captured before navigation) > `ComboBox` `AutomationId=TextExtractorLanguageComboBox`. | Wrap `Select-PtComboBoxItem` in `Invoke-PtTextExtractorPreferenceChange` with the intended native name and wait for persistence in the callback. Restore with the [state adapter](#helper-boundaries), not a nonexistent default-language option. |
+
+**Text Extractor overlay & toolbar.** Prepare an owned synthetic scene covering the capture
+area before activation. All overlay coordinates are physical pixels.
+
+| Control (English label / purpose) | Scoped UIA locator | Interaction / commit behavior |
+|---|---|---|
+| Capture region | Overlay idle over owned scene on one display > fresh overlay/scene physical bounds. | Run `winapp ui drag <x,y> <x,y> -w <overlay-hwnd> --json`. Keep endpoints inside the display, pad glyph bounds, and observe copy/error completion. |
+| Capture single word | Overlay idle > fresh physical point inside the target glyph. | Use zero-distance `drag` for coordinate press/release (`click` accepts a selector, not an `x,y` string). |
+| Translate active selection | Selecting state with owned mouse-down > current selection and pointer. | Keep mouse-down paired with release while holding Shift via `Invoke-PtHeldKeys` during movement. Retain before/after border observations; setting geometry is not a drag. |
+| Open context menu | Overlay idle below toolbar > fresh physical interior point. | Use zero-distance `drag ... --right`. Shift+F10 from toolbar focus is a separate keyboard route, not right-click evidence. |
+| Toolbar language selector | Overlay idle > `ComboBox` `OCROverlayLanguagesComboBox`. | Use `Select-PtComboBoxItem` with the current native name. For popup readback, query Name + ClassName `ComboBoxItem` and `IsSelected` in the exact popup HWND; never cache a runtime slug. |
+| Formatting toggles - Single line / Table | Overlay idle or Error overlay > `ToggleButtons` `SingleLineToggleButton`, `TableToggleButton`. | Use supported Toggle, or guarded S/T for key assertions; read ToggleState. |
+| Select numbered language | Overlay idle or Error overlay (popup closed) > current language-index/name mapping. | Send digits `1`-`9` to the exact overlay and read selection afresh. Do not refocus before testing post-error keyboard recovery. |
+| Cancel / Open Settings | Overlay idle or Error overlay > `Buttons` `CancelButton` / `SettingsButton`. | Invoke the required control (or send guarded Escape for Cancel); observe all owned overlays absent and, for Settings, re-resolve Settings and its selected navigation item. |
+| Error banner | Error overlay > `AutomationId=ErrorInfoBar`, exposed text and bounds. | Inspect descendants and capture passively; compare the error rectangle with every toolbar control. |
+
+**Overlay context-menu popup.** Resolve controls strictly under the fresh `PopupHost`
+belonging to the exact OCR process ID.
+
+| Control (English label / purpose) | Scoped UIA locator | Interaction / commit behavior |
+|---|---|---|
+| Context-menu language | Fresh popup for exact OCR PID > `MenuItem` `OCRLanguageMenuItem_<index>` plus current native Name. | Inspect names and indices (order is not fixed), invoke one item, then read toolbar and newly opened menu state. |
+| Context-menu formatting, Settings & Cancel | Fresh popup for exact OCR PID > `MenuItems` `SingleLineMenuItem`, `TableMenuItem`, `SettingsMenuItem`, `CancelMenuItem`. | Invoke on the popup owner; observe popup/overlay closure and resulting toggle or Settings state. Escape with a popup open may dismiss only the popup. |
+
+## How to observe the results
 
 - `properties.ActivationShortcut` directly contains `win`, `ctrl`, `alt`, `shift`,
   `code`, `key`; `properties.PreferredLanguage` is a direct native-name string.

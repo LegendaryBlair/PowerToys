@@ -10,7 +10,7 @@ One file per module; a verification run loads only its module's file.
 | Advanced Paste | 29 / 32 | `advanced-paste.md` |
 | Always On Top | 16 / 56 | `always-on-top.md` |
 | Awake | 17 / 47 | `awake.md` |
-| Color Picker | 16 / 23 | `color-picker.md` |
+| Color Picker | 13 / 20 | `color-picker.md` |
 | Crop And Lock | 9 / 10 | `crop-and-lock.md` |
 | Environment Variables | 22 / 119 | `environment-variables.md` |
 | FancyZones | 34 / 167 | `fancyzones.md` |
@@ -23,7 +23,7 @@ One file per module; a verification run loads only its module's file.
 | Power Display | 34 / 137 | `power-display.md` |
 | PowerRename | 16 / 17 | `power-rename.md` |
 | PowerToys Settings | 25 / 50 | `settings.md` |
-| Quick Accent | 18 / 57 | `quick-accent.md` |
+| Quick Accent | 18 / 56 | `quick-accent.md` |
 | Registry Preview | 13 / 28 | `registry-preview.md` |
 | Shortcut Guide | 17 / 90 | `shortcut-guide.md` |
 | Text Extractor | 15 / 41 | `text-extractor.md` |

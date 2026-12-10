@@ -53,30 +53,50 @@ Settings and runtime are independent. **Enabled** means Resident, Pending or Too
 
 ## Control locator and interaction index
 
-Names below are localized examples.
+The first column identifies the control for a human; English names below are localized
+examples, not locale-independent selectors. Inspect the exact HWND with `Invoke-PtWinApp`
+and match the current UIA type, Name, AutomationId and supported pattern. `>` describes a
+scoped search, not executable CSS or a guaranteed direct-child relationship; require a
+unique match and re-resolve after transitions.
 
-| Interaction | UI state & scope | Control locator | How to interact |
-|---|---|---|---|
-| Enable/disable | Module Settings page | `Toggle_QuickAccent`, Button/TogglePattern | Shared Resident lifecycle, actual worker path/PID. |
-| Activation mode | Expanded Activation key section | Local ComboBox named Activation key | `Select-PtComboBoxItem`; not the section Button. |
-| Input/hold duration | Current mode | Labeled Spinner; child Edit `InputBox` | RangeValue or edit/focus commit; rediscover after mode change. |
-| Game prevention | Activation section | Do not activate when Game Mode is on CheckBox | Toggle/read; game eligibility is independent. |
-| Set draft | Character sets section | Manage character sets Button | `Invoke-PtQuickAccentCharacterDialog`; owned lifetime only. |
-| Search sets | Owned draft | `CharacterSetsSearchBox` / Edit `TextBox` | Physical text; SetValue can bypass UserInput. Read query/filter. |
-| Select set | `AvailableCharacterSetsList` | Named descendant's owning ListItem | Realize; AddToSelection/RemoveFromSelection. Select can clear other sets. |
-| Select visible sets | Owned draft | `SelectAllCharacterSetsCheckBox` | Tri-state Toggle/Invoke; filtered rows only. |
-| Save/cancel | Same draft | Buttons `PrimaryButton` / `CloseButton` | Invoke once; observe closure. |
-| Position/description/order | Matching module section | Toolbar position ComboBox; labeled description/frequency/initial-selection toggles | Select/toggle, then observe an actual gesture. |
-| Exclusions | Excluded apps expanded | Local multiline Edit | SetValue/focus commit; retain unrelated lines. |
-| Held input | Owned foreground editor | Physical VK | `Invoke-PtQuickAccentGesture`; callback during shared held-key lifetime. |
-| Navigate toolbar | Owner editor foreground | `QuickAccentCharacterList` ListItems | Physical arrows/Space; Shift+Space reverses. Read selected peer and pixels. |
-| Open guide | Character sets section | `ReferenceGuideCard` | Invoke or guarded fresh-bounds click; register new secondary. |
-| Filter/browse guide | Guide HWND | `SearchBox` / `TextBox`; `LanguagesListView` | SetValue/read binding; scroll and rediscover virtualized rows. |
-| Hover | Guide set/key row | Character Button's Unicode name | Observe fresh associated tooltip/pixels, not just Name. |
-| Copy | Guide row; clipboard preserved | Character Button | `Invoke-PtClipboardWrite`, actual Settings writer, one completed copy. |
-| Close guide | Owned secondary | Close/back or WindowPattern | Shared ownership checks; preserve borrowed siblings. |
+**Settings window (Quick Accent page & Manage character sets dialog).** Start on the Quick
+Accent Settings page (`QuickAccentNavItem`). Expand sections as needed before locating
+child controls; changes inside the character-sets dialog remain drafts until Save.
 
-### Read-out notes
+| Control (English label / purpose) | Scoped UIA locator | Interaction / commit behavior |
+|---|---|---|
+| Quick Accent - enable switch | Quick Accent page > `Toggle_QuickAccent` (`Button` supporting TogglePattern). | Use the shared Resident lifecycle helper with the actual worker path and PID. |
+| Activation key | Expanded Activation key section > local `ComboBox` named Activation key (not the section Button). | Use `Select-PtComboBoxItem` with the exact HWND and observed option name. |
+| Input delay / Hold duration | Current activation mode > labeled `Spinner` > child `Edit` `InputBox`. | Set via RangeValue or edit/focus commit; rediscover after changing activation mode. |
+| Do not activate when Game Mode is on | Activation section > `CheckBox` matching the localized label. | Toggle/read; actual game eligibility is observed independently. |
+| Manage character sets | Character sets section > Manage character sets `Button`. | Use `Invoke-PtQuickAccentCharacterDialog` with owned draft lifetime only. |
+| Search character sets | Owned set draft dialog > `CharacterSetsSearchBox` / `Edit` `TextBox`. | Use physical text input (`SetValue` can bypass `UserInput`); read query and filtered rows. |
+| Select character set | Owned set draft dialog > `AvailableCharacterSetsList` > named descendant's owning `ListItem`. | Realize row, then use `AddToSelection` / `RemoveFromSelection` (`Select` can clear other sets). |
+| Select all visible character sets | Owned set draft dialog > `SelectAllCharacterSetsCheckBox`. | Tri-state Toggle/Invoke; applies to currently filtered rows only. |
+| Character sets draft - Save / Cancel | Owned set draft dialog > `Buttons` `PrimaryButton` / `CloseButton`. | Invoke once and observe modal closure. |
+| Toolbar position / description / sorting / initial selection | Matching Quick Accent section > Toolbar position `ComboBox`; labeled description, usage-frequency and initial-selection toggles. | Select/toggle the requested preference, then observe an actual gesture. |
+| Excluded apps | `Group` `AutomationId=QuickAccentExcludedApps` > child `Button` (`ExpandCollapsePattern`) > descendant `Edit` (empty `AutomationId`; UIA `Name` is placeholder text such as `Example: Teams.exe`). | Expand the child `Button`, locate the single descendant `Edit` inside `QuickAccentExcludedApps` (do not match by `Name` or offscreen rect height), scroll into view, SetValue + focus commit; retain all unrelated lines. |
+
+**Owned editor & Quick Accent toolbar.** Keep the owned text editor foregrounded during
+held-letter activation and toolbar navigation.
+
+| Control (English label / purpose) | Scoped UIA locator | Interaction / commit behavior |
+|---|---|---|
+| Held-letter activation gesture | Owned foreground editor HWND > physical VK. | Use `Invoke-PtQuickAccentGesture` and perform observations inside the shared held-key callback lifetime. |
+| Quick Accent toolbar character list | Uncloaked toolbar while owner editor is foreground > `QuickAccentCharacterList` `ListItems`. | Send physical arrows or Space (Shift+Space reverses); read the selected peer and inspect pixels. |
+
+**Reference guide window.** Register the newly opened secondary window as owned and
+preserve clipboard contents before copying characters.
+
+| Control (English label / purpose) | Scoped UIA locator | Interaction / commit behavior |
+|---|---|---|
+| Open Reference guide | Quick Accent page > Character sets section > `ReferenceGuideCard`. | Invoke or use a guarded fresh-bounds click; register the new secondary window. |
+| Filter / browse Reference guide | Reference guide HWND > `SearchBox` / `TextBox`; `LanguagesListView`. | SetValue and read binding; scroll and rediscover virtualized rows. |
+| Character tooltip (hover) | Reference guide HWND > set/key row > character `Button` matched by Unicode name. | Hover and observe the fresh associated tooltip and pixels, not just Name. |
+| Copy character | Reference guide HWND > character `Button` (clipboard preserved). | Use `Invoke-PtClipboardWrite` with the actual Settings writer for one completed copy. |
+| Close Reference guide | Owned secondary Reference guide window > Close/back control or WindowPattern. | Apply shared ownership checks and preserve borrowed sibling windows. |
+
+## How to observe the results
 
 - Under `properties`, `activation_key`, `do_not_activate_on_game_mode`, `show_description`,
   `sort_by_usage_frequency`, `start_selection_from_the_left` are scalars; `toolbar_position`,
@@ -85,6 +105,9 @@ Names below are localized examples.
   Keep Notepad's IME/layout condition distinct from an owned Latin fixture.
 - Combine identity, DWM cloak, list structure and owner foreground. Selection is not painted
   highlight evidence; first-frame claims need timestamped captures.
+- The toolbar HWND includes transparent outer shadow padding around the rounded pill; sample
+  theme/highlight pixels inside `QuickAccentCharacterList` physical bounds or review the captured
+  PNG directly rather than near the outer window rectangle.
 - The guide filters sets containing the query and retains their other mappings. Selected sets
   come first; remaining language/special groups sort within each group. Dotted circles are display
   aids, not copied characters. Scroll all realized headings and compare against the available-set

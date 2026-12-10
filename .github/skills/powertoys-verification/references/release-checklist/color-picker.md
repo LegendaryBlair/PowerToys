@@ -16,13 +16,12 @@
   can be configured through activation and mouse-button settings, not necessarily three
   identically named options. A later WinUI artifact requires its migration inclusion to be
   recorded; an earlier WPF observation is not WinUI evidence.
-- Missing elevation, a supported non-English language or controlled display-frequency input
-  blocks only that condition. Do not install language packs, disrupt the shared session,
-  or manufacture registry/elevation fallback conditions without authorization.
+- Missing elevation blocks only that condition. Do not disrupt the shared session or
+  manufacture registry/elevation fallback conditions without authorization.
 - Use the [module profile](../modules/color-picker.md) for interaction/restoration and the
   [frozen inventory](../assertion-inventories/color-picker.json) for detailed assertions.
 
-## Color Picker (16 items)
+## Color Picker (13 items)
 
 ### Activation and entry points
 
@@ -60,9 +59,6 @@
 - [ ] **Color name and magnifier** [ID: CP-PICKER-VISUALS] [ADMIN: NO] [CLARITY: REWRITTEN]
   Over one controlled surface, toggle Show color name on/off and confirm the sampled color's name appears/is hidden. Zoom in and inspect the magnified pixels: the picker's own UI corner must not be included. After zooming in/out, confirm the picker is visible in a normal screen capture. Restore the original setting.
 
-- [ ] **Display-frequency edge cases** [ID: CP-REFRESH-RATE] [ADMIN: NO]
-  With controlled frequency inputs, exercise reports `0` and `1`; both must use the 60 Hz fallback without overflow or one-second sampling. Reports greater than `1` retain their actual rate. Record which values were supplied: ordinary 60 Hz picking does not cover the sentinel branches.
-
 ### History and adjustment
 
 - [ ] **Select, remove and reopen history** [ID: CP-HISTORY] [ADMIN: NO] [CLARITY: REWRITTEN]
@@ -70,14 +66,6 @@
 
 - [ ] **Adjustment popup** [ID: CP-ADJUST] [ADMIN: NO] [CLARITY: REWRITTEN]
   Open Adjust color for the editor's selected color. Confirm the popup shows that color and its editing controls; dismiss without leaving an unintended color/history change.
-
-### Localization
-
-- [ ] **Module language** [ID: CP-LOCALIZATION] [ADMIN: NO] [CLARITY: REWRITTEN]
-  In a supported non-English Windows display language, inspect picker/editor labels and tooltips. Confirm the selected translations rather than English resource presence. Restore the original language; unavailable packs or disruptive sign-out requirements remain explicit blockers.
-
-- [ ] **Settings attribution language** [ID: CP-ATTRIBUTION] [ADMIN: NO]
-  In a supported non-English Settings language, inspect both attribution links. Translatable wording must be localized, contributor/product names preserved and link targets unchanged. English-only rendering or an `x:Uid` is not proof.
 
 ### Diagnostics
 

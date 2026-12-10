@@ -1,7 +1,7 @@
 {
   "Schema": "PtAssertionInventory.v1",
-  "Revision": 3,
-  "SourceSha256": "4A41B7CE6AB8EBAEBC34725E661CE84B72200DA98033D5EFD30E26FFB38A6A3B",
+  "Revision": 5,
+  "SourceSha256": "157807D4A3B8B5EEC1AFFDA6CA52827A4D314CEBE7A665320542F6B0CD2B1FDD",
   "Items": [
     {
       "Id": "QA-ARROWS",
@@ -256,10 +256,6 @@
         {
           "Id": "QA-RENDER-THEME",
           "Description": "Prerequisite: Reversible supported light/dark theme control. Both themes render legibly without losing selection or activation."
-        },
-        {
-          "Id": "QA-RENDER-RTL",
-          "Description": "Prerequisite: Existing RTL locale and fractional DPI. Edge selection and layout remain correct in the additional RTL/scaling condition."
         }
       ]
     },
@@ -294,11 +290,17 @@
       "Assertions": [
         {
           "Id": "QA-HOOKS-KEYUP",
-          "Description": "Prerequisite: Disposable authorized Keyboard Manager remap and downstream observer. False-start owner key-up reaches downstream and the remap still executes."
+          "Description": "With Keyboard Manager enabled and its active profile preserved/restored, a temporary shortcut-to-shortcut remap and Show-PtDesktopFixture.ps1 observer confirm false-start owner key-up reaches downstream and the remap still executes; verify byte-exact file restoration and live runtime undo.",
+          "Sources": [
+            "#49644"
+          ]
         },
         {
           "Id": "QA-HOOKS-INJECTION",
-          "Description": "Prerequisite: Disposable authorized centralized shortcut and input observer. Quick Accent replacement/arrow injections do not retrigger unrelated shortcuts."
+          "Description": "Using Invoke-PtQuickAccentLlKeyCapture during a Quick Accent commit, verify injected Backspace and Unicode/arrow events carry dwExtraInfo = 0x110 (CENTRALIZED_KEYBOARD_HOOK_DONT_TRIGGER_FLAG) and do not retrigger unrelated centralized shortcuts.",
+          "Sources": [
+            "#48572"
+          ]
         }
       ]
     },

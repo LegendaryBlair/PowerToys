@@ -18,7 +18,7 @@ Declare `ResourcePlan` and real `CleanupPlan` steps before mutation, using
 [session safety](session-safety.md). The template records both inventory inputs, captures
 declared Settings windows and rejects run-local regrouping. Conditional requirements remain
 in the child descriptions; missing fixtures affect those children, not independent observations.
-Keep all 18 scenarios and 57 children in a full Scenario A run.
+Keep all 18 scenarios and 56 children in a full Scenario A run.
 
 Declare only resources actually needed:
 
@@ -42,6 +42,15 @@ recovery file paths, not deserialized originals, into recorded callbacks.
 Use `New-PtNotepadFixture` / `Remove-PtNotepadFixture` from the
 [owned-fixture helpers](owned-fixtures.md), including exact tab ownership and explicit localized
 discard consent. Modern Notepad can reuse a process; do not close its other tabs.
+
+When pre-flight (`Get-PtInputMethodState`) shows an active non-Latin TSF IME (e.g. `zh-Hans-CN`
+Sogou/Microsoft Pinyin TIP), both Notepad and WinForms `OwnedText1`/`OwnedText2` (`ImeMode.Disable`
+only disables legacy IMM32, not TSF TIPs) can have physical Latin or Space keystrokes intercepted.
+If a non-IME Latin keyboard layout (such as `en-US` `0409:00000409`) is already enabled in User Profile,
+switch the foreground owned target with `Set-PtInputProfile -Target $target` before Latin-entry cases
+(`QA-ARROWS`, `QA-DELAY`, `QA-HOLD`, `QA-EXCLUSIONS`) and restore the exact original TSF profile and
+HKL in `finally` with `Restore-PtKeyboardLayoutSnapshot -Snapshot $receipt.OriginalSnapshot -ExpectedLayout @($receipt.TargetLayout)`.
+Never install a new keyboard layout; if no non-IME Latin layout is enabled, record that prerequisite explicitly.
 
 For Latin, same-process/different-window and exclusion comparisons, the checked-in
 `scripts\fixtures\quick-accent-text.ps1` supplies two WinForms TextBoxes with IME disabled
@@ -159,3 +168,30 @@ history preservation require an authorized isolated fixture or a child-specific 
 Restore before closing the guide/Settings provider. On failure retain the keeper and recovery
 receipt, do not clear clipboard, rebaseline or replay the copy. Browsing/filtering/hover remain
 independently executable.
+
+## Downstream hook fixture (`QA-HOOKS`)
+
+When Keyboard Manager (`PowerToys.KeyboardManagerEngine.exe`) is enabled, `QA-HOOKS` is
+drivable without an external pre-provisioned machine:
+
+1. **Preserve KBM profile:** Read `activeConfiguration.value` from
+   `%LOCALAPPDATA%\Microsoft\PowerToys\Keyboard Manager\settings.json` (typically `default`)
+   and snapshot `Keyboard Manager\<activeConfiguration>.json` with `Get-PtFileSnapshot`.
+   Declare that file in `ResourcePlan` (`Kind='File'`) and `CleanupPlan`.
+2. **Stage temporary remap & reload:** Add one benign shortcut-to-shortcut remap to
+   `remapShortcuts.global` using left/right modifier VKs and a non-menu target — e.g.
+   `162;160;120 → 162;160;75` (`LCtrl+LShift+F9 → LCtrl+LShift+K`; avoid `F10`, which moves
+   WinForms focus to the menu bar). Signal the named event
+   `PowerToys_KeyboardManager_Event_Settings` (`EventWaitHandle.OpenExisting`) so the engine
+   reloads immediately (it does not file-watch `default.json`). Send `0xA2`/`0xA0` (not
+   generic `0x11`/`0x10`) and verify the remap activates in `Show-PtDesktopFixture.ps1`
+   (`keys.jsonl`) **before** running Quick Accent gestures.
+3. **Observe:** For `QA-HOOKS-KEYUP`, run false-start Quick Accent gestures (below
+   `input_time_ms`), verify matching owner key-down/key-up counts in `keys.jsonl` and
+   `GetAsyncKeyState` up, then verify the KBM remap still executes. For `QA-HOOKS-INJECTION`,
+   wrap a Quick Accent commit in `Invoke-PtQuickAccentLlKeyCapture` (`scripts\pt-quick-accent.ps1`)
+   and verify injected `Backspace` (`0x08`) and `VK_PACKET` (`0xE7`) events carry
+   `ExtraInfo = 0x110` (`CENTRALIZED_KEYBOARD_HOOK_DONT_TRIGGER_FLAG`).
+4. **Restore & verify runtime undo:** In `finally`/Cleanup, restore the original KBM profile
+   bytes via `Restore-PtFileSnapshot`, re-signal `PowerToys_KeyboardManager_Event_Settings`,
+   and confirm both byte equality and that `LCtrl+LShift+F9` again delivers plain `F9`.

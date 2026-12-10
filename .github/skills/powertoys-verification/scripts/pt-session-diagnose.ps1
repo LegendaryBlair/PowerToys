@@ -36,6 +36,26 @@ try { @((New-Object -ComObject Shell.Application).Windows()).Count | Out-Null; $
 "  GetForegroundWindow()          = $fg"
 "  Shell.Application available    = $shellOk"
 
+Write-Host "`n--- Input method / TSF profile ---" -ForegroundColor Cyan
+try {
+    if (-not (Get-Command Get-PtInputMethodState -ErrorAction Ignore)) {
+        . "$PSScriptRoot\pt-input-layout.ps1"
+    }
+    $fgTarget = if ($fg -ne [IntPtr]::Zero) { Get-PtWindowIdentity -Hwnd $fg.ToInt64() } else { $null }
+    $ime = Get-PtInputMethodState -Target $fgTarget
+    $tsfLabel = if ($ime.TsfProfile) {
+        "$($ime.TsfProfile.Kind) lang=0x$($ime.TsfProfile.LangId.ToString('X4')) clsid=$($ime.TsfProfile.Clsid)"
+    } else { 'unavailable' }
+    "  Foreground HKL                 = $($ime.TargetLayoutHex)"
+    "  Active TSF profile             = $tsfLabel"
+    "  en-US (0409:00000409) enabled  = $($ime.EnglishUsAvailable)"
+    if ($ime.IsTipActive) {
+        Write-Host "  NOTE - A TSF IME (TIP) is active; Latin-letter UI tests (e.g. Quick Accent in Notepad) can use Set-PtInputProfile / Restore-PtKeyboardLayoutSnapshot when en-US is enabled." -ForegroundColor Yellow
+    }
+} catch {
+    Write-Host "  Input method probe unavailable: $($_.Exception.Message)" -ForegroundColor Yellow
+}
+
 Write-Host "`n--- Verdict ---" -ForegroundColor Cyan
 $consoleSession = ($exps | Select-Object -First 1).SessionId
 if ($me.SessionId -eq $consoleSession -and $fg -ne 0 -and $shellOk) {

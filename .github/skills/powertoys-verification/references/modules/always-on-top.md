@@ -101,7 +101,7 @@ actual popup belonging to the owned target; this is not a Settings-window contro
 |---|---|---|
 | Always On Top menu item | Current target-owned title-bar menu > `ControlType=MenuItem` with the observed localized AOT caption. | Inspect/invoke the real item; reopen to inspect its check state. Do not select by item index or substitute an internal command message. |
 
-### Read-out notes
+## How to observe the results
 
 - `Get-PtAlwaysOnTopWindowState` reads the exact target identity's pin marker, window styles,
   alpha availability, physical frame and DPI. It returns observations, not painted pixels

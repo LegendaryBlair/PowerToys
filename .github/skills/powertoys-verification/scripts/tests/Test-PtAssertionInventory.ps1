@@ -13,7 +13,7 @@ function Reject([scriptblock]$Body,[string]$Pattern){
 $expectedInventories=[ordered]@{
     'awake'=@(17,47)
     'always-on-top'=@(16,56)
-    'advanced-paste'=@(29,32); 'color-picker'=@(16,23); 'crop-and-lock'=@(9,10)
+    'advanced-paste'=@(29,32); 'color-picker'=@(13,20); 'crop-and-lock'=@(9,10)
     'environment-variables'=@(22,119); 'file-locksmith'=@(10,10); 'image-resizer'=@(12,18)
     'keyboard-manager'=@(25,132)
     'fancyzones'=@(34,167)
@@ -21,7 +21,7 @@ $expectedInventories=[ordered]@{
     'registry-preview'=@(13,28)
     'hosts-file-editor'=@(18,45)
     'new-plus'=@(9,9); 'peek'=@(18,18); 'power-display'=@(34,137); 'power-rename'=@(16,17); 'settings'=@(25,50)
-    'shortcut-guide'=@(17,90); 'workspaces'=@(35,67); 'zoomit'=@(36,36); 'quick-accent'=@(18,57)
+    'shortcut-guide'=@(17,90); 'workspaces'=@(35,67); 'zoomit'=@(36,36); 'quick-accent'=@(18,56)
 }
 $checklists=@(Get-ChildItem "$skill\references\release-checklist" -Filter '*.md' |
     Where-Object Name -NE 'index.md' | ForEach-Object BaseName)
