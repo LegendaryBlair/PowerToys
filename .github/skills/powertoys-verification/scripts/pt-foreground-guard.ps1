@@ -84,6 +84,10 @@ function Force-PtForeground {
         return $false
     }
 
+    if (-not [PtFg]::IsIconic($h) -and [PtFg]::GetForegroundWindow() -eq $h) {
+        return $true
+    }
+
     # Permission grant
     $proc = Get-Process | Where-Object { $_.MainWindowHandle -eq $h } | Select-Object -First 1
     if ($proc) { [PtFg]::AllowSetForegroundWindow($proc.Id) | Out-Null }

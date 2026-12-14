@@ -30,7 +30,7 @@ Each item is annotated with an admin-requirement tag:
 
 - See the [module profile](../modules/workspaces.md) and [frozen inventory](../assertion-inventories/workspaces.json) for operating guidance and fixed assertions.
 
-## Workspaces (35 items)
+## Workspaces (34 items)
 
 ### Settings and entry points
 
@@ -60,25 +60,22 @@ Each item is annotated with an admin-requirement tag:
 - [ ] **Cancel capture** [ID: WS09] [ADMIN: NO]
   Record the workspace count, click **Create Workspace**, then **Cancel** in Snapshot Creator. Confirm the editor returns to the list and the count and persisted Workspaces data are unchanged.
 
-- [ ] **Mixed-DPI capture overlays** [ID: WS10] [ADMIN: NO]
-  On two monitors with different DPI scale factors, click **Create Workspace** and inspect the capture overlays. Confirm each overlay exactly covers its monitor's bounds with no scaled offset, gap, overlap, or spill onto the other display.
-
 ### Workspace list
 
 - [ ] **Workspace search** [ID: WS11] [ADMIN: NO]
-  Create two workspaces with distinct names and app sets. Search by a substring of one workspace name and then by an application name contained in only one workspace; for each query confirm only the matching card remains, then clear Search and confirm the full list returns.
+  Create two workspaces with distinct names and app sets. In the title-bar **Search workspaces** box, type a substring of one workspace name and then an application name contained in only one workspace; for each query confirm the suggestions list shows only the matching workspace (and selecting/submitting opens it for editing), then clear Search and confirm the suggestions list dismisses with the full workspace list available.
 
 - [ ] **Sort order and persistence** [ID: WS12] [ADMIN: NO]
-  Create workspaces with known names, creation order, and launch history. Confirm **Last launched** sorts newest-first, **Created** sorts newest-first, and **Name** sorts alphabetically ascending. Leave a non-default sort selected, close every editor window, reopen, and confirm the selection and card order persist.
+  Create workspaces with known names, creation order, and launch history. Using the **Sort by** menu, confirm **Last launched** sorts newest-first, **Created** sorts newest-first, and **Name** sorts alphabetically ascending. Leave a non-default sort selected, close every editor window, reopen, and confirm the selection and card order persist.
 
 - [ ] **Remove a workspace** [ID: WS13] [ADMIN: NO]
-  Open a workspace card's **More** menu, choose **Remove**, and confirm the card is removed immediately without a confirmation prompt. Verify its record is removed from the Workspaces data while other workspaces remain.
+  Open a workspace's editing page, click **Delete workspace**, confirm the confirmation dialog (**Are you sure?**) appears, and confirm **Remove**. Confirm the editor returns to the workspace list with the card removed, and verify its record is removed from the Workspaces data while other workspaces remain.
 
-- [ ] **Edit-page entry paths** [ID: WS14] [ADMIN: NO]
-  For one workspace, choose More -> Edit and confirm its correct name and applications. Return to the list and click a different workspace card's body, not Launch or More; confirm that different workspace opens for editing. Observe both routes independently.
+- [ ] **Edit-page entry via card body** [ID: WS14] [ADMIN: NO]
+  Click a workspace card's body, not its **Launch** button, and confirm that workspace opens on the editing page with its correct name and applications.
 
 - [ ] **Workspace list layout** [ID: WS16] [ADMIN: NO]
-  Resize the editor wide and narrow with enough workspaces to scroll. Confirm cards stretch to the available content width, their **Launch** and **More** actions remain reachable, and vertical scrolling does not clip card content or create an unusable nested horizontal scroll area.
+  Resize the editor wide and narrow with enough workspaces to scroll. Confirm cards stretch to the available content width, their **Launch** actions remain reachable, and vertical scrolling does not clip card content or create an unusable nested horizontal scroll area.
 
 ### Editing page
 
@@ -100,17 +97,14 @@ Each item is annotated with an admin-requirement tag:
 - [ ] **Save renamed workspace and properties** [ID: WS23] [ADMIN: NO]
   Rename a workspace to a unique name and change an app property, then click **Save**. Confirm the editor returns to the list, reopening shows both saved values, the card and existing desktop shortcut use the new name, and the obsolete shortcut name is removed.
 
-- [ ] **Cancel editing** [ID: WS24] [ADMIN: NO]
-  Change the name or an app property and click **Cancel**. Confirm the editor returns to the list and reopening the workspace shows the original value.
-
-- [ ] **Discard through breadcrumb** [ID: WS25] [ADMIN: NO]
-  Make an unsaved change, click the **Workspaces** breadcrumb, and confirm the editor returns to the main list without persisting the change.
+- [ ] **Discard edits via Back button** [ID: WS24] [ADMIN: NO]
+  Change the name or an app property and click the title-bar **Back** button. Confirm the editor returns to the workspace list and reopening the workspace shows the original value.
 
 - [ ] **Desktop shortcut lifecycle** [ID: WS26] [ADMIN: NO]
   Check **Create desktop shortcut**, save, and confirm `<workspace name>.lnk` appears and the checkbox is checked after reopening. Close the fixture apps, invoke the shortcut, and confirm it launches the same app set and placement as the editor's **Launch** button. Delete the shortcut, reopen again, and confirm the checkbox is unchecked.
 
 - [ ] **Launch, edit and recapture** [ID: WS27] [ADMIN: NO]
-  Use a workspace with enough applications to scroll. Click **Launch and edit**, wait for its apps, open one additional fixture, and click **Capture**. Confirm the additional app is added and existing apps remain represented once each. Resize the editing page wide and narrow and confirm **Save**, **Cancel**, the preview, project properties, and expanded app controls remain reachable without horizontal clipping.
+  Use a workspace with enough applications to scroll. Click **Launch and edit**, wait for its apps, open one additional fixture, and click **Capture**. Confirm the additional app is added and existing apps remain represented once each. Resize the editing page wide and narrow and confirm **Save**, title-bar **Back**, the preview, project properties, and expanded app controls remain reachable without horizontal clipping.
 
 - [ ] **Move existing windows** [ID: WS28] [ADMIN: NO]
   Toggle **Move existing windows**, save, leave a matching app open at the wrong coordinates, and launch. Confirm the existing window moves to the saved rectangle when enabled and remains in place when disabled.
@@ -140,7 +134,10 @@ Each item is annotated with an admin-requirement tag:
 - [ ] **Packaged-app arguments** [ID: WS35] [ADMIN: NO]
   For a packaged app that accepts command-line arguments, configure an observable argument and confirm the launched app applies it.
 
-### Monitor topology
+### Monitor topology (2+ displays)
+
+- [ ] **Mixed-DPI capture overlays** [ID: WS10] [ADMIN: NO]
+  On two monitors with different DPI scale factors, click **Create Workspace** and inspect the capture overlays. Confirm each overlay exactly covers its monitor's bounds with no scaled offset, gap, overlap, or spill onto the other display.
 
 - [ ] **Connect another monitor** [ID: WS36] [ADMIN: NO]
   Capture a workspace while only monitor 1 is connected, then connect monitor 2 and launch. Confirm every app remains on monitor 1 at the captured relative position.

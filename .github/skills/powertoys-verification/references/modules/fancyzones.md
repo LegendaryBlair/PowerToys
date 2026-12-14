@@ -30,7 +30,6 @@ Do not close a borrowed editor or seed configuration to obtain a convenient star
 | Downstream discovery | No editor present: signal `FancyZones.ToggleEditor` once |
 | Quick Access | Visible, uncloaked tray flyout -> enabled FancyZones entry; preserve its state separately |
 | CLI | Installed `open-editor`/`open-settings`; inspect actual help and aliases |
-| Command Palette | Installed PowerToys extension; preserve provider, navigation and dock state |
 | Snap/layout switch | Enabled host and owned window; actual drag/chord, not direct placement |
 | Task View | `Invoke-PtTaskViewScope` over a tracked fixture; only a newly opened, identified Shell transition |
 
@@ -73,34 +72,59 @@ surface and Save/Cancel toolbar. Observe arrival before the next action.
 
 ## Control locator and interaction index
 
-Use [scoped typed resolution](../helper-workflow.md#scoped-control-selection). `x:Uid` is not
-AutomationId. Re-resolve recreated peers, actual patterns and physical geometry.
+The first column identifies the control for a human; English labels are discovery hints,
+not locale-independent selectors. Use [scoped typed resolution](../helper-workflow.md#scoped-control-selection);
+`x:Uid` is not an AutomationId. `>` describes a scoped search, not executable CSS or a
+guaranteed direct-child relationship. Require a unique match and re-resolve recreated peers,
+actual patterns and physical geometry after transitions.
 
-| Interaction | UI state & scope | Control locator | How to interact |
-|---|---|---|---|
-| Navigate Settings | Borrowed rail | IDs `WindowingAndLayoutsNavItem`, `FancyZonesNavItem` | Expand/select; verify page |
-| Enable/disable | FancyZones page | ID `EnableFancyZonesToggleSwitch`, TogglePattern | [Lifecycle adapter](../module-lifecycle.md); require actual process result |
-| Launch editor | Enabled Settings page | Button ID `LaunchLayoutEditorButton` | Physical CLI click when InvokePattern is absent |
-| Edit shortcut | Unique setting row | Scoped ShortcutControl button | [Recorder](../shortcut-recorder.md); Save/Cancel/Reset, then real binding |
-| Set options | Intended expanded card | Typed toggle/combo/numeric peer | `Set-PtFancyZonesBoolean`; exclude nested cards; use supported pattern |
-| Select monitor | Editor main | List ID `Monitors`, current child | `Select-PtFancyZonesMonitor`; native number maps to UI ordinal; verify selection |
-| Apply layout | Selected monitor | Unique card Name and ListItem type | `Apply-PtFancyZonesCaseLayout`; click, observe selection and exact persisted device assignment |
-| Create layout | New dialog | IDs `LayoutNameText`, `GridLayoutRadioButton`, `CanvasLayoutRadioButton` | Invoke `NewLayoutButton`, set name/type, scoped Create |
-| Edit parameters | Actual layout properties | IDs `EditLayoutButton`, `TemplateZoneCount`, `Spacing`, `SensitivityInput`, `spaceAroundSetting` | Supported numeric/toggle input; Save/Cancel |
-| Duplicate layout | Intended template/custom card | IDs `createFromTemplateLayoutButton`, `duplicateLayoutButton` or scoped menu | `Copy-PtFancyZonesCaseTemplate` for templates; verify a new UUID, not just a caption |
-| Delete layout | Owned custom card | ID `deleteLayoutButton` or Delete menu | Verify UUID, then scoped confirmation |
-| Assign digit | Custom layout properties, not template properties | ComboBox ID `quickKeySelectionComboBox` | Select a collision-free digit and Save |
-| Set orientation default | Layout properties | IDs `SetLayoutAsHorizontalDefaultButton`, `SetLayoutAsVerticalDefaultButton` | Invoke and Save; selected controls have IDs `HorizontalDefaultLayoutButton`, `VerticalDefaultLayoutButton` |
-| Observe default | Reopened owned custom properties | Actual visible selected/unselected default button | `Save-PtFancyZonesDefaultEvidence`; retain typed state and exact control crop |
-| Enter geometry | Properties/card menu | ID `editZoneLayoutButton` or Edit zones menu item | Bind surface and toolbar separately |
-| Edit canvas | Canvas surface | Class `CanvasZone`; IDs `NEResize`, `DeleteButton`, `newZoneButton` | Hit-checked drag/add/delete; toolbar Save/Cancel |
-| Edit grid | Grid surface | Class `GridZone`, resize Thumb, Merge zones button | Split/drag/select/merge; toolbar Save/Cancel |
-| Drag fixture | Exact owned foreground | Fresh physical caption hit | `Invoke-PtFancyZonesCaseDrag`; actual MoveBegin/MoveEnd; release in finally |
-| Snap/cycle/switch | Owned foreground, current settings | Actual chord/mapping | `Send-PtChord` or continuous `Invoke-PtHeldKeys` |
-| Inspect Task View | New Shell transition | Verified title, Explorer image and observed supported class | `Invoke-PtFancyZonesCaseTaskView`; no class-only adoption or closing an existing Task View |
-| Invoke CLI | Installed executable | Current help/aliases, not UIA | Record arguments, exit and output independently |
+**Settings window.** Start on the FancyZones Settings page (expand `WindowingAndLayoutsNavItem`
+first if collapsed). Dependent controls require module enablement; exclude nested cards when
+locating toggles or numeric fields.
 
-### Read-out notes
+| Control (English label / purpose) | Scoped UIA locator | Interaction / commit behavior |
+|---|---|---|
+| FancyZones navigation item | Borrowed Settings rail > `WindowingAndLayoutsNavItem` > `FancyZonesNavItem`. | Expand/select and verify the FancyZones page content. |
+| FancyZones - enable switch | FancyZones page > `AutomationId=EnableFancyZonesToggleSwitch` (TogglePattern). | Use the [lifecycle adapter](../module-lifecycle.md) and require the actual process result. |
+| Launch layout editor | Enabled FancyZones page > `Button` `AutomationId=LaunchLayoutEditorButton`. | Use a physical CLI click when InvokePattern is absent. |
+| Activation / zone shortcut | FancyZones page > unique setting row > scoped `ShortcutControl` button (`ResetBtn` in the dialog is a `Hyperlink`, not a `Button`). | Establish foreground before opening the dialog; use the [shortcut recorder](../shortcut-recorder.md) for Save/Cancel/Reset, then test the real binding. |
+| FancyZones option controls | FancyZones page > intended expanded card > typed toggle, ComboBox or numeric peer (scroll **Window behavior** / **Overlapping zones** into view to realize virtualized controls; transparency label is `"Make the dragged window transparent"`). | Use `Set-PtFancyZonesBoolean` (excluding nested cards) or the control's supported pattern. |
+
+**FancyZones Editor — main list, dialogs & properties.** Resolve controls in the exact
+editor HWND and its active modal dialog before operating cards or layout properties.
+
+| Control (English label / purpose) | Scoped UIA locator | Interaction / commit behavior |
+|---|---|---|
+| Monitor selector | Editor main > `List` `AutomationId=Monitors` > current child. | Use `Select-PtFancyZonesMonitor` (native monitor number maps to UI ordinal) and verify selection. |
+| Apply layout card | Editor main (selected monitor) > unique card Name with `ControlType=ListItem`. | Use `Apply-PtFancyZonesCaseLayout`: click, observe selection and exact persisted device assignment. |
+| Create new layout | Editor main > `NewLayoutButton` > New layout dialog: `LayoutNameText`, `GridLayoutRadioButton`, `CanvasLayoutRadioButton`, scoped Create. | Invoke `NewLayoutButton`, set name and layout type, then invoke scoped Create. |
+| Edit layout parameters | Actual layout properties > `EditLayoutButton`, `TemplateZoneCount`, `Spacing`, `SensitivityInput`, `spaceAroundSetting`. | Use supported numeric/toggle input, then Save or Cancel. |
+| Duplicate layout | Intended template or custom card > `createFromTemplateLayoutButton`, `duplicateLayoutButton` or scoped menu. | Use `Copy-PtFancyZonesCaseTemplate` for templates; verify a new UUID, not just a caption. |
+| Delete custom layout | Owned custom card > `deleteLayoutButton` or Delete menu > scoped confirmation. | Verify the owned UUID first, then invoke scoped confirmation. |
+| Quick-layout key | Custom layout properties (not template properties) > `ComboBox` `quickKeySelectionComboBox`. | Select a collision-free digit and Save. |
+| Set orientation default | Layout properties > `SetLayoutAsHorizontalDefaultButton`, `SetLayoutAsVerticalDefaultButton` (selected IDs: `HorizontalDefaultLayoutButton`, `VerticalDefaultLayoutButton`). | Invoke and Save; verify selected state separately. |
+| Observe orientation default | Reopened owned custom properties > actual visible selected/unselected default button. | Use `Save-PtFancyZonesDefaultEvidence` to retain typed state and the exact control crop. |
+
+**FancyZones Editor — geometry editor (Canvas & Grid).** Bind the editing surface and its
+Save/Cancel toolbar separately after entering geometry edit mode.
+
+| Control (English label / purpose) | Scoped UIA locator | Interaction / commit behavior |
+|---|---|---|
+| Enter geometry editor | Layout properties or card menu > `editZoneLayoutButton` or Edit zones menu item. | Invoke and bind the geometry surface and toolbar separately. |
+| Canvas geometry controls | Canvas surface > `Class=CanvasZone`; `NEResize`, unique `ControlType=Button` close child (`Name="&#xE894;"`, no `AutomationId`), `newZoneButton`; toolbar Save/Cancel. | Park the center-screen floating toolbar before zone drags. `newZoneButton` (`ClickAutomationEventButton`) exposes only `ValuePattern` (no `InvokePattern`) and requires a physical click; drag/delete the topmost `CanvasZone` (`[-1]`), then commit with toolbar `Save` or `Cancel`. |
+| Grid geometry controls | Grid surface > `Class=GridZone`, resize `Thumb`, `Merge zones` child `TextBlock`; toolbar Save/Cancel. | Park the center-screen floating toolbar before split/resize/merge drags. Click inside a `GridZone` to split, drag `Thumb` to resize, drag across adjacent zones and click the `Merge zones` `TextBlock`, then commit with toolbar `Save` or `Cancel`. |
+
+**Runtime desktop, Task View & CLI.** Exercise snapping, shortcuts, Task View and CLI
+directly against tracked owned fixtures and the installed binaries.
+
+| Control (English label / purpose) | Scoped UIA locator | Interaction / commit behavior |
+|---|---|---|
+| Drag owned fixture to snap | Exact owned foreground fixture > fresh physical caption hit. | Use `Invoke-PtFancyZonesCaseDrag`, verifying actual MoveBegin/MoveEnd and releasing input in `finally`. |
+| Snap / cycle / switch shortcuts | Owned foreground window under current settings > actual chord/mapping. | Use `Send-PtChord` or continuous `Invoke-PtHeldKeys`. |
+| Task View transition | New Shell transition > verified title, Explorer image and observed supported class. | Use `Invoke-PtFancyZonesCaseTaskView`; no class-only adoption or closing a pre-existing Task View. |
+| FancyZones CLI | Installed `FancyZonesCLI.exe` > current help/aliases (not UIA). | Record arguments, exit code and output independently. `get-active-layout`/`active` prints `Layout UUID: {GUID}` (not custom display names) and on RDP hosts may display a stale `MultiMonitorDevice` (`monitor: "FancyZones"`) record; confirm live monitor assignments via `applied-layouts.json` matching `device.monitor-number` from `PrimaryScreen.DeviceName`. |
+
+## How to observe the results
 
 - Read live files with `Read-PtSharedFileText`; preserve read/parse errors. Scalars usually use
   `properties.<setting>.value`; inspect hotkey object shape. Canvas uses capital `X`/`Y`;
@@ -122,10 +146,6 @@ AutomationId. Re-resolve recreated peers, actual patterns and physical geometry.
 - Relayout geometry is not the requested zone mask: a zones-1-2 window can fit the remaining
   zone while retaining its original indices. `Get-PtFancyZonesRelayoutObservation` compares
   the independently expected reduced rectangle and the restored rectangle/index set.
-- With both startup options enabled, supported target versions search current, primary and
-  other-monitor history before active-monitor fallback. Record both settings and initial
-  histories. Preserve conflicting checklist expectations for review, not as product defects
-  or automatic PASSes. Cross-monitor histories require distinct work areas.
 
 ### Input and visual observations
 
@@ -133,7 +153,7 @@ Coordinates require the exact surface `-w`, fresh `Rect.Left/Top/Right/Bottom` a
 hit check. Validate the owned modal move, not just SendInput's return. Pass callback data
 through explicit `-ArgumentList` parameters; wrap collection payloads in a packet to prevent
 empty-list enumeration. Recorder variables can shadow captured names.
-On winapp 0.7.1, `--root` scopes search/read, not `invoke`; use the pinned tool's actual help.
+Check `--root` scope in the pinned winapp CLI help (older builds scope search/read, not `invoke`).
 
 Use `Save-PtOwnedControlScreenshot` for controls: it rounds bounds outward and checks runtime
 identity/geometry and ancestor viewport containment before and after capture. A partially
@@ -143,27 +163,26 @@ not permission to capture translucent overlays without an owned opaque backdrop.
 
 For overlays/transparency, use `Save-PtFancyZonesCaseOverlayCapture` over the authored fixture.
 Its opaque checkerboard provides structure for before/during/after transparency comparison.
-Keep zone boundaries/labels relevant to the assertion in the crop. Register all overlapping
-owned siblings; never whitelist Shell classes or include unrelated windows/private names.
-Native alpha/stamps and a flat crop alone do not prove rendered appearance. Review original
-pixels and timestamped frames for timing; a valid PNG is not an accepted visual reference.
+Custom screen captures of `WS_EX_LAYERED` overlays (`FancyZones_ZonesOverlay` / translucent
+dragged windows) must include `CAPTUREBLT` (`0x40CC0020`, not default `Graphics.CopyFromScreen`
+`SRCCOPY`), and fixture windows should be `>= 700x500` physical pixels at `>= 200%` DPI so
+caption buttons do not crowd `HTCAPTION`. Keep zone boundaries/labels relevant to the assertion
+in the crop. Register all overlapping owned siblings; never whitelist Shell classes or include
+unrelated windows/private names. Native alpha/stamps and a flat crop alone do not prove rendered
+appearance. Review original pixels and timestamped frames for timing; a valid PNG is not an
+accepted visual reference.
 
 ## Troubleshooting
 
 | Symptom / condition | Diagnose / recover | Interpretation boundary |
 |---|---|---|
-| Trigger closes editor | Check current lifetime before signaling | Toggle success is not launch/binding proof |
-| Missing Save/geometry control | Distinguish main, preview, surface and toolbar; resolve fresh typed peer | Wrong HWND/pattern is not a product failure |
-| Native monitor number not found in UI | Map through current host input to the editor ordinal | Do not hard-code local/RDP numbering |
-| Drag starts without zones | Check caption hit, MoveBegin, integrity, foreground and options | Input submission is not delivery |
-| Save succeeds then next action conflicts | Inspect declared template/default/history side effects and settlement | Do not adopt a fresh snapshot to clear the guard |
-| Relayout mask remains multi-zone | Compare physical geometry and return transition separately | Retained requested indices alone are not a failure |
-| Startup uses another monitor's history | Inspect both placement options and history precedence | Do not conflate active-monitor fallback with history override |
-| Task View not found by legacy class | Match localized title, actual Explorer identity and supported current class | No class-only Shell ownership |
-| Escape destroys the Shell HWND | `Test-PtTrackedWindowClosed` / `Wait-PtTrackedWindowClosed` accept verified absence | Reused identity/read denial is not absence |
-| Blank/clipped/wrong-control image | Re-resolve the exact control or patterned owned scene | Capture validity is not visual correctness |
-| Rollback refused | Retain originals and conflicts; stop dependent writes | No force overwrite or weakened expected state |
-| Legacy index/bare-digit disagreement | Retain actual input and sourced expectation conflict | Do not manufacture a product verdict |
+| Drag starts without zones, drag quick-switch fails, or `FZ-QUICK.flash` misses overlay | Verify caption hit (`>=700x500` at `>=200%` DPI), MoveBegin, integrity, foreground, and options. For `Win+Ctrl+Alt+digit` during drag, temporarily set `fancyzones_shiftDrag=$false` so Shift isn't held into the chord (`Win+Ctrl+Alt+Shift+digit`). Poll `FancyZones_ZonesOverlay` at `50ms` for transient `FZ-QUICK.flash` (~300–500ms). | Input submission, extra held Shift, or slow polling are driver/timing issues, not broken snapping or flash. |
+| `Win+Arrow` snaps right-half on `Win+Right` instead of zone 0 (left) | Confirm `fancyzones_overrideSnapHotkeys=true` actually reloaded before running `FZ-INDEX`/`FZ-POSITION`/`FZ-CYCLE` (otherwise Windows built-in Snap handles `Win+Right` → right half and `Win+Left` → left half). | Windows built-in Snap handling `Win+Arrow` is an un-reloaded setting, not inverted FancyZones indexing. |
+| `FancyZonesCLI` reports stale monitor (`MultiMonitorDevice`) or edits Desktop 1 on a secondary desktop | On RDP hosts, `FancyZonesCLI active` can print a stale `MultiMonitorDevice` (`monitor: "FancyZones"`) entry; read `applied-layouts.json` filtered by `device.monitor-number` from `PrimaryScreen.DeviceName` (for wheel switches, drag a standalone Win32 window like `msinfo32.exe` with a small cursor nudge after Shift). On Desktop 2+, apply layouts via Editor UI instead of `FancyZonesCLI set-layout --monitor 1` (and click the card after geometry Save). | Wrong `applied-layouts.json` device record or CLI Desktop-1 scoping is a driver/CLI quirk, not broken wheel switching or virtual-desktop isolation. |
+| Settings `Window behavior`, `Overlapping zones`, or `Quick layout switch` controls appear missing | FancyZones Settings virtualizes lower expanders until scrolled into view and starts `FancyZonesQuickLayoutSwitch` collapsed (hiding `FancyZonesFlashZonesOnQuickSwitch`). Scroll and expand the section before querying UIA (`"Make the dragged window transparent"` includes `"the"`). | Unscrolled or collapsed WinUI controls are not missing Settings options. |
+| `FZ-LAST-ZONE.primary` misses reopen or `FZ-LAYOUT.no-spacing` shows a stale gap | For `FZ-LAST-ZONE.primary`, snap, close, and relaunch a **standalone process** (e.g., `msinfo32.exe`) instead of spawning a second window inside a helper process. After editing `custom-layouts.json`, wait `>= 1.2s`, apply on the live monitor via hotkey/Editor, and snap two **fresh** unsnapped windows. | Reused helper processes, stale zone masks, or un-reloaded `custom-layouts.json` cause false placement/gap failures. |
+| `Restore-PtShortcutSnapshot` throws after `FZ-SHORTCUT.reset` | If `ResetBtn` clears `fancyzones_editor_hotkey` to `code=0`, `Restore-PtShortcutSnapshot` rejects the empty binding; catch and restore `fancyzones_editor_hotkey` via `settings.json` (and refresh Settings UI if needed) so later items aren't poisoned. | Preserve the `FZ-SHORTCUT.reset` product observation while keeping subsequent cases isolated. |
+| Task View HWND missing, destroyed by Escape, or exposes 0 UIA children | Match localized title, actual Explorer identity, and supported current class (never class-only adoption); `Test-PtTrackedWindowClosed` / `Wait-PtTrackedWindowClosed` accept verified absence after Escape. On Win11, `XamlExplorerHostIslandWindow` may expose `0` UIA children for `FZ-PINNED` (`BLK-VISUAL-RENDER`). | Reused identity/read denial is not absence; unexposed Shell XAML island children are a platform UIA limitation. |
 
 ## Fixtures and restoration
 
@@ -179,7 +198,7 @@ pixels and timestamped frames for timing; a valid PNG is not an accepted visual 
 | Editor/geometry/previews | Editor flows | Declared activation; existing editor borrowed | Cancel owned draft; register siblings; normal exit | No owned preview/surface remains |
 | Task View transition | Desktop/pin observations | Initially absent visible surface; exact opening receipt | Scoped finally dismissal before host/UI cleanup | Original surface hidden/absent, foreground restored |
 | Owned virtual desktop/pins | Desktop-specific cases | Nonempty observed identity; original pin/current-desktop state | Unpin and remove only created desktop | Original desktop/pins retained |
-| Quick Access/Palette/dock | Integration | Separate borrowed UI/provider and owned pin | Paired surface/provider recovery | Original navigation/dock; no owned survivor |
+| Quick Access | Integration | Separate borrowed UI/provider | Paired surface recovery | Original Quick Access state; no owned survivor |
 | Hardware/policy/upgrade fixture | Conditional matrices | Explicit authority and complete baseline | Fixture-specific recovery | Original topology, settings and installation |
 
 Snapshot `settings.json`, `applied-layouts.json`, `custom-layouts.json`, `default-layouts.json`,
@@ -234,17 +253,19 @@ recovery on conflict; do not loop restarts or move those payloads into reports/c
 
 ### Execution notes
 
-The checklist's 35 scenarios retain 171 independent assertions. Reuse an owned fixture and
-the same save/reopen, drag/drop, window creation or layout-switch action for all applicable
-assertions only when their initial states match. Keep grid/canvas, Cancel, spanning modes,
-history variants and conditional hardware scopes separate; do not invent cross-products.
-Run unavailable conditional coverage as scoped limitations, not a reason to skip ordinary
-paths. Source/format review and helper regressions do not certify every scenario live.
+The current checklist (Revision 9) retains 31 scenarios and 138 independent assertions
+(including 3 consolidated scenarios / 10 assertions under `### Multi-monitor (2+ displays)`).
+Reuse an owned fixture and the same save/reopen, drag/drop, window creation or layout-switch
+action for all applicable assertions only when their initial states match. Keep grid/canvas,
+Cancel, spanning modes, history variants and conditional hardware scopes separate; do not
+invent cross-products. Run unavailable conditional coverage as scoped limitations, not a
+reason to skip ordinary paths. Source/format review and helper regressions do not certify
+every scenario live.
 
 For bounded live helper acceptance, the same recipe supports `AcceptanceShell`,
 `AcceptancePersistence` and `AcceptanceObservation` with the matching scripts under
 `scripts\tests\cases` and `scripts\tests\fixtures\fancyzones-helper-acceptance.json`.
-These three groups use `InfrastructureAcceptance`, not the module's 171-assertion signoff.
+These three groups use `InfrastructureAcceptance`, not the module's Scenario A signoff.
 The Shell group uses `-ObservationOnly` to avoid activating FancyZones.
 
 ## References

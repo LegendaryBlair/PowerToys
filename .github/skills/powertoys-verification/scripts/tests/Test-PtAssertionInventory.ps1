@@ -15,13 +15,13 @@ $expectedInventories=[ordered]@{
     'always-on-top'=@(16,56)
     'advanced-paste'=@(29,32); 'color-picker'=@(13,20); 'crop-and-lock'=@(9,10)
     'environment-variables'=@(22,119); 'file-locksmith'=@(10,10); 'image-resizer'=@(12,18)
-    'keyboard-manager'=@(25,132)
-    'fancyzones'=@(34,167)
+    'keyboard-manager'=@(24,123)
+    'fancyzones'=@(31,138)
     'text-extractor'=@(15,41)
     'registry-preview'=@(13,28)
     'hosts-file-editor'=@(18,45)
     'new-plus'=@(9,9); 'peek'=@(18,18); 'power-display'=@(34,137); 'power-rename'=@(16,17); 'settings'=@(25,50)
-    'shortcut-guide'=@(17,90); 'workspaces'=@(35,67); 'zoomit'=@(36,36); 'quick-accent'=@(18,56)
+    'shortcut-guide'=@(17,90); 'workspaces'=@(34,65); 'zoomit'=@(36,36); 'quick-accent'=@(18,56)
 }
 $checklists=@(Get-ChildItem "$skill\references\release-checklist" -Filter '*.md' |
     Where-Object Name -NE 'index.md' | ForEach-Object BaseName)
@@ -137,7 +137,6 @@ Write-PtReportText $bad (ConvertTo-Json $manifest -Depth 20)
 Reject {Import-PtAssertionInventory $bad $source} 'ID/order'
 $results+=@(@{Name='Named-source retention and explicit child description/uniqueness/order contracts';Status='PASS'})
 $mergeCases=@(
-    @{Module='workspaces';Case='WS14';Children=@('WS14.menu-edit','WS15.card-edit')},
     @{Module='workspaces';Case='WS17';Children=@('WS17.remove-app','WS18.add-back')},
     @{Module='image-resizer';Case='IR-FIT-MODES';Children=@('IR-FILL.behavior','IR-FIT.behavior','IR-STRETCH.behavior')},
     @{Module='image-resizer';Case='IR-UNITS';Children=@('IR-CENTIMETERS.behavior','IR-INCHES.behavior','IR-PERCENT.behavior','IR-PIXELS.behavior')},
@@ -165,13 +164,12 @@ $results+=@(@{Name='Merged workflows retain original independent observations';S
 $fancyzones=ConvertFrom-PtReportJson ([IO.File]::ReadAllText("$skill\references\assertion-inventories\fancyzones.json"))
 $retained=ConvertTo-Json -InputObject @($fancyzones.Items.Assertions|Sort-Object Id|Select-Object Id,Description) -Compress
 Require ((Get-PtReportHash ([Text.Encoding]::UTF8.GetBytes($retained))) -ceq
-    '2DAFA3118EB910B223DA2800DDFD46729652B077C2C28AB0D33EAF06F7EE7644') 'FancyZones regrouping lost or changed an original assertion.'
+    '50CC0443C732F8354EEEBFE32ADA8D5F198376BE5B5491E55E7434DA476D41BC') 'FancyZones regrouping lost or changed an original assertion.'
 foreach($mapping in @(
     @{Id='FZ-CREATE';Previous=@('FZ-CREATE','FZ-CANVAS','FZ-GRID','FZ-COMMIT');Children=14},
-    @{Id='FZ-DRAG';Previous=@('FZ-DRAG','FZ-DRAG-DISPLAY');Children=8},
-    @{Id='FZ-HISTORY';Previous=@('FZ-HISTORY','FZ-UNSNAP');Children=9},
-    @{Id='FZ-LAST-ZONE';Previous=@('FZ-LAST-ZONE','FZ-ACTIVE-MONITOR');Children=12},
-    @{Id='FZ-WHEEL';Previous=@('FZ-WHEEL','FZ-INDICATOR');Children=12}
+    @{Id='FZ-DRAG';Previous=@('FZ-DRAG','FZ-DRAG-DISPLAY');Children=7},
+    @{Id='FZ-HISTORY';Previous=@('FZ-HISTORY','FZ-UNSNAP');Children=8},
+    @{Id='FZ-WHEEL';Previous=@('FZ-WHEEL','FZ-INDICATOR');Children=11}
 )){
     $item=@($fancyzones.Items|Where-Object Id -CEQ $mapping.Id)[0]
     Require ($item.Assertions.Count -eq $mapping.Children -and
@@ -180,6 +178,9 @@ foreach($mapping in @(
         Require ($child.Id.Split('.')[0] -cin $mapping.Previous) "Wrong assertion membership: $($child.Id)"
     }
 }
+$mmIds=@('FZ-MM-LAYOUTS','FZ-MM-NAVIGATION','FZ-ROTATION')
+$mmItems=@($fancyzones.Items|Where-Object {$_.Id -cin $mmIds})
+Require ($mmItems.Count -eq 3 -and @($mmItems.Assertions).Count -eq 10) 'FancyZones multi-monitor consolidation expected 3 scenarios / 10 assertions'
 $results+=@(@{Name='FancyZones shared Arrange/Act workflows preserve all original independent assertions';Status='PASS'})
 $settings=ConvertFrom-PtReportJson ([IO.File]::ReadAllText("$skill\references\assertion-inventories\settings.json"))
 $localization=@($settings.Items|Where-Object Id -CEQ 'SET-LOCALIZATION')

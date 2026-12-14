@@ -25,7 +25,7 @@ Establish ownership and input readiness using [Fixtures and restoration](#fixtur
 | Physical binding | Read `properties.EditorShortcut`; inject against a compatible owned foreground fixture -> **List**. No event substitution. |
 | Downstream activation | `Invoke-PtSharedEvent -Name 'NewKeyboardManager.Open'` -> observe **List**. Not proof of a binding/navigation route. |
 | Classic | Settings' Remap keys/Remap shortcuts -> **Classic draft**. Restore mode; switching cannot rescue a new-editor verdict. |
-| Dashboard / CmdPal / Dock | Exercise actual listing/command/pin. Track extension processes and restore owned pins/companions. |
+| Dashboard | Exercise actual Settings Dashboard listing and launch action. Dashboard **Shortcuts** is an alphabetically virtualized list in the **left column** below Quick Launch — scroll the left pane downward directly (not the right-hand Utilities pane) to realize **Open Keyboard Manager**. |
 
 ## UI state-transition map
 
@@ -54,45 +54,79 @@ Observe structural arrival; a successful Invoke is not evidence that the next su
 
 ## Control locator and interaction index
 
-Use [typed scoped resolution](../helper-workflow.md#scoped-control-selection). Confirm patterns and
-target-local captions; resource keys are not AutomationIds. Conditional routes need live discovery.
+The first column identifies the control for a human; English labels are localization hints,
+not locale-independent selectors. Use [typed scoped resolution](../helper-workflow.md#scoped-control-selection),
+confirming patterns and target-local captions in a fresh UIA tree; resource keys are not
+AutomationIds. `>` describes a scoped search, not executable CSS or a guaranteed direct-child
+relationship. Require a unique match, re-resolve after transitions, and discover conditional
+routes live.
 
-| Interaction | UI state & scope | Control locator | How to interact |
-|---|---|---|---|
-| Open editor | Settings module page, new mode, enabled | `AutomationId=KeyboardManagerLaunchEditorButton`, `Button` | Invoke; independently resolve resulting process/window. |
-| Add mapping | List | `AutomationId=NewRemappingBtn`, `Button` | Invoke once; wait for fields and dialog controls. |
-| Choose action | Mapping draft | `ActionTypeComboBox`, `ComboBox` | `Select-PtComboBoxItem` with actual localized option; observe dependent fields. |
-| Enter replacement text | Mapping draft, Text action | `TextContentBox`, `Edit` | SetValue and read the complete value; preserve logical line breaks. Save/reopen and physical activation are separate observations. |
-| Configure a program | Mapping draft, Run program action | `ProgramPathInput`, `ProgramArgsInput`, `StartInPathInput`, each `Edit` | SetValue separately, move focus before Save, then compare saved path/arguments/directory and the owned process's actual startup receipt. Blank Start in is intentional. |
-| Browse program / directory | Program draft | `ProgramPathSelectButton` / `StartInSelectButton`, `Button` | Invoke one picker; resolve its owned HWND and current file/folder selection controls. Select only an owned fixture or cancel, then read the originating field. Elevation is a separate prerequisite. |
-| Select launch context | Program draft | `ElevationComboBox`, `VisibilityComboBox`, `IfRunningComboBox`, each `ComboBox` | Enumerate target-local options and use `Select-PtComboBoxItem`; verify the actual selected option. Do not choose End task or affect an existing user process. |
-| Enter URL | Mapping draft, Open URL action | `UrlPathInput`, `Edit` | SetValue, move focus, read back; distinguish accepted Save from validation. Activation needs an owned handler tab and exact URL observer, not merely Shell dispatch. |
-| Select a condition | Single-key trigger, key/shortcut action | `ConditionComboBox`, `ComboBox` | Select the localized Always/Alone option with readback. After changing action category, rediscover visibility/enabled state; an offscreen retained node is not a usable condition control. |
-| Restrict target application | Shortcut-trigger draft | `AppSpecificCheckBox`, `CheckBox`; `AppNameTextBox`, `Edit` | Toggle On only if Off; SetValue to the actual process basename without `.exe`. Confirm targetApp in the saved app-specific entry before the checklist's full per-application matrix. |
-| Pick trigger | Mapping draft, trigger field | `KeyButton`, `Button`, within `TriggerKeyToggleBtn` | Invoke unique dropdown. Multiple shortcut slots require identifying the requested slot. |
-| Pick target | Mapping draft, key/shortcut action | `KeyButton`, `Button`, within `ActionKeyToggleBtn` | Invoke unique dropdown; do not select a window-global repeated ID. |
-| Select key | Picker for known field/slot | `KeyListView` -> `ListItem`, exact key name | Wait for realization; supported ScrollItem then Invoke. Do not reopen the picker. |
-| Search keys | Key picker | `KeySearchBox` -> current `Edit` | Discover inner ID, SetValue, observe filtering; keyboard selection needs guarded keys/readback. |
-| Record field | Mapping draft, one field | `TriggerKeyToggleBtn` / `ActionKeyToggleBtn`, `Button` | Discover Toggle/Invoke; record physical keys, stop, observe unchecked state. Not the Settings shortcut recorder. |
-| Save | Mapping draft | Dialog `PrimaryButton`, enabled `Button` | Invoke once; observe close versus validation; independently read both stores. |
-| Cancel | Mapping draft | Current dialog-scoped localized cancel/close `Button` | Resolve from current tree and Invoke; process closure does not simulate Cancel. |
-| Edit row | List, not Select mode | `RemappingsListView` -> owned `ListItem` | Identify by trigger/target and store identity, then Invoke; Name may be a model type. |
-| Toggle row | Unique owned mapping row | Descendant `MappingEnabledToggle`, `Button` with TogglePattern | Read current state; Toggle only when needed. Compare editor IsActive and engine entry separately. |
-| Delete row | Unique owned mapping row | Descendant `MappingMenuButton`, `Button`; current localized Delete `MenuItem` | Invoke menu once, wait for its scoped Delete MenuItem, then Invoke and confirm PrimaryButton. Do not replay menu Invoke while waiting; cancel is independent. |
-| Search / filter | List | `TextBox`, `Edit`, under `SearchBox`; `FilterButton`, `Button` | SetValue for search. Invoke FilterButton once; wait for `WinFilterToggle`/`CtrlFilterToggle`/`AltFilterToggle`/`ShiftFilterToggle` buttons, `AppFilterCombo` ComboBox and `ClearFiltersBtn` Button. Toggle/select with readback; re-resolve rows. |
-| Select visible rows | List, Select mode | `SelectionModeButton`, `Button`; owned `ListItem` under the appropriate category list | Invoke mode; scroll the identified owned row into view, then SelectionItem.AddToSelection. Read actual selected rows and `DeleteSelectedBtn` count; selection must not open an edit dialog. |
-| Delete selected rows | Select mode | `DeleteSelectedBtn`, `Button`; current confirmation PrimaryButton and localized cancel Button | Invoke once, wait for confirmation, then independently exercise cancel/confirm. Compare selected, hidden and unselected owned UUIDs in both stores; reentering mode is separate from canceling confirmation. |
-| Drive text target | Owned focus, compatible integrity | Keyboard fixture `FixtureInput`, `Edit` | [Observer recipe](../owned-fixtures.md#keyboard-input-observer): explicit installed layout, ordinary-key control first, then shared source-VK input. |
-| Close / reopen | Owned main and registered siblings | Exact PID/start/path creation identity | Normal tracked close, observed exit, then declared entry. Never adopt borrowed windows. |
+**Settings window.** Start on the Keyboard Manager Settings page (expand `InputOutputNavItem`
+first if collapsed) in new-editor mode with the module enabled.
 
-### Read-out notes
+| Control (English label / purpose) | Scoped UIA locator | Interaction / commit behavior |
+|---|---|---|
+| Launch Keyboard Manager editor | Settings module page (new mode, enabled) > `Button` `AutomationId=KeyboardManagerLaunchEditorButton`. | Invoke and independently resolve the resulting editor process and window. |
+| Clear / edit editor shortcut | Settings module page (new mode) > `KBMEditorOpenShortcut` > `Button` `AutomationId=EditButton`. | `AllowDisable="True"` clears on **right-click** inside the shortcut dialog (`RightTapped` -> `ShortcutDialog_Disable`), not Backspace/Delete. Restore by recording the chord and invoking `PrimaryButton`. |
+| Classic editor mode & cards | Settings module page > `Hyperlink` **Switch back to the classic editor**; classic `SettingsCard`s `KeyboardManagerRemapKeyboardButton` / `KeyboardManagerRemapShortcutsButton`. | Classic `SettingsCard`s expose no `InvokePattern` and can be occluded by the update-available flyout: use `focus` + `Enter` (with Settings' `WorkingDirectory` set to the PowerToys install dir so `KeyboardManagerEditor\PowerToys.KeyboardManagerEditor.exe` resolves). |
+
+**Keyboard Manager editor — list view.** Resolve controls within the owned editor HWND while
+no modal draft or confirmation dialog is open.
+
+| Control (English label / purpose) | Scoped UIA locator | Interaction / commit behavior |
+|---|---|---|
+| New remapping | List > `Button` `AutomationId=NewRemappingBtn`. | Invoke once; wait for draft fields and dialog controls. |
+| Search & filter bar | List > `SearchBox` > `Edit` `TextBox`; `FilterButton` `Button` > `WinFilterToggle`/`CtrlFilterToggle`/`AltFilterToggle`/`ShiftFilterToggle` buttons, `AppFilterCombo` `ComboBox`, `ClearFiltersBtn` `Button`. | SetValue for search. Invoke `FilterButton` once, wait for filter controls, toggle/select with readback, and re-resolve rows. Ensure fixtures include at least one mapping per modifier toggled (including `Win`) before asserting OR counts. |
+| Edit mapping row | List (not Select mode) > `RemappingsListView` > owned `ListItem`. | Identify by trigger/target and store identity (Name may be a model type), then Invoke. |
+| Enable / disable mapping row | Unique owned mapping row > descendant `MappingEnabledToggle` (`Button` with TogglePattern). | Read current state and Toggle only when needed. Compare editor `IsActive` and engine entry separately. |
+| Delete single mapping row | Unique owned mapping row > descendant `MappingMenuButton` `Button` > current localized Delete `MenuItem`. | Invoke menu once, wait for its scoped Delete MenuItem, then Invoke and confirm `PrimaryButton`. Do not replay menu Invoke while waiting; cancel is independent. |
+| Select mode & row selection | List > `SelectionModeButton` `Button`; owned `ListItem` under the appropriate category list. | Invoke Select mode, scroll the owned row into view, then call `SelectionItem.AddToSelection`. Read selected rows and `DeleteSelectedBtn` count; selection must not open an edit dialog. |
+| Delete selected rows | Select mode > `DeleteSelectedBtn` `Button`; confirmation `PrimaryButton` and localized cancel `Button`. | Invoke once, wait for confirmation, then exercise cancel/confirm independently. Compare selected, hidden and unselected owned UUIDs in both stores; reentering mode is separate from canceling confirmation. |
+
+**Mapping draft dialog & Key picker.** Operate while the mapping draft dialog is open;
+scope repeated `KeyButton` controls to their parent toggle button (`TriggerKeyToggleBtn` or
+`ActionKeyToggleBtn`).
+
+| Control (English label / purpose) | Scoped UIA locator | Interaction / commit behavior |
+|---|---|---|
+| Action type | Mapping draft > `ComboBox` `ActionTypeComboBox`. | Use `Select-PtComboBoxItem` with the actual localized option; observe dependent fields. |
+| Replacement text | Mapping draft (Text action) > `Edit` `TextContentBox`. | SetValue and read the complete value, preserving logical line breaks. Save/reopen and physical activation are separate observations. |
+| Program path, arguments & Start in | Mapping draft (Run program action) > `Edits` `ProgramPathInput`, `ProgramArgsInput`, `StartInPathInput`. | SetValue separately, move focus before Save, then compare saved fields and the owned process's actual startup receipt. Blank Start in is intentional. |
+| Browse program / Start in folder | Program draft > `Buttons` `ProgramPathSelectButton` / `StartInSelectButton`. | Invoke one picker, resolve its owned HWND and file/folder controls, select only an owned fixture or cancel, then read the originating field. Elevation is a separate prerequisite. |
+| Program launch context | Program draft > `ComboBoxes` `ElevationComboBox`, `VisibilityComboBox`, `IfRunningComboBox`. | Enumerate target-local options and use `Select-PtComboBoxItem`; verify the selected option. Do not choose End task or affect an existing user process. |
+| Target URL | Mapping draft (Open URL action) > `Edit` `UrlPathInput`. | SetValue, move focus, read back; distinguish accepted Save from validation. Activation needs an owned handler tab and exact URL observer, not merely Shell dispatch. |
+| Trigger condition (Always / Alone) | Single-key trigger, key/shortcut action > `ComboBox` `ConditionComboBox`. | Select the localized Always/Alone option with readback. After changing action category, rediscover visibility/enabled state; an offscreen retained node is not usable. |
+| Target application scope | Shortcut-trigger draft > `CheckBox` `AppSpecificCheckBox`; `Edit` `AppNameTextBox`. | Toggle On only if Off; SetValue to the actual process basename without `.exe`. Confirm `targetApp` in the saved entry before the checklist's per-application matrix. |
+| Pick trigger key | Mapping draft (trigger field) > `TriggerKeyToggleBtn` > `Button` `KeyButton`. | Invoke the unique dropdown. Multiple shortcut slots require identifying the requested slot. |
+| Pick target key | Mapping draft (key/shortcut action) > `ActionKeyToggleBtn` > `Button` `KeyButton`. | Invoke the unique dropdown; do not select a window-global repeated ID. |
+| Search keys | Key picker > `KeySearchBox` > current `Edit`. | Discover inner ID, SetValue, observe filtering; keyboard selection needs guarded keys and readback. |
+| Select key option | Key picker for known field/slot > `KeyListView` > `ListItem` with exact key name. | Wait for realization, use supported ScrollItem then Invoke. Do not reopen the picker. |
+| Record trigger / action field | Mapping draft (one field) > `Buttons` `TriggerKeyToggleBtn` / `ActionKeyToggleBtn`. | Discover Toggle/Invoke, record physical keys, stop, and observe unchecked state. Not the Settings shortcut recorder. For `Tab`/`Shift+Tab` recording exit, parse the focused element's AutomationId/type line (e.g. `KeyButton`, `ActionTypeComboBox`) rather than `"Focused: Button (unnamed)"`. |
+| Save mapping | Mapping draft > enabled `Button` `PrimaryButton`. | Invoke once; observe close versus validation and independently read both stores. |
+| Cancel mapping | Mapping draft > dialog-scoped localized cancel/close `Button`. | Resolve from the current tree and Invoke; process closure does not simulate Cancel. |
+
+**Input observer fixture & window closure.** Establish compatible integrity before driving
+owned text targets, and close only creation-proven windows.
+
+| Control (English label / purpose) | Scoped UIA locator | Interaction / commit behavior |
+|---|---|---|
+| Owned text target | Owned foreground keyboard fixture (compatible integrity) > `Edit` `FixtureInput`. | Follow the [observer recipe](../owned-fixtures.md#keyboard-input-observer): explicit installed layout, ordinary-key control first, then shared source-VK input. |
+| Close / reopen editor | Owned main window and registered siblings > exact PID/start/path creation identity. | Normal tracked close, observe exit, then use a declared entry path. Never adopt borrowed windows. |
+
+## How to observe the results
 
 - General enablement is `enabled["Keyboard Manager"]`. Module `properties.useNewEditor`
   is a raw Boolean, not `.value`; `EditorShortcut` is a hotkey object.
   `activeConfiguration.value` names the profile; reject traversal/separators/non-leaf filenames.
 - Engine arrays: `remapKeys.inProcess`, `remapKeysToText.inProcess`,
   `remapShortcuts.global/appSpecific`, `remapShortcutsToText.global/appSpecific`.
-  Key identifiers are serialized VK strings.
+  Key identifiers are serialized VK strings. Single-key `remapKeys.inProcess` performs an exact
+  `vkCode` lookup in `HandleSingleKeyRemapEvent` — use **side-specific modifier VKs** (`162` `VK_LCONTROL`,
+  `91` `VK_LWIN`, `164` `VK_LMENU`, `160` `VK_LSHIFT`), not generic `17`/`260` (which only expand in
+  `remapShortcuts`). Run-Program entries in `remapShortcuts` require `operationType: 1` (and blank
+  Start-in tests must launch a real `.exe` in a temp folder, not a `.cmd` whose `cmd.exe` lives in
+  `System32`). `PowerToys.KeyboardManagerEngine.exe` reloads the active profile JSON only when
+  `PowerToys_KeyboardManager_Event_Settings` (`Invoke-PtSharedEvent -Name 'KeyboardManager.ReloadSettings'`) is signaled.
 - Editor UUID-keyed `ShortcutSettingsDictionary` entries contain `Shortcut`, `Profiles`, `IsActive`.
   `ProfileDictionary`, `ShortcutsByOperationType` and `ActiveProfile` are companion state.
   Disabled editor rows can legitimately be absent from active engine mappings.
@@ -116,32 +150,34 @@ cannot establish full-layout correctness. Exclude private tabs/mappings without 
 property tested; images remain candidates until accepted.
 
 For theme coverage, use Windows Settings' `ms-settings:colors` page, not the PowerToys
-General theme selector. Capture its initial page/window and app/Windows mode first. If
-needed, choose Custom to expose the default app mode while retaining Windows mode.
-Confirm the editor client surface changed theme before judging caption glyphs. Capture the
-same active HWND with the pointer away from caption buttons; inspect glyph foreground and
-background together, not just a whole-title-bar brightness statistic.
+General theme selector. Target its UIA controls with `-a SystemSettings` (not the outer
+`ApplicationFrameHost` HWND, which rejects cross-process UIA invoke) and scope Dark/Light
+`ListItem` selection to the open default app mode `ComboBox`. Capture its initial page/window
+and app/Windows mode first. If needed, choose Custom to expose the default app mode while
+retaining Windows mode. Confirm the editor client surface changed theme before judging caption
+glyphs. Capture the same active HWND with the pointer away from caption buttons; inspect glyph
+foreground and background together, not just a whole-title-bar brightness statistic.
 
 For direct DSC reads, resolve `PowerToys.DSC.exe` beside the installed Runner and inspect
 its actual help. Invoke `get`, `export`, `schema` and `manifest` with
 `--resource profile --module KeyboardManager`; supply the just-read JSON to `test` via
 `--input`. Keep raw get/export/test data private; record operation exits, resource/schema
 identity, content equality and desired-state Boolean. Compare both stores before/after.
-The isolated `set`/reload fixture and friendly-key round trip remain separate requirements.
+The friendly-key round trip remains a separate requirement.
 
 ## Troubleshooting
 
 | Symptom / condition | Diagnose / recover | Interpretation boundary |
 |---|---|---|
 | New route absent | Check raw mode, module enablement and current Settings page; distinguish classic controls. | Different configuration is not missing installed functionality. |
-| Saved row but no runtime effect | Observe validation/native-service availability, both stores and actual input. | UI/editor persistence alone does not establish remapping. |
-| Option missing immediately after opening | Observe existing picker until its requested option is realized; scope field/slot. | No action replay or product verdict from a lookup race. |
-| Neither mapped nor ordinary key yields text | Compare focused text/key events; PROCESSKEY is not the expected ordinary key. Use the owned observer's explicit installed layout. | Do not alter user IME state or claim IME/AltGr coverage. Establish ordinary delivery first. |
-| Directory snapshot hits live log | Use guarded existing-file preservation for declared existing stores; retain error. Absence still needs suitable bounded rollback. | Log capture failure does not authorize access bypass or log deletion. |
+| Saved row but no runtime effect | Verify validation/service availability, `KeyboardManager.ReloadSettings` event signal, side-specific modifier VKs in `remapKeys.inProcess` (`162`/`91`, not generic `17`/`260`), and `operationType: 1` for Run Program entries. | Generic `17`/`260` in `remapKeys`, missing `operationType: 1`, or UI persistence without reload do not prove engine failure. |
+| Neither mapped nor ordinary key yields text (or first char corrupted) | Establish ordinary delivery first in an owned foreground `Multiline=$true` observer (`Force-PtForeground`, explicit installed layout, non-printable shortcut trigger such as `Ctrl+F14`). For Windows Terminal (`WindowsTerminal`), verify remapped output via command/marker file rather than UIA ValuePattern. | Do not alter user IME state. Missing terminal ValuePattern or chord/focus races are observer limits, not missing remap support. |
 | Fixture cleanup targets closed editor | Remove the fixture while its captured foreground owner lives, or create fixture before editor activation. | Original-run desktop restoration does not erase the failed fixture receipt. |
-| Captions differ from Settings | Discover target-local captions; prefer proven AutomationIds. | English Settings does not imply English editor UI. |
-| Unexpected file delta | Retain original and last attributable post-state; stop dependent writes. | Do not refresh ExpectedState to bless external changes or overwrite defaults. |
+| Captions or launched app titles differ on non-English Windows | Discover target-local captions and prefer proven AutomationIds. Detect launched shell/UWP targets by process name (e.g. `FeedbackHub` / `PilotHub` for `Win+F`, whose zh-CN title is `反馈中心`) rather than English window titles. | English Settings or checklist titles do not imply English UIA names or UWP window titles. |
 | Fixture restored its own layout but terminal changed | Compare the separately captured original foreground layout after final window activation; use the shared guarded layout restore. | A fixture-thread receipt is not a cross-application restoration guarantee. Unknown changes remain conflicts. |
+| Held modifier-to-key remap (e.g. `LAlt -> Backspace`) only fires once | Windows `SendInput` does not synthesize hardware HID typematic auto-repeat from a single `KEY_DOWN + Sleep`. Send repeated `KEY_DOWN` events (e.g. 5× at 50–60ms intervals) followed by one `KEY_UP` to emulate a held physical key, then verify character count and zero stuck modifiers (`GetAsyncKeyState`). | A single deletion after one synthetic `KEY_DOWN` + sleep is an input-synthesis limitation, not missing repeat support. |
+| Live Windows Dark/Light switch leaves New KBM Editor mid-transition (`avgLum ~135`) | Broadcast `WM_SETTINGCHANGE` (`"ImmersiveColorSet"`) via `SendMessageTimeout(HWND_BROADCAST, 0x001A, ...)` (or toggle through `ms-settings:colors` via `-a SystemSettings`) and allow `>= 1.5s` for the WinUI 3 backdrop/client transition to settle before capturing. | Mid-transition brightness without `ImmersiveColorSet` broadcast/settle is a driver timing error, not broken live theming. |
+| Owned New KBM Editor close times out after dropdowns | `PowerToys.KeyboardManagerEditorUI` creates `PopupWindowSiteBridge` sibling HWNDs dynamically during dropdowns and may ignore `WM_CLOSE` alone; register siblings after dismissing popups (immediately before `Stop-PtOwnedProcess`) and fall back to invoking the visible Close button. | Orphaned popup sibling HWNDs or ignored `WM_CLOSE` are WinUI 3 cleanup quirks, not an unresponsive editor. |
 
 ## Fixtures and restoration
 

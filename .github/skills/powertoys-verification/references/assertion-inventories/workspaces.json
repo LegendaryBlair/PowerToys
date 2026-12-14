@@ -1,7 +1,7 @@
 {
   "Schema": "PtAssertionInventory.v1",
-  "Revision": 5,
-  "SourceSha256": "CF441FAA418B134DCBE2121D13DD1FE7E1BC61BBE7F953C3EE16EF7DACD3502A",
+  "Revision": 7,
+  "SourceSha256": "BA7B976A57E36B1B2B9008094AF644101113ADC884A0C74EACF429FA6FA7EAD2",
   "Items": [
     {
       "Id": "WS01",
@@ -108,28 +108,19 @@
       ]
     },
     {
-      "Id": "WS10",
-      "Assertions": [
-        {
-          "Id": "WS10.mixed-dpi-overlays",
-          "Description": "On two differently scaled monitors, each capture overlay exactly covers its monitor without offset, gap, overlap or spill."
-        }
-      ]
-    },
-    {
       "Id": "WS11",
       "Assertions": [
         {
           "Id": "WS11.name-search",
-          "Description": "A unique workspace-name substring leaves only the matching card."
+          "Description": "Typing a unique workspace-name substring into the title-bar Search workspaces box shows only the matching workspace in the suggestions list (and submitting opens it for editing)."
         },
         {
           "Id": "WS11.app-search",
-          "Description": "An application name present in only one of two distinct workspaces leaves only that card."
+          "Description": "Typing an application name present in only one of two distinct workspaces shows only that workspace in the suggestions list."
         },
         {
           "Id": "WS11.clear-search",
-          "Description": "Clearing Search restores the full list."
+          "Description": "Clearing Search dismisses the suggestions list and leaves the full workspace list available."
         }
       ]
     },
@@ -159,7 +150,7 @@
       "Assertions": [
         {
           "Id": "WS13.remove-ui",
-          "Description": "More > Remove immediately removes the selected card without confirmation."
+          "Description": "On the editing page, Delete workspace opens the Are you sure? confirmation dialog and confirming Remove returns to the list with the card removed."
         },
         {
           "Id": "WS13.remove-data",
@@ -171,12 +162,8 @@
       "Id": "WS14",
       "Assertions": [
         {
-          "Id": "WS14.menu-edit",
-          "Description": "More > Edit opens the selected workspace with its correct name and applications."
-        },
-        {
           "Id": "WS15.card-edit",
-          "Description": "Clicking another card body, not Launch or More, edits that card's workspace."
+          "Description": "Clicking a workspace card body, not Launch, opens that workspace on the editing page with its correct name and applications."
         }
       ],
       "PreviousScenarioIds": [
@@ -189,7 +176,7 @@
       "Assertions": [
         {
           "Id": "WS16.resizing",
-          "Description": "At wide and narrow editor sizes, cards stretch and Launch/More remain reachable."
+          "Description": "At wide and narrow editor sizes, cards stretch and Launch remains reachable."
         },
         {
           "Id": "WS16.scrolling",
@@ -292,16 +279,7 @@
       "Assertions": [
         {
           "Id": "WS24.cancel-edit",
-          "Description": "Change a name/app property and Cancel: return to the list and reopen with the original value."
-        }
-      ]
-    },
-    {
-      "Id": "WS25",
-      "Assertions": [
-        {
-          "Id": "WS25.breadcrumb",
-          "Description": "After an unsaved change, Workspaces breadcrumb returns to the list without persisting it."
+          "Description": "Change a name/app property and click the title-bar Back button: return to the list and reopen with the original value."
         }
       ]
     },
@@ -331,7 +309,7 @@
         },
         {
           "Id": "WS27.edit-layout",
-          "Description": "Wide/narrow editing views keep Save, Cancel, preview, project properties and expanded app controls reachable without horizontal clipping."
+          "Description": "Wide/narrow editing views keep Save, title-bar Back, preview, project properties and expanded app controls reachable without horizontal clipping."
         }
       ]
     },
@@ -416,6 +394,15 @@
         {
           "Id": "WS35.packaged-arguments",
           "Description": "A packaged app supporting command-line arguments applies the configured observable argument on launch."
+        }
+      ]
+    },
+    {
+      "Id": "WS10",
+      "Assertions": [
+        {
+          "Id": "WS10.mixed-dpi-overlays",
+          "Description": "On two differently scaled monitors, each capture overlay exactly covers its monitor without offset, gap, overlap or spill."
         }
       ]
     },

@@ -13,11 +13,11 @@ One file per module; a verification run loads only its module's file.
 | Color Picker | 13 / 20 | `color-picker.md` |
 | Crop And Lock | 9 / 10 | `crop-and-lock.md` |
 | Environment Variables | 22 / 119 | `environment-variables.md` |
-| FancyZones | 34 / 167 | `fancyzones.md` |
+| FancyZones | 31 / 138 | `fancyzones.md` |
 | File Locksmith | 10 / 10 | `file-locksmith.md` |
 | Hosts File Editor | 18 / 45 | `hosts-file-editor.md` |
 | Image Resizer | 12 / 18 | `image-resizer.md` |
-| Keyboard Manager | 25 / 132 | `keyboard-manager.md` |
+| Keyboard Manager | 24 / 123 | `keyboard-manager.md` |
 | New+ | 9 / 9 | `new-plus.md` |
 | Peek | 18 / 18 | `peek.md` |
 | Power Display | 34 / 137 | `power-display.md` |
@@ -27,7 +27,7 @@ One file per module; a verification run loads only its module's file.
 | Registry Preview | 13 / 28 | `registry-preview.md` |
 | Shortcut Guide | 17 / 90 | `shortcut-guide.md` |
 | Text Extractor | 15 / 41 | `text-extractor.md` |
-| Workspaces | 35 / 67 | `workspaces.md` |
+| Workspaces | 34 / 65 | `workspaces.md` |
 | ZoomIt | 36 / 36 | `zoomit.md` |
 
 Every checklist uses **Legend -> brief Fixtures & conventions -> functional categories**.

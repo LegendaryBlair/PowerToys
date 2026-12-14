@@ -10,11 +10,11 @@ Every supplied module checklist has a reviewed, versioned Scenario A inventory:
 | Color Picker | 5 | 13 | 20 |
 | Crop And Lock | 4 | 9 | 10 |
 | Environment Variables | 10 | 22 | 119 |
-| FancyZones | 4 | 34 | 167 |
+| FancyZones | 9 | 31 | 138 |
 | File Locksmith | 7 | 10 | 10 |
 | Hosts File Editor | 7 | 18 | 45 |
 | Image Resizer | 2 | 12 | 18 |
-| Keyboard Manager | 6 | 25 | 132 |
+| Keyboard Manager | 7 | 24 | 123 |
 | New+ | 2 | 9 | 9 |
 | Peek | 2 | 18 | 18 |
 | Power Display | 4 | 34 | 137 |
@@ -24,7 +24,7 @@ Every supplied module checklist has a reviewed, versioned Scenario A inventory:
 | Registry Preview | 8 | 13 | 28 |
 | Shortcut Guide | 5 | 17 | 90 |
 | Text Extractor | 4 | 15 | 41 |
-| Workspaces | 5 | 35 | 67 |
+| Workspaces | 7 | 34 | 65 |
 | ZoomIt | 3 | 36 | 36 |
 
 `Import-PtAssertionInventory` validates schema, revision, source SHA256, scenario coverage,
@@ -110,6 +110,10 @@ DSC and diagnostic conditions are not implied by a bounded ordinary-key run.
 Revision 2 preserves all 135 IDs/descriptions and removes an unnecessary clipboard-backup
 prerequisite only for builds independently established to insert text directly.
 Actual paste and clipboard-based text paths still require complete preservation.
+Revision 7 retires `KM-ALTGR` (`ctrl-release`, `shortcut`, `character`),
+`KM-EDITOR-MODES.{missing,explicit-false}`, `KM-APP-SCOPE.code`, `KM-APPEARANCE.localization`,
+and `KM-DSC.{replace,reload}` (9 blocked assertions), leaving 24 scenarios and 123 required
+assertions. Historical archives remain unchanged.
 
 ```powershell
 $inventory = Import-PtAssertionInventory `
@@ -134,7 +138,18 @@ FancyZones revision 2 groups creation/geometry/commit checks under `FZ-CREATE`, 
 and display under `FZ-DRAG`, history/unsnap under `FZ-HISTORY`, window reopening/active-monitor
 placement under `FZ-LAST-ZONE`, and wheel/indicator checks under `FZ-WHEEL`.
 `PreviousScenarioIds` records all five mappings. All 171 original child IDs and descriptions
-remain unchanged; the 42 former scenarios become 35 shared-fixture workflows. Share an action's
+remain unchanged; the 42 former scenarios become 35 shared-fixture workflows. Revision 5 moved
+2-monitor assertions into a dedicated `### Multi-monitor (2+ displays)` subsection; revision 6
+consolidates those 8 multi-monitor items (21 assertions) into 3 high-signal scenarios
+(`FZ-MM-LAYOUTS`, `FZ-MM-NAVIGATION`, `FZ-ROTATION`, 10 assertions) and retires low-value/redundant
+multi-monitor permutations (`FZ-HISTORY.monitors`, `FZ-LAST-ZONE.both-monitors`,
+`FZ-LAST-ZONE.unsnapped-desktop`, `FZ-ACTIVE-MONITOR.same/other-monitor/other-desktop`,
+`FZ-ROTATION.binding`). Revision 7 retires `FZ-DIAGNOSTICS` (`telemetry`, `logs`, `shutdown`)
+and `FZ-RESET` (`lock`, `reboot`, `defaults`). Revision 8 retires the two superseded legacy
+spec assertions (`FZ-INDEX.legacy-boundary` and `FZ-QUICK.legacy-digit`). Revision 9 retires
+unattended-host-incompatible and low-value checks (`FZ-WHEEL.too-few`, `FZ-CLI-READ.localized`,
+`FZ-LOCALIZATION`, `FZ-RECOVERY.{rdp,wake,unlock}`, `FZ-DISPLAY`, `FZ-LAYOUT.fit`, and
+`FZ-LAST-ZONE.vscode-menu`), leaving 31 scenarios and 138 required assertions. Share an action's
 observations only when initial state and parameters match; no condition or commit boundary is
 removed, and no new Cartesian product is implied. Historical reports keep their original mappings.
 
@@ -239,7 +254,12 @@ Color Picker rev 5 retires `CP-REFRESH-RATE` (`CP19`), `CP-LOCALIZATION` (`CP15`
 `CP-ATTRIBUTION` (`CP24`), leaving 13 scenarios and 20 required assertions. Quick Accent
 rev 5 retires `QA-RENDER-RTL` (leaving 18 scenarios and 56 required assertions) and updates
 `QA-HOOKS` (`QA-HOOKS-KEYUP`, `QA-HOOKS-INJECTION`) to use `Show-PtDesktopFixture.ps1` and
-`Invoke-PtQuickAccentLlKeyCapture`. Historical archives remain unchanged.
+`Invoke-PtQuickAccentLlKeyCapture`. Workspaces rev 7 aligns the checklist with the WinUI 3
+migration (`#49077`, verified on `0.103.3431.0`): updates `WS11` to title-bar `AutoSuggestBox`
+suggestions, `WS13` to editing-page `DeleteWorkspaceButton` + confirmation dialog, `WS16`/`WS27`
+for removed card More/Cancel buttons, and `WS24` to title-bar `PART_BackButton`; retires the
+removed WPF `WS14.menu-edit` and `WS25` (`WS25.breadcrumb`), leaving 34 scenarios and 65 required
+assertions. Historical archives remain unchanged.
 
 The thin template rejects different run-local Items for all 22 Scenario A modules
 and snapshots both source files. Direct recorder callers must record both as inputs too.

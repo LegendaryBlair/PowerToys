@@ -56,6 +56,52 @@ try {
     Write-Host "  Input method probe unavailable: $($_.Exception.Message)" -ForegroundColor Yellow
 }
 
+Write-Host "`n--- Displays & DPI scaling ---" -ForegroundColor Cyan
+try {
+    Add-Type -AssemblyName System.Windows.Forms
+    if (-not ('PtDiagDpi' -as [type])) {
+        Add-Type -TypeDefinition @'
+using System;
+using System.Runtime.InteropServices;
+public static class PtDiagDpi {
+    [StructLayout(LayoutKind.Sequential)] public struct POINT { public int X, Y; }
+    [DllImport("user32.dll")] public static extern IntPtr SetThreadDpiAwarenessContext(IntPtr ctx);
+    [DllImport("user32.dll")] public static extern IntPtr MonitorFromPoint(POINT pt, uint flags);
+    [DllImport("shcore.dll")] public static extern int GetDpiForMonitor(IntPtr hmon, int dpiType, out uint dpiX, out uint dpiY);
+    public static uint GetMonitorDpi(int cx, int cy) {
+        var pt = new POINT { X = cx, Y = cy };
+        IntPtr hm = MonitorFromPoint(pt, 2);
+        uint dx = 96, dy = 96;
+        if (hm != IntPtr.Zero && GetDpiForMonitor(hm, 0, out dx, out dy) == 0 && dx > 0) return dx;
+        return 96;
+    }
+}
+'@
+    }
+    $prevDpiCtx = [PtDiagDpi]::SetThreadDpiAwarenessContext([IntPtr](-4))
+    try {
+        $screens = @([System.Windows.Forms.Screen]::AllScreens)
+        "  Monitor count                  = $($screens.Count)"
+        $non100 = $false
+        foreach ($s in $screens) {
+            $cx = [int]($s.Bounds.Left + $s.Bounds.Width / 2)
+            $cy = [int]($s.Bounds.Top + $s.Bounds.Height / 2)
+            $dpi = [PtDiagDpi]::GetMonitorDpi($cx, $cy)
+            $pct = [int][Math]::Round($dpi * 100.0 / 96.0)
+            if ($pct -ne 100) { $non100 = $true }
+            $pri = if ($s.Primary) { ' [Primary]' } else { '' }
+            "  Display $($s.DeviceName)$pri = $($s.Bounds.Width)x$($s.Bounds.Height) @ ${pct}% ($dpi DPI)"
+        }
+        if ($non100) {
+            Write-Host "  NOTE - Non-100% scaling detected: UIA/winapp returns physical pixels; use [PtDesktop]::SetCursorPos or SetThreadDpiAwarenessContext(-4) for custom P/Invoke mouse/rect calls." -ForegroundColor Yellow
+        }
+    } finally {
+        if ($prevDpiCtx -ne [IntPtr]::Zero) { [void][PtDiagDpi]::SetThreadDpiAwarenessContext($prevDpiCtx) }
+    }
+} catch {
+    Write-Host "  Display/DPI probe unavailable: $($_.Exception.Message)" -ForegroundColor Yellow
+}
+
 Write-Host "`n--- Verdict ---" -ForegroundColor Cyan
 $consoleSession = ($exps | Select-Object -First 1).SessionId
 if ($me.SessionId -eq $consoleSession -and $fg -ne 0 -and $shellOk) {

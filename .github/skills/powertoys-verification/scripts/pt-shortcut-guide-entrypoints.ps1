@@ -100,7 +100,7 @@ function Wait-PtSgEntryState {
 }
 
 function Get-PtSgQuickAccessState {
-    param([Parameter(Mandatory)]$QuickAccessTarget,[string]$ModuleName='Shortcut Guide')
+    param([Parameter(Mandatory)]$QuickAccessTarget,[string[]]$ModuleName=@('Shortcut Guide'),[switch]$IncludeOffscreen)
     $state=Get-PtSgEntryWindowState $QuickAccessTarget
     $state|Add-Member NoteProperty ControlsObserved $false
     $state|Add-Member NoteProperty ButtonCount 0
@@ -111,8 +111,9 @@ function Get-PtSgQuickAccessState {
         $root=[Windows.Automation.AutomationElement]::FromHandle([IntPtr]$QuickAccessTarget.hwnd)
         $condition=[Windows.Automation.PropertyCondition]::new(
             [Windows.Automation.AutomationElement]::ControlTypeProperty,[Windows.Automation.ControlType]::Button)
-        $buttons=@($root.FindAll([Windows.Automation.TreeScope]::Descendants,$condition)|Where-Object {-not $_.Current.IsOffscreen})
-        $tiles=@($buttons|Where-Object {$_.Current.Name -ceq $ModuleName})
+        $allButtons=@($root.FindAll([Windows.Automation.TreeScope]::Descendants,$condition))
+        $buttons=if($IncludeOffscreen){$allButtons}else{@($allButtons|Where-Object {-not $_.Current.IsOffscreen})}
+        $tiles=@($buttons|Where-Object {$_.Current.Name -cin $ModuleName})
         if($tiles.Count -gt 1){throw 'Quick Access has more than one matching module tile; no arbitrary selection is allowed.'}
         $state.ControlsObserved=$true;$state.ButtonCount=$buttons.Count;$state.TileCount=$tiles.Count
         if($tiles.Count){$state.TileEnabled=$tiles[0].Current.IsEnabled}
@@ -123,9 +124,9 @@ function Get-PtSgQuickAccessState {
 function Wait-PtShortcutGuideQuickAccess {
     [CmdletBinding()]
     param([Parameter(Mandatory)]$QuickAccessTarget,[Parameter(Mandatory)][bool]$Enabled,
-        [string]$ModuleName='Shortcut Guide',[ValidateRange(0.5,15)][double]$TimeoutSeconds=5)
+        [string[]]$ModuleName=@('Shortcut Guide'),[switch]$IncludeOffscreen,[ValidateRange(0.5,15)][double]$TimeoutSeconds=5)
     Wait-PtSgEntryState -Description 'settled Quick Access module entry' -TimeoutSeconds $TimeoutSeconds `
-        -Probe {Get-PtSgQuickAccessState $QuickAccessTarget $ModuleName} -Ready {
+        -Probe {Get-PtSgQuickAccessState $QuickAccessTarget $ModuleName -IncludeOffscreen:$IncludeOffscreen} -Ready {
             param($sample)
             Test-PtSgQuickAccessReady $sample $Enabled
         }

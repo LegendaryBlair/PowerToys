@@ -495,6 +495,8 @@ Confirm which file actually drives behavior with a quick A/B: edit the module-ow
 
 14. **Low-level keyboard hooks cannot observe a higher-integrity foreground app.** Before testing a physical-key hold or another action implemented through Runner's low-level hook, compare `Test-PtRunnerAdmin` with `Test-ProcessElevated -ProcessId <foreground-pid>`. The Runner must be at the same or higher integrity level. A `RegisterHotKey` chord can still work across this mismatch while a hold gesture silently produces no Runner/module log, so "regular hotkey passes, hold fails" is not enough to classify a product regression. Relaunch the foreground fixture non-elevated with `Start-PtNonElevated`, or run the local Runner elevated, then repeat the test.
 
+15. **Settings' floating "An update is available" flyout can occlude SettingsCards.** On older installed builds, an un-dismissed update flyout (`DismissUpdateActivityButton`) can float over the lower-right Settings pane and silently swallow `winapp ui click` on clickable `SettingsCard`s. Dismiss it in setup or activate `SettingsCard`s via `winapp ui focus <selector>` + `Enter`. Always verify `GetForegroundWindow() -ne 0` before each input-heavy case in batch drivers so a mid-run RDP disconnect fails fast as `BLK-ENV` (pitfall #7).
+
 If verification exposes a knowledge/helper gap, retain its evidence and a proposed correction in
 the run report. Do not automatically edit this skill, module profiles or shared helpers during the
 verification task; promote reusable changes only in separately authorized maintenance work.

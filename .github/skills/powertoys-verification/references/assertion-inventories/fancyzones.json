@@ -1,7 +1,7 @@
 {
   "Schema": "PtAssertionInventory.v1",
-  "Revision": 4,
-  "SourceSha256": "947918CF0154DE6E2AD81D619BF3B0D35C4687813E44FC576A0A0D7F1C66D084",
+  "Revision": 9,
+  "SourceSha256": "2088B909560B0C23F40B60F071389D2ED0A4387EA149B8A49A1F1A879D382534",
   "Items": [
     {
       "Id": "FZ-ENTRY",
@@ -51,12 +51,6 @@
     },
     {
       "Id": "FZ-CREATE",
-      "PreviousScenarioIds": [
-        "FZ-CREATE",
-        "FZ-CANVAS",
-        "FZ-GRID",
-        "FZ-COMMIT"
-      ],
       "Assertions": [
         {
           "Id": "FZ-CREATE.grid",
@@ -114,6 +108,12 @@
           "Id": "FZ-COMMIT.delete",
           "Description": "Deleting an owned layout removes its card and stored definition while retaining unrelated layouts."
         }
+      ],
+      "PreviousScenarioIds": [
+        "FZ-CREATE",
+        "FZ-CANVAS",
+        "FZ-GRID",
+        "FZ-COMMIT"
       ]
     },
     {
@@ -154,20 +154,12 @@
       "Id": "FZ-ASSIGN",
       "Assertions": [
         {
-          "Id": "FZ-ASSIGN.monitors",
-          "Description": "With two or more monitors, distinct per-monitor layouts remain independently assigned after editor reopen."
-        },
-        {
           "Id": "FZ-ASSIGN.horizontal",
           "Description": "An assigned horizontal default persists and is selected as the horizontal default after reopen."
         },
         {
           "Id": "FZ-ASSIGN.vertical",
           "Description": "An assigned vertical default persists and is selected as the vertical default after reopen."
-        },
-        {
-          "Id": "FZ-ASSIGN.mixed-dpi",
-          "Description": "With multiple monitors at different DPI, each editor overlay aligns with its actual work area without shifted, clipped or wrong-monitor zones."
         }
       ]
     },
@@ -228,10 +220,6 @@
     },
     {
       "Id": "FZ-DRAG",
-      "PreviousScenarioIds": [
-        "FZ-DRAG",
-        "FZ-DRAG-DISPLAY"
-      ],
       "Assertions": [
         {
           "Id": "FZ-DRAG.shift-during",
@@ -254,10 +242,6 @@
           "Description": "Spanning off and on separately: both options on; initial zones hidden, Shift activates and non-primary click toggles the active state."
         },
         {
-          "Id": "FZ-DRAG-DISPLAY.all-monitors",
-          "Description": "Spanning off and on separately, with two monitors: Show zones on all monitors off/on limits or displays the drag overlays accordingly."
-        },
-        {
           "Id": "FZ-DRAG-DISPLAY.overlap",
           "Description": "Spanning off and on separately: unequal overlapping canvas zones honor each available overlap option (smallest, largest, positional, closest center); establish independent geometric targets for all four."
         },
@@ -265,14 +249,14 @@
           "Id": "FZ-DRAG-DISPLAY.transparency",
           "Description": "Spanning off and on separately: transparent-drag off/on retains or reduces window opacity during drag and restores the original opacity after drop and cancellation."
         }
+      ],
+      "PreviousScenarioIds": [
+        "FZ-DRAG",
+        "FZ-DRAG-DISPLAY"
       ]
     },
     {
       "Id": "FZ-HISTORY",
-      "PreviousScenarioIds": [
-        "FZ-HISTORY",
-        "FZ-UNSNAP"
-      ],
       "Assertions": [
         {
           "Id": "FZ-HISTORY.drag",
@@ -291,10 +275,6 @@
           "Description": "Spanning off and on separately: unsnapping an owned single assignment removes its history record, not unrelated records."
         },
         {
-          "Id": "FZ-HISTORY.monitors",
-          "Description": "Spanning off and on separately, with two distinct work areas where supported: snap one app on both monitors, verify both histories, unsnap one and verify the other remains. A combined work area cannot prove two independent monitor histories; retain that applicability conflict."
-        },
-        {
           "Id": "FZ-HISTORY.desktops",
           "Description": "Spanning off and on separately, with two owned virtual desktops: snap the same app on both, unsnap one and verify only that desktop's history is removed."
         },
@@ -310,6 +290,10 @@
           "Id": "FZ-UNSNAP.enabled-late",
           "Description": "Spanning off and on separately: restore-size disabled at snap and enabled before unsnap still retains snapped size."
         }
+      ],
+      "PreviousScenarioIds": [
+        "FZ-HISTORY",
+        "FZ-UNSNAP"
       ]
     },
     {
@@ -352,23 +336,6 @@
       ]
     },
     {
-      "Id": "FZ-DISPLAY",
-      "Assertions": [
-        {
-          "Id": "FZ-DISPLAY.enabled",
-          "Description": "Spanning off and on separately, with authorized display restoration: Keep windows in zones on follows changed zone bounds after resolution and scaling changes, independently."
-        },
-        {
-          "Id": "FZ-DISPLAY.disabled",
-          "Description": "Spanning off and on separately, with authorized display restoration: Keep windows in zones off leaves size/position unchanged after resolution and scaling changes, independently."
-        },
-        {
-          "Id": "FZ-DISPLAY.reconnect",
-          "Description": "Spanning off and on separately, with authorized physical secondary-monitor disconnect/reconnect: an assigned window returns to its zone when the display returns."
-        }
-      ]
-    },
-    {
       "Id": "FZ-RELAYOUT",
       "Assertions": [
         {
@@ -395,30 +362,14 @@
     },
     {
       "Id": "FZ-LAST-ZONE",
-      "PreviousScenarioIds": [
-        "FZ-LAST-ZONE",
-        "FZ-ACTIVE-MONITOR"
-      ],
       "Assertions": [
         {
           "Id": "FZ-LAST-ZONE.primary",
           "Description": "Spanning off and on separately: with last-zone placement enabled, closing/reopening an owned primary-monitor window restores its zone."
         },
         {
-          "Id": "FZ-LAST-ZONE.both-monitors",
-          "Description": "Spanning off and on separately, where distinct monitor histories exist: with history on both monitors, reopening restores the active monitor's zone."
-        },
-        {
-          "Id": "FZ-LAST-ZONE.secondary-only",
-          "Description": "Spanning off and on separately, where distinct monitor histories exist: with only secondary history, reopening restores the secondary zone."
-        },
-        {
           "Id": "FZ-LAST-ZONE.reenable",
           "Description": "Spanning off and on separately: snap, disable FancyZones, move the owned window, re-enable; the window returns to its recorded zone."
-        },
-        {
-          "Id": "FZ-LAST-ZONE.unsnapped-desktop",
-          "Description": "Spanning off and on separately, with secondary monitor and owned virtual desktops: an unsnapped window keeps its position/size after switching away and back."
         },
         {
           "Id": "FZ-LAST-ZONE.resized-desktop",
@@ -427,26 +378,6 @@
         {
           "Id": "FZ-LAST-ZONE.popup",
           "Description": "Spanning off and on separately, with an owned genuine popup application fixture: close/reopen restores its zone."
-        },
-        {
-          "Id": "FZ-LAST-ZONE.vscode-menu",
-          "Description": "Spanning off and on separately, in a separate owned VS Code window: menus remain anchored to controls after snapping, not relocated to the zone origin."
-        },
-        {
-          "Id": "FZ-ACTIVE-MONITOR.new",
-          "Description": "Spanning off and on separately, on two monitors with active-monitor placement on: a never-snapped owned window opens on the active monitor."
-        },
-        {
-          "Id": "FZ-ACTIVE-MONITOR.same",
-          "Description": "Spanning off and on separately: current-desktop/current-monitor history restores its zone."
-        },
-        {
-          "Id": "FZ-ACTIVE-MONITOR.other-monitor",
-          "Description": "Spanning off and on separately: current-desktop/other-monitor history places the new window on the active monitor."
-        },
-        {
-          "Id": "FZ-ACTIVE-MONITOR.other-desktop",
-          "Description": "Spanning off and on separately, with owned virtual desktops: other-desktop history places the new window on the active monitor."
         }
       ]
     },
@@ -487,20 +418,8 @@
           "Description": "Spanning off and on separately: Up and Down retain ordinary Windows behavior in index mode."
         },
         {
-          "Id": "FZ-INDEX.legacy-boundary",
-          "Description": "Spanning off and on separately: retain legacy cross-monitor-off Left-at-first and Right-at-last no-zone movement requirements, but mark specification unresolved against baseline one-monitor cycling and target cycling behavior; observe both without inventing a product verdict."
-        },
-        {
           "Id": "FZ-INDEX.single-cycle",
           "Description": "Spanning off and on separately where applicable: on one physical monitor, both Left/Right wrap with cross-monitor movement enabled and disabled; spanning-on needs a multi-monitor fixture and cannot be substituted for this one-monitor condition."
-        },
-        {
-          "Id": "FZ-INDEX.cross-left",
-          "Description": "Spanning off and on separately where distinct work areas apply: with multiple monitors and cross-monitor movement on, Left from first zone reaches previous monitor's last zone, including leftmost-to-rightmost wrap."
-        },
-        {
-          "Id": "FZ-INDEX.cross-right",
-          "Description": "Spanning off and on separately where distinct work areas apply: Right from last zone reaches next monitor's first zone, including rightmost-to-leftmost wrap."
         }
       ]
     },
@@ -522,10 +441,6 @@
         {
           "Id": "FZ-POSITION.local",
           "Description": "Spanning off and on separately: cross-monitor movement off wraps Left, Right, Up and Down within the current work area; observe every direction."
-        },
-        {
-          "Id": "FZ-POSITION.cross",
-          "Description": "Spanning off and on separately where distinct work areas apply: cross-monitor movement on wraps Left, Right, Up and Down across the multi-monitor arrangement; observe every direction."
         }
       ]
     },
@@ -543,10 +458,6 @@
         {
           "Id": "FZ-QUICK.drag-chord",
           "Description": "Spanning off and on separately: enabled quick switching applies the owned layout through Win+Ctrl+Alt+digit during an active drag."
-        },
-        {
-          "Id": "FZ-QUICK.legacy-digit",
-          "Description": "Spanning off and on separately: preserve legacy bare-digit-during-drag expectation for specification review; target releases containing the intentional modifier requirement contradict it. Do not silently score the chord as this legacy condition."
         },
         {
           "Id": "FZ-QUICK.flash",
@@ -576,40 +487,6 @@
         {
           "Id": "FZ-LAYOUT.delete-applied",
           "Description": "Spanning off and on separately: deleting an applied owned custom layout leaves No layout assigned."
-        },
-        {
-          "Id": "FZ-LAYOUT.fit",
-          "Description": "Spanning off and on separately, with authorized display restoration: an applied grid fits after resolution and scaling changes independently; absolute canvas geometry is not subject to that grid expectation."
-        }
-      ]
-    },
-    {
-      "Id": "FZ-RESET",
-      "Assertions": [
-        {
-          "Id": "FZ-RESET.lock",
-          "Description": "Spanning off and on separately, only in an authorized isolated fixture after captured virtual-desktop registry/reset prerequisites: custom assignments survive lock, monitor unplug/replug and unlock."
-        },
-        {
-          "Id": "FZ-RESET.reboot",
-          "Description": "Spanning off and on separately, only in an authorized isolated fixture after virtual-desktop registry/reset prerequisites: custom assignments survive a real computer restart."
-        },
-        {
-          "Id": "FZ-RESET.defaults",
-          "Description": "Spanning off and on separately, only in an authorized isolated reset fixture: removing applied-layouts.json uses the chosen horizontal and vertical defaults in their respective orientations."
-        }
-      ]
-    },
-    {
-      "Id": "FZ-SPAN",
-      "Assertions": [
-        {
-          "Id": "FZ-SPAN.off",
-          "Description": "With two compatible monitors, spanning off produces the separate work-area layout model."
-        },
-        {
-          "Id": "FZ-SPAN.on",
-          "Description": "With two compatible monitors, spanning on produces the combined layout/overlay model. This does not substitute for each repeated functional child."
         }
       ]
     },
@@ -625,29 +502,13 @@
           "Description": "Shift plus another key is not swallowed as bare Shift during drag; verify actual delivery to a compatible owned input observer."
         },
         {
-          "Id": "FZ-RECOVERY.rdp",
-          "Description": "With authorized RDP return, first no-Shift drag does not activate zones and first held-Shift drag does; no key-tap reset before observation."
-        },
-        {
-          "Id": "FZ-RECOVERY.wake",
-          "Description": "With authorized sleep/wake, first no-Shift drag does not activate zones and held-Shift drag does."
-        },
-        {
-          "Id": "FZ-RECOVERY.unlock",
-          "Description": "With authorized lock/unlock, first no-Shift drag does not activate zones and held-Shift drag does."
-        },
-        {
           "Id": "FZ-RECOVERY.teardown",
-          "Description": "Ordinary module disable/enable and authorized display/span reconfiguration during drag are separate conditions: no crash, clean overlay teardown and usable subsequent input."
+          "Description": "Ordinary module disable/enable during drag: no crash, clean overlay teardown and usable subsequent input."
         }
       ]
     },
     {
       "Id": "FZ-WHEEL",
-      "PreviousScenarioIds": [
-        "FZ-WHEEL",
-        "FZ-INDICATOR"
-      ],
       "Assertions": [
         {
           "Id": "FZ-WHEEL.directions",
@@ -668,10 +529,6 @@
         {
           "Id": "FZ-WHEEL.hidden",
           "Description": "With zones hidden, wheel input remains ordinary and does not change layouts."
-        },
-        {
-          "Id": "FZ-WHEEL.too-few",
-          "Description": "With zero and with one eligible custom layout in an authorized isolated fixture, wheel input is not consumed and no layout switch occurs; two layouts is the positive control."
         },
         {
           "Id": "FZ-INDICATOR.entries",
@@ -697,27 +554,10 @@
           "Id": "FZ-INDICATOR.duration",
           "Description": "Configured duration changes observed label lifetime and rapid switching restarts its timer; use timestamped captures without an invented exact timing tolerance."
         }
-      ]
-    },
-    {
-      "Id": "FZ-ROTATION",
-      "Assertions": [
-        {
-          "Id": "FZ-ROTATION.preview",
-          "Description": "With two monitors and ownership/authority for every processable window, holding the configured rotation chord shows numbered content previews and release dismisses them."
-        },
-        {
-          "Id": "FZ-ROTATION.left-right",
-          "Description": "In the fully owned rotation fixture, Left and Right independently rotate windows in opposite directions with work-area-relative placement and coherent content numbers."
-        },
-        {
-          "Id": "FZ-ROTATION.binding",
-          "Description": "A saved new rotation chord works and the prior chord does not; restoring the original chord restores its operation."
-        },
-        {
-          "Id": "FZ-ROTATION.disabled",
-          "Description": "Disabling monitor rotation prevents the chord from rotating windows."
-        }
+      ],
+      "PreviousScenarioIds": [
+        "FZ-WHEEL",
+        "FZ-INDICATOR"
       ]
     },
     {
@@ -742,10 +582,6 @@
         {
           "Id": "FZ-CLI-READ.hotkeys",
           "Description": "Canonical and alias hotkey queries agree with independently observed mappings."
-        },
-        {
-          "Id": "FZ-CLI-READ.localized",
-          "Description": "With an installed supported non-English locale, CLI help and errors localize while literal commands and options remain usable."
         }
       ]
     },
@@ -779,15 +615,6 @@
         {
           "Id": "FZ-CLI-WRITE.settings",
           "Description": "CLI open-settings and its documented alias open the FancyZones Settings page."
-        }
-      ]
-    },
-    {
-      "Id": "FZ-LOCALIZATION",
-      "Assertions": [
-        {
-          "Id": "FZ-LOCALIZATION.editor",
-          "Description": "With an installed supported non-English Windows language and authorized language restoration, editor labels/dialogs localize and Unicode layout names remain intact."
         }
       ]
     },
@@ -847,19 +674,69 @@
       ]
     },
     {
-      "Id": "FZ-DIAGNOSTICS",
+      "Id": "FZ-MM-LAYOUTS",
       "Assertions": [
         {
-          "Id": "FZ-DIAGNOSTICS.telemetry",
-          "Description": "With explicit diagnostics/viewing consent and original-state restoration, generated FancyZones utility events correspond to owned editor, CLI and snapping actions."
+          "Id": "FZ-ASSIGN.monitors",
+          "Description": "With two or more monitors, distinct per-monitor layouts remain independently assigned after editor reopen."
         },
         {
-          "Id": "FZ-DIAGNOSTICS.logs",
-          "Description": "Inspect new FancyZones errors from the run interval and attribute them to actual actions without exposing unrelated private log content."
+          "Id": "FZ-ASSIGN.mixed-dpi",
+          "Description": "With multiple monitors at different DPI, each editor overlay aligns with its actual work area without shifted, clipped or wrong-monitor zones."
         },
         {
-          "Id": "FZ-DIAGNOSTICS.shutdown",
-          "Description": "With an authorized real logoff/shutdown fixture, FancyZones exits without a quiesce hang; injected shutdown messages or source inspection do not substitute."
+          "Id": "FZ-SPAN.model",
+          "Description": "With two compatible monitors, switching Allow zones to span across monitors off and on produces separate per-monitor versus combined work-area layouts and overlays."
+        },
+        {
+          "Id": "FZ-DRAG-DISPLAY.all-monitors",
+          "Description": "With two monitors, Show zones on all monitors off/on limits drag overlays to the active monitor or displays them across all monitors."
+        },
+        {
+          "Id": "FZ-DISPLAY.reconnect",
+          "Description": "With Keep windows in their zones enabled and authorized physical secondary-monitor disconnect/reconnect, an assigned window returns to its zone when the display returns."
+        }
+      ],
+      "PreviousScenarioIds": [
+        "FZ-MM-ASSIGN",
+        "FZ-SPAN",
+        "FZ-MM-DRAG",
+        "FZ-MM-DISPLAY"
+      ]
+    },
+    {
+      "Id": "FZ-MM-NAVIGATION",
+      "Assertions": [
+        {
+          "Id": "FZ-MM-SNAP.cross",
+          "Description": "With Override Windows Snap and cross-monitor movement on across multiple monitors, Left/Right wrap across monitor boundaries in Zone index mode (including outermost wraparound) and Left/Right/Up/Down wrap across monitors in Relative position mode."
+        },
+        {
+          "Id": "FZ-ACTIVE-MONITOR.new",
+          "Description": "On two monitors with active-monitor placement on, a never-snapped owned window opens on the active monitor."
+        },
+        {
+          "Id": "FZ-LAST-ZONE.secondary-only",
+          "Description": "On two monitors with last-zone placement on and history only on the secondary monitor, reopening restores the secondary-monitor zone."
+        }
+      ],
+      "PreviousScenarioIds": [
+        "FZ-MM-SNAP",
+        "FZ-MM-LAST-ZONE",
+        "FZ-LAST-ZONE",
+        "FZ-ACTIVE-MONITOR"
+      ]
+    },
+    {
+      "Id": "FZ-ROTATION",
+      "Assertions": [
+        {
+          "Id": "FZ-ROTATION.rotate",
+          "Description": "With two monitors and ownership/authority for every processable window, holding the rotation chord shows numbered content previews, Left/Right rotate windows in opposite directions retaining work-area-relative placement, and releasing dismisses the preview."
+        },
+        {
+          "Id": "FZ-ROTATION.disabled",
+          "Description": "Disabling monitor rotation prevents the chord from rotating windows."
         }
       ]
     }

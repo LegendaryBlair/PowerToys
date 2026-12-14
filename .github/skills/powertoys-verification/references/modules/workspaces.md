@@ -5,19 +5,22 @@
 | Bootstrap fact | Value |
 |---|---|
 | PT module | `Workspaces` — capture, edit, and relaunch groups of positioned application windows |
-| Source | `src\modules\Workspaces\` |
+| Source | `src\modules\Workspaces\` (`WorkspacesEditor.WinUI`, `WorkspacesLauncherUI.WinUI`, `WorkspacesCLI`) |
 | Settings | `%LOCALAPPDATA%\Microsoft\PowerToys\Workspaces\settings.json` |
 | Workspace data | `%LOCALAPPDATA%\Microsoft\PowerToys\Workspaces\workspaces.json` |
-| Editor | `PowerToys.WorkspacesEditor.exe` · UIA app ID `PowerToys.WorkspacesEditor` |
-| Launcher UI | `PowerToys.WorkspacesLauncherUI.exe` · UIA app ID `PowerToys.WorkspacesLauncherUI` |
+| Editor | `WinUI3Apps\PowerToys.WorkspacesEditor.exe` · UIA app ID `PowerToys.WorkspacesEditor` · `WinUIDesktopWin32WindowClass` · dynamic titles `"Workspaces Editor"` (list), `"Edit Workspace"` (existing draft), `"Create Workspace"` (post-capture draft) |
+| Launcher UI | `WinUI3Apps\PowerToys.WorkspacesLauncherUI.exe` · UIA app ID `PowerToys.WorkspacesLauncherUI` · `WinUIDesktopWin32WindowClass` |
+| CLI | `PowerToys.WorkspacesCLI.exe` (`list`, `launch`) |
 | Default hotkey | <kbd>Win</kbd> + <kbd>Ctrl</kbd> + <kbd>Backtick (&#96;)</kbd> · `properties.hotkey.value` |
 | Named Events | `Workspaces.LaunchEditor` · `Workspaces.Hotkey` |
-| Last verified | `0.101.2222.0` · 2026-08-12 |
+| Last verified | `0.103.3431.0` · 2026-12-11 |
 
 **Assertion inventory**: [frozen Workspaces scenario/child mapping](../assertion-inventories/workspaces.json);
 load it with the [shared inventory contract](../assertion-inventories/README.md), not run-local regrouping.
 Run through the common template with the [mandatory resource wiring](../session-safety.md#mandatory-wiring-for-aligned-module-runs);
 old report-local bootstraps are not the current run entry.
+
+> **WinUI 3 & `workspaces.json` schema notes:** Starting with the WinUI 3 migration (`#49077`, verified on `0.103.3431.0`), `WorkspacesEditor` and `WorkspacesLauncherUI` ship under `WinUI3Apps\` and expose full UIA ControlView trees (no WPF `RawViewWalker` workaround required). `workspaces.json` stores application entries with keys `"application"` (display name), `"minimized"`, `"maximized"`, `"monitor"` (matching `monitor-configuration[].monitor-number`, not necessarily `1`), and DPI-unaware DIP rectangles (`physical GetWindowRect / (monitor-configuration.dpi / 96)`).
 
 ## Entry paths
 
@@ -34,23 +37,27 @@ SendInput when the shortcut binding itself is under test.
 
 ### 2. Settings
 
-Open Settings → Workspaces and invoke `WorkspacesLaunchEditorButtonControl`. The shipped
-button label is **Open editor**. The enable switch is a `ToggleSwitch` named `Workspaces`.
-If the SettingsCard rejects InvokePattern, first make the whole card visible, then use
-an exact-HWND guarded `winapp ui click` on that selector. A partially clipped card can
-report nonzero bounds without exposing a usable action pattern.
+Open Settings → Workspaces, dismiss any floating `DismissUpdateActivityButton` banner,
+and invoke `WorkspacesLaunchEditorButtonControl`. The shipped button label is **Open editor**.
+The enable switch is a `ToggleSwitch` named `Workspaces`. If the SettingsCard rejects
+InvokePattern or returns without launching the editor right after navigation, scroll the
+whole card into view and retry once with an exact-HWND guarded click on its center. A
+partially clipped card can report nonzero bounds without exposing a usable action pattern.
 
 ### 3. Quick Access
 
-Inspect the current Quick Access HWND first. When it exposes a unique Button named
-**Workspaces**, invoke that real action. Otherwise use observed keyboard focus order;
-do not assume a fixed number of Tab presses, since the enabled-module set changes the list.
+Inspect the current Quick Access HWND first (show via `Local\PowerToysQuickAccess_<RunnerPid>_Show`
+and `Wait-PtShortcutGuideQuickAccess -ModuleName @('Workspaces', '<localized>') -IncludeOffscreen`).
+When it exposes a unique Button matching **Workspaces** (e.g., localized `工作区` in `zh-CN`),
+invoke that real action (falling back to a guarded click if InvokePattern is rejected).
+Otherwise use observed keyboard focus order; do not assume a fixed number of Tab presses,
+since the enabled-module set changes the list.
 
-### 4. Workspace card and desktop shortcut
+### 4. Workspace card, desktop shortcut and CLI
 
-Invoke a card's **Launch** button, invoke its generated `.lnk`, or invoke the corresponding
-Command Palette result. Use the editor's Launch button when validating the **Last launched**
-timestamp.
+Invoke a card's **Launch** button, invoke its generated `.lnk`, invoke the corresponding
+Command Palette result, or run `PowerToys.WorkspacesCLI.exe launch (--id <GUID> | --name <NAME>)`.
+Use the editor's Launch button when validating the **Last launched** timestamp.
 
 ## UI state-transition map
 
@@ -62,80 +69,114 @@ windows can coexist: these are surface-scoped states, not one global process sta
 
 | Current state | Trigger / condition | Next state | State landmarks |
 |---|---|---|---|
-| Editor closed | Select an authorized editor entry path from the section above | Workspace list | Editor HWND with `SearchTextBox` and `NewProjectButton`; cards or the empty-list message |
-| Workspace list | `NewProjectButton` | Snapshot Creator (new workspace) | Capture/Cancel dialog and monitor overlays; editor minimized |
-| Workspace list | Target card's edit action or More → **Edit** | Editing draft | `EditNameTextBox`, application-list region, preview, `SaveButton` and `CancelButton` |
-| Workspace list | Target card's More → **Remove** | Workspace list | List/search/create controls remain available; not a distinct screen per card count |
-| Workspace list | Target card's **Launch**; no launch already in progress | Launcher UI | Separate `PowerToys.WorkspacesLauncherUI` status window with application progress and Cancel/Dismiss |
-| Snapshot Creator (new workspace) | `SnapshotButton`; capture returns a draft | Editing draft | Editor restored with draft name, application list and preview |
-| Snapshot Creator (new workspace) | Dialog `CancelButton` or close | Workspace list | Capture surfaces gone; originating list page visible again |
-| Editing draft | `SaveButton`, when enabled | Workspace list | Editor's list/search/create controls |
-| Editing draft | `CancelButton` or **Workspaces** breadcrumb | Workspace list | Same list landmarks; reaching this page alone does not distinguish Save from Cancel |
+| Editor closed | Select an authorized editor entry path from the section above | Workspace list | Editor HWND (`"Workspaces Editor"`) with `AppTitleBar` > `SearchBox`, `NewProjectButton`, `WorkspaceSortComboBox`, and `WorkspacesItemsControl` cards or `EmptyStateText` |
+| Workspace list | `NewProjectButton` | Snapshot Creator (new workspace) | `"Snapshot Creator"` (`SnapshotButton` / `CancelButton`) plus four 6px `"WinUI Desktop"` edge-border windows per monitor; editor minimized |
+| Workspace list | Click target `WorkspaceItem` card body (not **Launch**) or submit a `SearchBox` suggestion | Editing draft | Editor HWND (`"Edit Workspace"`) with `AppTitleBar` > `PART_BackButton`, `SaveButton`, `DeleteWorkspaceButton`, `EditNameTextBox`, `WorkspacePreviewImage`, and `CapturedAppList` |
+| Workspace list | Target card's **Launch**; no launch already in progress | Launcher UI | Separate `PowerToys.WorkspacesLauncherUI` `StatusWindow` (`AppTitleBar` `"Your workspace is launching. Waiting on ..."`) with `LaunchProgress_<App>`/`LaunchState_<App>`, `DismissButton`, and `CancelButton` |
+| Snapshot Creator (new workspace) | `SnapshotButton`; capture returns a draft | Editing draft | Editor restored with title `"Create Workspace"`, draft name (`EditNameTextBox`), `CapturedAppList`, and `WorkspacePreviewImage` |
+| Snapshot Creator (new workspace) | Dialog `CancelButton` or close | Workspace list | Capture dialog and edge-border windows gone; originating list page visible again |
+| Editing draft | `SaveButton`, when enabled | Workspace list | Editor HWND (`"Workspaces Editor"`) with list/search/create controls |
+| Editing draft | `AppTitleBar` > `PART_BackButton` | Workspace list | Discards unsaved edits and returns to `"Workspaces Editor"`; reaching the list alone does not distinguish Save from Back |
+| Editing draft | `DeleteWorkspaceButton` → confirm `PrimaryButton` (`"Remove"`) in `"Are you sure?"` `ContentDialog` | Workspace list | Workspace removed from list and `workspaces.json`; `CloseButton` (`"Cancel"`) keeps the editing draft open |
 | Editing draft | `LaunchEditButton` | Launch & edit pending | Tracked native launcher operation; do not assume the capture dialog is ready yet |
 | Editing draft | `RevertButton`, when enabled after recapture | Editing draft | Editor/preview stay open; availability of Revert is read from the current draft |
-| Launch & edit pending | Native launcher process finishes | Snapshot Creator (recapture) | Capture/Cancel dialog and overlays; editor minimized with its draft retained |
-| Snapshot Creator (recapture) | `SnapshotButton`; capture returns a draft | Editing draft | Editor's application-list region and preview; enabled `RevertButton` |
+| Launch & edit pending | Native launcher process finishes | Snapshot Creator (recapture) | `"Snapshot Creator"` dialog and edge-border overlays; editor minimized with its draft retained |
+| Snapshot Creator (recapture) | `SnapshotButton`; capture returns a draft | Editing draft | Editor's `CapturedAppList` and `WorkspacePreviewImage`; enabled `RevertButton` |
 | Snapshot Creator (recapture) | Dialog `CancelButton` or close | Editing draft | Capture surfaces gone; originating editing page visible again |
-| Launcher closed | Owned workspace `.lnk` or actual Command Palette workspace command | Launcher UI | Tracked launcher status window; the editor need not be open |
-| Launcher UI | Its `CancelButton` (sends cancellation) | Launcher closed | Tracked status window gone; inspect application/launch results separately |
+| Launcher closed | Owned workspace `.lnk`, CLI `launch`, or actual Command Palette workspace command | Launcher UI | Tracked `StatusWindow`; the editor need not be open |
+| Launcher UI | Its `CancelButton` (sends IPC `"cancel"`) | Launcher closed | Tracked status window gone; inspect application/launch results separately |
 | Launcher UI | Its `DismissButton` (closes the status window only) | Launcher closed | Same absent status window; this is not proof that pending launch work stopped |
 | Launcher UI | Native launch operation completes and cleans up its UI | Launcher closed | Tracked status window gone; disappearance is not proof of a successful layout |
 
-`Editing draft` includes new, existing and recaptured projects; the available controls
-determine the applicable branch. Snapshot cancellation restores the originating page,
-so cancelling recapture must not be treated as a return to the workspace list.
-For Launch & edit, wait for the native launch operation, not merely dismissal of its
-status window. Capture/launch failures do not authorize forcing the listed destination.
+`Editing draft` includes new (`"Create Workspace"`), existing (`"Edit Workspace"`) and recaptured
+projects; the available controls determine the applicable branch. Snapshot cancellation restores
+the originating page, so cancelling recapture must not be treated as a return to the workspace
+list. For Launch & edit, wait for the native launch operation, not merely dismissal of its status
+window. Capture/launch failures do not authorize forcing the listed destination.
 
 Use the [interaction index](#control-locator-and-interaction-index) for exact scoped
-operations and the checklist/read-out notes for saved data, discarded changes, shortcuts
-and actual application layout. Use the
+operations and the checklist and [How to observe the results](#how-to-observe-the-results)
+for saved data, discarded changes, shortcuts and actual application layout. Use the
 [visual references](#visual-references) only to recognize the corresponding state when
 UIA is incomplete. Restoration verification belongs to
 [Fixtures and restoration](#fixtures-and-restoration), not the product UI map.
 
 ## Control locator and interaction index
 
-Use the state-transition map to reach the required page, then use this index to find the
-control and choose an interaction. Scope each lookup to the current window and page.
-An **application row** means the intended app entry in the workspace editing page, not the
-first matching control anywhere in the window. Scroll that row into view and expand it
-before editing its launch properties.
+The first column identifies the control for a human; English names are examples, not
+locale-independent selectors. Use the state-transition map to reach the required page, then
+scope each lookup to the current window and page. The AutomationIds below are control
+identifiers, not input values; match them with the stated control type in a fresh UIA tree
+and match names in the active UI language. `>` describes a scoped search, not executable CSS
+or a guaranteed direct-child relationship. Application expanders use the app name as their
+name/ID, which can repeat: disambiguate the intended instance using the exposed repeat label
+and the owned fixture, not the first matching row. Re-discover after navigation, removal or
+reordering. Test inputs and expected results come from the checklist.
 
-The AutomationIds below are control identifiers, not input values. Match them with the
-stated control type in a fresh UIA tree; match names in the active UI language. Application
-expanders use the app name as their name/ID, which can repeat: disambiguate the intended
-instance using the exposed repeat label and the owned fixture, not the first matching row.
-Re-discover after navigation, removal or reordering. Test inputs and expected results
-come from the checklist.
+**Workspaces Editor — Workspace list.** Resolve controls in the exact editor HWND
+(`"Workspaces Editor"`) on the main workspace list view.
 
-| Interaction | UI state & scope | Control locator | How to interact |
-|---|---|---|---|
-| Filter the workspace list | Editor HWND, workspace list | `ControlType=Edit`, `AutomationId=SearchTextBox` | Set the requested workspace/application query through ValuePattern; clear by setting empty text. The binding updates on text changes; no Enter is required. |
-| Change workspace sorting | Editor HWND, workspace list | ComboBox beside the localized **Sort by** label; options **Last launched**, **Created**, **Name** | Open the ComboBox and select the requested option. For its separate WPF popup, click the resolved ListItem or use Up/Down + Enter with the ComboBox focused; do not assume InvokePattern selects it. |
-| Remove an application or add it back | Editing page, target application row header | Header Button displaying **Remove** or **Add back**; its explicit UIA Name remains the localized **Remove** | Read the current inclusion/content state, then invoke the same button only if a change is required. Removal collapses/disables the row's editor, but this header button remains usable for Add back. |
-| Set application CLI arguments | Editing page, included and expanded target application row | `ControlType=Edit`, `AutomationId=CommandLineTextBox` within that row | Set the requested argument string through ValuePattern. The TextChanged handler updates the draft; use the Save transition when persistence is required. |
-| Choose the application's window state | Editing page, included and expanded target application row | Row's ComboBox beside **Window position**; **Custom**, **Maximized**, **Minimized** | Open and select the requested option using its realized popup ListItem, or focused Up/Down + Enter. Re-resolve the row if regrouping occurs; do not select another row's ComboBox. |
-| Set custom window position and size | Editing page, expanded target application row with **Custom** selected | `ControlType=Edit`; row-local `LeftTextBox`, `TopTextBox`, `WidthTextBox`, `HeightTextBox` AutomationIds | Set the requested fields through ValuePattern. TextChanged updates the draft/preview; use Save for persistence. Do not force fields disabled by Maximized/Minimized. |
-| Set application launch privilege | Editing page, included and expanded target application row | CheckBox named **Launch as Admin** | Read ToggleState and toggle only if it differs from the requested state. Respect `IsEnabled`; an actual elevated launch still requires the applicable authorization. |
-| Configure a desktop shortcut | Editing page, workspace-level properties, outside application rows | CheckBox named **Create desktop shortcut** | Set the desired checked state, not an unconditional toggle; use the Save transition to apply the workspace draft. |
-| Configure reuse of existing windows | Editing page, workspace-level properties, outside application rows | CheckBox named **Move existing windows** | Set the desired checked state and Save before launching the workspace. |
-| Find a workspace in Command Palette | Current Command Palette HWND and PowerToys-extension results | `ControlType=Edit`, `AutomationId=MainSearchBox`; target workspace result | Set the workspace/module query and resolve the matching extension result. Do not confuse an app-search result with the Workspaces provider or use the editor's `SearchTextBox`. |
-| Change the theme used by Workspaces | Authorized Windows app-theme/high-contrast fixture; editor and launcher tracked separately | External Windows theme controls, not a Workspaces-local selector | Capture the original Windows setting, change it through the authorized fixture, and follow the checklist's live-update or reopen path. Restore that setting afterward; do not substitute reopening for a live-update assertion. |
+| Control (English label / purpose) | Scoped UIA locator | Interaction / commit behavior |
+|---|---|---|
+| Search workspaces (`AutoSuggestBox`) | Editor HWND > `AppTitleBar` > `Group` `AutomationId=SearchBox` > `ControlType=Edit`, `AutomationId=TextBox` (Name `"Search workspaces"`). | Use `winapp ui set-value TextBox "<query>" -w <EditorHwnd>` (avoid raw coordinate clicks + `SendKeys` inside the custom `AppTitleBar`, which easily misses focus). Matches workspace names or app names into a separate `PopupHost` (`Microsoft.UI.Content.PopupWindowSiteBridge`) > `Window` (`AutomationId=SuggestionsPopup`) > `List` (**`AutomationId=SuggestionsList`**, UIA `Name` is empty `""`) > `ListItem`; does **not** filter `WorkspacesItemsControl` cards in-place. Query `PopupHost` HWND directly (querying `MainWindow` root duplicates `ListItem`s). Submitting a suggestion opens its Editing page. |
+| Create Workspace | Editor HWND > `Button`, `AutomationId=NewProjectButton` (Name `"Create Workspace"`). | Supports `InvokePattern`; minimizes the editor and opens `"Snapshot Creator"`. |
+| Sort by | Editor HWND > `Button`, `AutomationId=WorkspaceSortComboBox` (Name `"Sort by"`) → `PopupHost` > `Menu` > `MenuItem` (`RadioMenuFlyoutItem`: `"Last launched"`, `"Created"`, `"Name"`). | Invoke `WorkspaceSortComboBox` to open its `MenuFlyout`, then click the resolved `MenuItem`'s bounding rectangle (or use `TogglePattern`); do not rely solely on `InvokePattern` on `RadioMenuFlyoutItem`. |
+| Workspace card (`SettingsCard`) | Editor HWND > `ItemsRepeater` `AutomationId=WorkspacesItemsControl` > `ControlType=Button`, `AutomationId=WorkspaceItem`, `Name="{WorkspaceName}"`. | `SettingsCard` does **not** expose `InvokePattern`. Scroll into view and click its header `Text` / left side of the card body (away from **Launch**) or use `focus + Enter` to open `"Edit Workspace"`. Card **More** overflow menu was removed in WinUI 3. |
+| Launch workspace | Target `WorkspaceItem` > child `Button` named `"Launch"`. | Supports `InvokePattern`; starts native launcher and opens `WorkspacesLauncherUI`. |
 
-### Read-out notes
+**Workspaces Editor — Editing page.** Resolve controls in the exact editor HWND
+(`"Edit Workspace"` or `"Create Workspace"`). An **application row** means the intended app
+entry in `CapturedAppList`, not the first matching control anywhere in the window. Scroll
+that row into view and expand it before editing its launch properties.
+
+| Control (English label / purpose) | Scoped UIA locator | Interaction / commit behavior |
+|---|---|---|
+| Back / Discard edits | Editor HWND > `AppTitleBar` > `Button`, `AutomationId=PART_BackButton` (Name `"Back"`). | Supports `InvokePattern`; replaces the removed WPF `CancelButton` and **Workspaces** breadcrumb, discarding unsaved edits and returning to `"Workspaces Editor"`. |
+| Save workspace | Editor HWND > `Button`, `AutomationId=SaveButton` (Name `"Save"`). | Supports `InvokePattern` when enabled (`CanSaveDraft`); wait for `NewProjectButton` on the list view before closing the editor. |
+| Delete workspace | Editor HWND > `Button`, `AutomationId=DeleteWorkspaceButton` (Name `"Delete workspace"`) → `Window "Are you sure?"` > `Button` `PrimaryButton` (`"Remove"`) / `CloseButton` (`"Cancel"`). | Replaces legacy card More → Remove. Invoking `DeleteWorkspaceButton` opens a confirmation `ContentDialog`; invoke `PrimaryButton` to delete and return to the list. |
+| Launch & edit / Revert / Missing-monitor recapture | Editor HWND > `Button`: `LaunchEditButton`, `RevertButton`, `RecaptureCurrentLayoutButton`. | `LaunchEditButton` runs the saved workspace then opens Snapshot Creator; `RevertButton` enables after recapture; `RecaptureCurrentLayoutButton` appears inside the unresolved-monitor `InfoBar`. |
+| Workspace name & preview | Editor HWND > `Edit`, `AutomationId=EditNameTextBox`; `Image`, `AutomationId=WorkspacePreviewImage`. | Set workspace name through `ValuePattern`; Save commits the rename and updates any desktop `.lnk`. |
+| Create desktop shortcut | Editor HWND > `CheckBox`, `AutomationId=CreateShortcutCheckBox` (Name `"Create desktop shortcut"`). | Check `ToggleState` and toggle only when different; Save applies the draft. |
+| Move existing windows | Editor HWND > `CheckBox`, `AutomationId=MoveExistingWindowsCheckBox` (Name `"Move existing windows"`). | Check `ToggleState`, set desired state, and Save before launching. |
+| Application row expander | `ItemsRepeater` `AutomationId=CapturedAppList` > `Group` (`AutomationId="<AppName>"`, `Name="<AppName>"`) > child `Button` (`Name="<AppName>"`). | Supports `ExpandCollapsePattern` directly in UIA ControlView. Expand the target row to expose all launch properties below. |
+| Remove / Add back application | Editing page > sibling `Button`, `AutomationId=ToggleApplicationInclusionButton`, `Name="Remove <AppName>"` or `"Add back <AppName>"`. | Located beside the row's `SettingsExpander` (not nested inside it). Accessible Name reflects current inclusion state (`"Remove ..."` vs `"Add back ..."`). |
+| Launch as Admin | Expanded target application row > `CheckBox`, `AutomationId=LaunchAsAdminCheckBox` (Name `"Launch as Admin"`). | Read `ToggleState` and toggle only when different. Respect `IsEnabled`; an actual elevated launch still requires applicable authorization. |
+| Application CLI arguments | Expanded target application row > `ControlType=Edit`, `AutomationId=CommandLineTextBox`. | Set the requested argument string through `ValuePattern`. `TextChanged` updates the draft; use Save for persistence. |
+| Application window state | Expanded target application row > `ComboBox`, `AutomationId=WindowPositionComboBox` (**Custom**, **Maximized**, **Minimized**). | Expand via `ExpandCollapsePattern` and select the realized `ListItem` via `SelectionItemPattern` (or click its bounds). Re-resolve the row if monitor/minimized grouping changes. |
+| Custom window position and size | Expanded target application row with **Custom** selected > row-local `ControlType=Edit`: `LeftTextBox`, `TopTextBox`, `WidthTextBox`, `HeightTextBox`. | Set requested DIP values through `ValuePattern`. Fields collapse/hide (`EditPositionEnabled=false`) when **Maximized** or **Minimized** is selected. |
+
+**Snapshot Creator & Launcher UI.** Resolve controls in their respective WinUI 3 windows.
+
+| Control (English label / purpose) | Scoped UIA locator | Interaction / commit behavior |
+|---|---|---|
+| Snapshot Capture / Cancel | `"Snapshot Creator"` HWND > `Button` `AutomationId=SnapshotButton` (`"Capture"`) / `AutomationId=CancelButton` (`"Cancel"`). | Supports `InvokePattern`. Four 6px `"WinUI Desktop"` edge-border windows frame each monitor while open. |
+| Launcher per-app status | `PowerToys.WorkspacesLauncherUI` `StatusWindow` > `Group` `"<AppName>"` > `ProgressBar` `AutomationId="LaunchProgress_<AppName>"` (in progress) or `FontIcon`/`TextBlock` `AutomationId="LaunchState_<AppName>"` (final state, `Name` = state description). | Exposed directly in ControlView. Poll immediately after triggering launch; window closes automatically after completion. |
+| Launcher Dismiss / Cancel | `PowerToys.WorkspacesLauncherUI` `StatusWindow` > `Button` `AutomationId=DismissButton` (`"Dismiss"`) / `AutomationId=CancelButton` (`"Cancel launch"`). | `DismissButton` closes only the status UI while launch continues; `CancelButton` sends IPC `"cancel"` and waits for `"cancel-accepted"` before closing. |
+
+**External theme surfaces.** Track Windows theme fixtures separately from the Workspaces
+Editor and Launcher HWNDs. (For Scenario B Command Palette integration PRs, see
+[command-palette.md](command-palette.md).)
+
+| Control (English label / purpose) | Scoped UIA locator | Interaction / commit behavior |
+|---|---|---|
+| Windows app theme / high contrast | Authorized Windows app-theme/high-contrast fixture > external Windows theme controls (not a Workspaces-local selector). | Capture the original Windows setting, change it through the authorized fixture, and follow the checklist's live-update or reopen path. Restore afterward; do not substitute reopening for a live-update assertion. |
+
+## How to observe the results
 
 - Reading a changed input confirms the current draft, not persistence or launch behavior.
   Use Save and reopen for persistence checks; launch and observe the application when the
   checklist requires a startup effect.
-- Wait for Save to return to the workspace list before closing the editor. Before a
-  close-then-hotkey check, also wait for the old editor process to exit. UIA Invoke returning
-  is not completion of the queued action; an immediate close can cancel Save, and an
-  immediate reopen can race the single-instance check.
-- Search matches workspace names or contained application names. Sorting is saved separately
-  in Workspaces settings; restore the original sort choice as well as edited workspace data.
-- Persisted values are read from `workspaces.json`; always restore the original file or delete
-  only disposable cards through the UI.
+- Wait for Save to return to `"Workspaces Editor"` (`NewProjectButton`) before closing the
+  editor. Before a close-then-hotkey check, also wait for the old editor process to exit. UIA
+  Invoke returning is not completion of the queued action; an immediate close can cancel Save,
+  and an immediate reopen can race the single-instance check.
+- `SearchBox` (`AutoSuggestBox`) matches workspace names or contained application names into
+  `PopupHost` > `AutomationId=SuggestionsList` when driven via `winapp ui set-value TextBox`.
+  Sorting is saved separately in Workspaces settings (`properties.sort-by`); restore the
+  original sort choice as well as edited workspace data.
+- Persisted values are read from `workspaces.json` (key names: `application`, `minimized`,
+  `maximized`, `monitor`, DIP `position`); always restore the original file or delete only
+  disposable cards through the UI.
 - `temp-workspaces.json` can be consumed/deleted as the editor loads a recapture. If it is
   already gone, save only the uniquely identified run-owned draft and inspect that persisted
   record before reopening it for filtering. Never launch the intermediate capture.
@@ -143,11 +184,11 @@ come from the checklist.
   IDs as an inclusion allowlist. An executable path also identifies every captured instance
   of that app, including user instances. Use unique saved application IDs and independently
   established fixture identity/state when retaining only one instance.
-- Screenshots of the editing page preview provide the most reliable read-out for custom,
+- Screenshots of `WorkspacePreviewImage` provide the most reliable visual read-out for custom,
   maximized, and minimized states.
-- Launcher rows are virtualized. Capture the launcher immediately after invoking a workspace,
-  then inspect again after completion.
-- The Command Palette workspace result shows the application count and last-launched state.
+- `WorkspacesLauncherUI` exposes per-app `LaunchProgress_<AppName>` and `LaunchState_<AppName>`
+  nodes directly in UIA ControlView; poll immediately after invoking launch, then inspect again
+  after completion.
 
 ## Troubleshooting
 
@@ -159,25 +200,16 @@ observation or behavior failure, and continue independent eligible checks.
 
 | Symptom / condition | Diagnose / recover | Interpretation boundary |
 |---|---|---|
-| Visible application row or card action is missing from UIA search | Confirm the page/HWND, realize the target row by scrolling/expanding, then inspect again using the [interaction index](#control-locator-and-interaction-index). Identify the actual expander/card; do not blindly invoke a generic `DataItem`. | Missing UIA exposure is not an absent application. Require a usable observation before judging its presence/count. |
-| A visible WPF row still has no children after scoped inspect and native UIA enumeration | Preserve both observations. For an owned workspace only, a physical fallback may use freshly observed row bounds and a matching visible control as calibration. Bound the point to the actual window viewport, guard foreground and verify the root HWND at the point; list content bounds can extend below the window. Re-read the saved app set before any launch. | Do not infer child controls from a model-type DataItem name, toggle a row twice on retry, or launch a captured workspace containing unowned applications. |
-| ComboBox or card More action is not found in the editor HWND | Discover the owned popup and its current controls. Use the documented popup selection/click or focused-keyboard route, checking the supported pattern rather than assuming Invoke selects an item. | A separate popup HWND or unsupported pattern is a locator/driver issue, not evidence that the product action failed. |
+| `WorkspaceItem` (`SettingsCard`) rejects `InvokePattern` | Expected on WinUI 3 `CommunityToolkit.WinUI.Controls.SettingsCard`. Scroll the card into view and click its header `Text` / left side (away from the `Launch` button) or use `focus + Enter`. | Unsupported `InvokePattern` on `SettingsCard` is a framework control characteristic, not a product defect. |
+| `SearchBox` (`AutoSuggestBox`) suggestions appear empty or duplicated | Drive via `winapp ui set-value TextBox "<query>" -w <EditorHwnd>` rather than raw `ClickAt` + `SendKeys` inside the custom `AppTitleBar`. Resolve the separate `PopupHost` HWND and match `AutomationIdProperty = 'SuggestionsList'` (its UIA `NameProperty` is empty `""`); querying `MainWindow` root returns duplicate `ListItem`s. | Empty results from `NameProperty = 'SuggestionsList'` or missed TitleBar clicks are driver/locator errors, not broken search. |
+| Post-capture editor window is not matched by title lookup | After Snapshot Capture of a new workspace, `MainWindow` sets its title to `"Create Workspace"` (vs `"Workspaces Editor"` on the list and `"Edit Workspace"` for existing drafts). Include all three titles when matching `PowerToys.WorkspacesEditor` main windows. | Missing a `"Create Workspace"` title is a window-filter bug, not a failed capture. |
+| `WorkspaceSortComboBox` `MenuFlyout` item does not activate via `InvokePattern` | `WorkspaceSortComboBox` is a `Button` opening a `PopupHost` `MenuFlyout` of `RadioMenuFlyoutItem` (`MenuItem`) items. Resolve the `PopupHost` HWND directly and invoke/toggle/click the resolved `MenuItem`, then verify the resulting card order. | Separate `PopupHost` or unsupported pattern is a locator/driver issue, not proof that sorting failed. |
+| Launched window opens minimized (`IsIconic=true`, `(-32000,-32000)`) despite `minimized: false` | `WindowArranger::moveWindow` compares `app.monitor` against live `MonitorUtils::IdentifyMonitors()` (`\\.\DISPLAY<N>`). On RDP sessions, the live display number is dynamic (e.g., `\\.\DISPLAY49` → `49`), not `1` and not a stale number copied from pre-existing user workspaces (`593`). Any mismatch triggers `launchMinimized = true`. Always take `monitor-configuration` from a freshly captured snapshot on the current session (or parse the trailing integer from `PrimaryScreen.DeviceName`). | Forced minimize from a mismatched synthetic `monitor-number` is a fixture-schema bug, not a placement regression. |
+| Seeded `workspaces.json` rows show empty `AppName` or missing-monitor warning | Verify the seeded JSON uses exact WinUI 3 schema keys: `"application"` (not `"name"`), `"minimized"`/`"maximized"` (not `"is-minimized"`/`"is-maximized"`), and `"monitor"` matching the live host's `monitor-configuration[].monitor-number`. | Schema typos in synthetic fixtures cause blank UIA IDs and missing-monitor banners; validate against a real captured record. |
+| Recaptured app row appears missing from `CapturedAppList` UIA | Two common causes: (1) `CapturedAppList` is a virtualized `ItemsRepeater` inside a `ScrollViewer` — scroll `0%..100%` to realize offscreen rows (or verify persisted `workspaces.json`), and (2) `WorkspacesSnapshotTool` records packaged AppX apps under their **localized Shell DisplayName** (e.g., `Microsoft.Paint` captures as `画图` on `zh-CN` hosts, not `'Paint'`). Match by `package-full-name`/`application-path` or localized `shell:AppsFolder` name. | Missing UIA match on an offscreen or localized packaged app row is a locator/virtualization issue, not a missed capture. |
 | Coordinate fallback clicks at the wrong location | Record current bounds/DPI and the input API's coordinate space. Prefer scoped UIA/selector operations or the [physical-coordinate helpers](../helper-workflow.md#discover-wait-and-invalidate); do not rescale their already-physical coordinates. | DIP sizing and screen-coordinate conversion are different operations. A DPI-unaware fallback needs its own verified conversion; blanket division by the window scale can misroute input. |
 | An elevated fixture window is missing from capture | Compare the actual snapshot process and target integrity, window eligibility and snapshot logs. Use elevated capture only for an authorized inclusion variant, then restore original runner integrity. | `SnapshotUtils.GetApps` skips unreadable process paths and warns for an elevated target from a non-elevated snapshotter. Missing rows can have other filter causes; do not elevate to change the context of a non-elevated visibility assertion. |
 | Launch & edit captures additional or apparently duplicate apps | Compare exact owned windows and instances with the desktop present at recapture. Close only disposable duplicates when setup permits; use repeat labels/identities to distinguish instances. | Recapture enumerates eligible desktop windows, not only apps belonging to the saved workspace. Do not close user windows or call every additional row a product duplicate. |
-| Clean-profile first-render conditions cannot be established | Check authorization and availability of the checklist's clean installation **or clean user profile** before startup. Do not delete the current user's settings to manufacture the fixture. | This is not inherently destructive. Identify the actual missing prerequisite or unsafe setup, affecting only this variant; a later settled toggle does not prove first-render behavior. |
-| Required monitor/DPI topology is unavailable | Inspect active displays and scale factors against the selected assertion; use the declared topology fixture only when available. | Record missing hardware for the affected variant, not the whole module. A single-monitor render does not cover mixed-DPI or disconnect/reconnect behavior. |
-| Required PWA/profile fixture is unavailable | Confirm an eligible installed PWA, non-default profile and app identity, or prepare an authorized disposable fixture. | A missing external fixture is not evidence of incorrect Workspaces launching; a generic browser window is not an equivalent PWA result. |
-| An eligible launch requires UAC consent that cannot be supplied | Record the actual secure-desktop/consent prerequisite and follow [pre-flight policy](../pre-flight.md); do not inject toward an unknown foreground or change the tested privilege silently. | Missing consent blocks that launch variant, not basic non-admin checks. A settings checkbox alone does not prove elevation. |
-| Foreground/input desktop disappears during RDP use | Stop SendInput and coordinate actions; recheck the exact target and [session conditions](../environment-setup.md). Continue non-input-dependent work only if its driver and observations remain usable. | Named events, UIA or PostMessage cannot substitute for a physical binding/gesture assertion. Retain incomplete input evidence instead of assuming product inactivity. |
-| CmdPal Workspaces commands or saved-workspace results are absent | Discover the actual PowerToys provider, effective module enablement/policy and current workspace data; retain query/provider/load evidence. See the command conditions below. | Expected disabled/empty-data absence is not a failure. Required availability can fail once its premises and observation are established; a driver/dependency obstacle needs its own reason, not an automatic BLOCKED verdict. |
-
-Once the PowerToys provider is loaded, `WorkspacesModuleCommandProvider.BuildCommands`
-adds Settings regardless of module enablement; effective enablement gates Open editor
-and workspace entries. Per-workspace entries also require successfully loaded data with
-nonblank IDs and names. An app-search result is not this provider. Do not infer effective
-disablement solely from a missing/unreadable settings file; the provider's policy/settings
-resolution and the observed command inventory must be considered.
 
 ## Fixtures and restoration
 
@@ -281,34 +313,44 @@ explicit lifetime and per-case reset; observations and outcomes are never reused
 ### Source citations
 
 - `Workspaces.ModuleServices\WorkspaceService.cs` — `LaunchEditorAsync` signals the launch event.
-- `WorkspacesEditor\MainPage.xaml` and `ViewModels\MainViewModel.cs` — `SearchTerm`,
-  `GetFilteredWorkspaces`, `OrderByIndex` and the sort ComboBox.
-- `WorkspacesEditor\SnapshotWindow.xaml` and `.xaml.cs` — snapshot Capture/Cancel controls.
-- `WorkspacesEditor\WorkspacesEditorPage.xaml` and `.xaml.cs` — `appTemplate`,
-  `DeleteButtonClicked`, `CommandLineTextBox_TextChanged`, position/size TextChanged handlers
-  and `SaveButtonClicked`; Remove/Add back share a button with an explicit Remove accessible name.
-- `WorkspacesEditor\Models\Application.cs` — `SwitchDeletion`, `DeleteButtonContent`,
-  `PositionComboboxIndex` and `EditPositionEnabled`.
-- `WorkspacesEditor\App.xaml.cs` — `GetCurrentTheme` reads Windows app-theme/high-contrast state.
-- `WorkspacesEditor\ViewModels\MainViewModel.cs` — `EnterSnapshotMode`, `CancelSnapshot`,
-  `SnapWorkspace`, `LaunchAndEdit`, `RevertLaunch`, `ApplyShortcut`, `RemoveShortcut`
-  and save/edit project state.
-- `WorkspacesLauncherUI\StatusWindow.xaml.cs` — distinct Cancel/Dismiss handlers;
+- `WorkspacesEditor.WinUI\Views\MainWindow.xaml` and `.xaml.cs` — `AppTitleBar`, `PART_BackButton`
+  (`AppTitleBar_BackRequested`), `SearchBox` (`AutoSuggestBox`, `SearchBox_TextChanged`), dynamic
+  titles (`"Workspaces Editor"`, `"Edit Workspace"`, `"Create Workspace"`), and `MicaBackdrop`.
+- `WorkspacesEditor.WinUI\Views\MainPage.xaml` and `.xaml.cs` — `NewProjectButton`,
+  `WorkspaceSortComboBox` (`Button` + `MenuFlyout` `RadioMenuFlyoutItem`), `WorkspacesItemsControl`,
+  `WorkspaceItem` (`SettingsCard`, click body to edit, child `Launch` button), and `EmptyStateText`.
+- `WorkspacesEditor.WinUI\Views\SnapshotWindow.xaml` and `OverlayBorder.cs` — `SnapshotButton`,
+  `CancelButton`, and four 6px `"WinUI Desktop"` edge-border windows per monitor.
+- `WorkspacesEditor.WinUI\Views\WorkspacesEditorPage.xaml` and `.xaml.cs` — `SaveButton`,
+  `DeleteWorkspaceButton` (`DeleteWorkspaceButtonClicked` confirmation `ContentDialog`),
+  `RevertButton`, `LaunchEditButton`, `RecaptureCurrentLayoutButton`, `WorkspacePreviewImage`,
+  `EditNameTextBox`, `CreateShortcutCheckBox`, `MoveExistingWindowsCheckBox`, `CapturedAppList`,
+  `appTemplate` (`SettingsExpander` + sibling `ToggleApplicationInclusionButton`,
+  `LaunchAsAdminCheckBox`, `CommandLineTextBox`, `WindowPositionComboBox`,
+  `LeftTextBox`/`TopTextBox`/`WidthTextBox`/`HeightTextBox`).
+- `WorkspacesEditor.WinUI\ViewModels\MainViewModel.cs` — `SearchWorkspaces`, `OrderByIndex`,
+  `EnterSnapshotMode`, `CancelSnapshot`, `SnapWorkspaceAsync`, `LaunchAndEdit`, `RevertLaunch`,
+  `DeleteProjectById`, `SwitchToMainView`, and save/shortcut lifecycle.
+- `WorkspacesLauncherUI.WinUI\Views\StatusWindow.xaml`, `StatusPage.xaml`, `SignatureWarningWindow.xaml`,
+  and `Models\AppLaunching.cs` — `LaunchProgress_<Name>`, `LaunchState_<Name>`, `DismissButton`,
+  `CancelButton` IPC cancellation, and unverified elevated EXE warning;
   `WorkspacesLauncher\LauncherUIHelper.cpp` — launcher-owned status-window cleanup.
-- `WorkspacesEditor\Models\Project.cs` `ApplicationsListed` — monitor and minimized grouping.
-- `WorkspacesEditorUITest\WorkspacesEditingPageTests.cs` `TestRemoveAndAddBackApp` — app exclusion and restore behavior.
-- `WorkspacesSnapshotTool\Resource.resx` `System_Foreground_Elevated` — elevated-app warning.
-- `WorkspacesSnapshotTool\SnapshotUtils.cpp` — `GetApps`, window/path filtering and the
-  conditional elevation warning; `WorkspacesEditor\WorkspacesEditorPage.xaml` — app expanders.
-- `WorkspacesCsharpLibrary\Data\WorkspacesStorage.cs` — persisted project properties.
-- `src\modules\cmdpal\ext\Microsoft.CmdPal.Ext.PowerToys\Modules\WorkspacesModuleCommandProvider.cs`
-  — `BuildCommands`; `src\modules\cmdpal\Microsoft.CmdPal.UI\Controls\SearchBar.xaml`
-  — `MainSearchBox`.
-- `src\modules\cmdpal\ext\Microsoft.CmdPal.Ext.PowerToys\Helpers\ModuleEnablementService.cs`
-  — `IsKeyEnabled` policy/settings precedence; `scripts\pt-desktop.ps1` — physical
-  coordinate contracts in `Get-PtNativeWindow` and `PtDesktop.SetCursorPos`.
+- `WorkspacesCLI\main.cpp` — `PowerToys.WorkspacesCLI.exe` `list` and `launch` commands.
+- `WorkspacesSnapshotTool\Resource.resx` `System_Foreground_Elevated` — elevated-app warning;
+  `WorkspacesSnapshotTool\SnapshotUtils.cpp` — `GetApps`, window/path filtering and conditional
+  elevation warning.
+- `WorkspacesCsharpLibrary\Data\WorkspacesStorage.cs` — persisted `workspaces.json` schema.
+- `scripts\pt-desktop.ps1` — physical coordinate contracts in `Get-PtNativeWindow` and
+  `PtDesktop.SetCursorPos`.
 
 ### Visual references
+
+> **Migration note:** The Steps Recorder crops below come from pre-WinUI 3 recording
+> `Recording_20260813_1630-export` and are retained only as rough functional landmarks.
+> In WinUI 3 (`>= 0.103.3431.0`), Search moved into the title bar (`AutoSuggestBox`),
+> Sort is a `MenuFlyout` button, card **More** popups were removed (Delete moved to
+> `WorkspacesEditorPage` with a confirmation dialog), and `Cancel`/`Workspaces` breadcrumb
+> were replaced by `AppTitleBar` > `PART_BackButton`.
 
 The screenshots are cropped module-only frames from a human recording. Use them as
 UI-state landmarks for locating controls, not pixel baselines.
@@ -359,14 +401,6 @@ Recording step 16 landmarks: excluded apps show **Add back** while retained apps
 **Remove**. The crop contains examples in both the screen section and **Minimized apps**,
 so target the intended row by app name rather than the first matching button.
 
-#### Workspace card More popup
-
-![Workspace card More popup with Edit and Remove](../../assets/workspaces/workspace-card-more-popup.jpg)
-
-Recording step 21 landmarks: the card overflow popup exposes **Edit** and **Remove**.
-Recognize this state before invoking either action. The green border is the recorder's
-click marker.
-
 #### Elevated-application warning
 
 ![Warning that an elevated app limits capture interaction](../../assets/workspaces/elevated-app-warning.jpg)
@@ -376,6 +410,5 @@ that an administrator-privilege application prevents certain interactions, and e
 **Learn more** / **Don't show again**. It is not a failed save.
 
 The supplied recording does not include Workspaces Launcher progress/completion/error
-states or Command Palette Workspaces results. Do not infer those states from these
-images. Capture focused landmarks in a separate recording when those surfaces are
-available.
+states. Do not infer those states from these images. Capture focused landmarks in a
+separate recording when those surfaces are available.

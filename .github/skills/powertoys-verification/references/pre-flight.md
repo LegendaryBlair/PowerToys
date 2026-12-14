@@ -38,17 +38,26 @@ bits as part of updating this automation dependency.
    absence instead of fabricating configuration to pass this check. On a build path, inspect
    build/registration side effects before invoking build targets, not only before launching UI.
 
-4. **Check the input desktop separately from elevation.** Run
+4. **Check the input desktop, displays, and DPI scaling separately from elevation.** Run
    [`pt-session-diagnose.ps1`](../scripts/pt-session-diagnose.ps1) as a recorded preflight step,
-   not as a helper import. It reports the shell and Explorer sessions, foreground HWND and
-   Shell COM availability. An elevated token or an RDP session marked *Active* does not prove
-   that input can reach the target.
+   not as a helper import. It reports the shell and Explorer sessions, foreground HWND,
+   Shell COM availability, active TSF/IME profile, and each display's `DeviceName` (`\\.\DISPLAY<N>`),
+   physical resolution, and DPI scale %. An elevated token or an RDP session marked *Active*
+   does not prove that input can reach the target.
 
    If the foreground HWND is zero, use [`Test-PtInteractiveDesktop`](../scripts/pt-explorer-com.ps1)
    for a bounded recheck. If there is still no foreground, do not inject input; record `BLK-ENV`
    for affected checks and cite [environment setup](environment-setup.md). A Shell COM failure
    blocks routes that need Explorer automation, not all verification. Continue independent
    UIA, CLI, named-event or file checks where their own prerequisites hold.
+
+   Use the reported display count to determine multi-monitor eligibility (`BLK-HARDWARE` on
+   1-display hosts) and the live `\\.\DISPLAY<N>` number for monitor-indexed JSON files
+   (e.g., Workspaces `monitor-configuration` and FancyZones `applied-layouts.json`). Because
+   `winapp` / UIA returns **physical pixels** while default `pwsh.exe` threads are DPI-unaware,
+   always use `[PtDesktop]::SetCursorPos` (`scripts/pt-desktop.ps1`) or wrap custom P/Invoke
+   mouse/window-rect calls in `SetThreadDpiAwarenessContext((IntPtr)(-4))` (`PER_MONITOR_AWARE_V2`)
+   so coordinates match 1:1 at any display scale (`100%`, `125%`, `150%`, `200%`, or mixed-DPI).
 
 5. **Discipline: try AT LEAST 2 distinct entry-paths before marking a drivable item BLOCKED.** The default missing-elevation skips in check 1 are exempt; do not attempt privileged operations to satisfy this rule. For Peek/FZ/Workspaces/Image Resizer/PowerRename/File Locksmith specifically, the obvious entry-path is the global hotkey but Shell.Application COM driving Explorer also works — see per-module profiles under `references/modules/`. Marking BLOCKED after trying only the CLI launch (a common trap) hides easily-PASS-able items in an interactive session.
 

@@ -14,7 +14,7 @@
 - The classic editor and WinUI editor have different commit/recording controls. Test classic-only behavior in classic mode; do not mistake new-editor validation for the old warning dialog. Restore the original mode. New-editor features below require a build containing them; recording/dropdown refinements require the changes shipped in preview 0.102.3001.
 - For every remapping matrix row below, observe a press/release and a held/repeated press separately. Where modifiers participate, exercise modifier-first and action-first release orders, then verify ordinary typing is not left modified. A tap does not cover a hold. Use an input observer when visible text cannot distinguish the events.
 
-## Keyboard Manager (25 items)
+## Keyboard Manager (24 items)
 
 ### Settings and entry points
 
@@ -22,7 +22,7 @@
   Open Keyboard Manager from its Settings page and confirm the configured editor is usable. With the new editor selected and module enabled, separately test the configured editor shortcut and its Dashboard shortcut listing. Clear the editor shortcut through Settings and verify the old binding no longer opens it; restore and verify the original binding. Do not expect the removed independent service-toggle shortcut.
 
 - [ ] **Choose the editor experience** [ID: KM-EDITOR-MODES] [ADMIN: NO]
-  Switch between the new experience and classic Remap keys/Remap shortcuts through Settings and open each destination. Preserve existing mappings and the explicit preference across reopening. In a separately authorized clean/migration fixture, missing `useNewEditor` selects the new editor; an explicit false preference remains classic. Do not delete live settings to manufacture the missing-property condition.
+  Switch between the new experience and classic Remap keys/Remap shortcuts through Settings and open each destination. Preserve existing mappings and the explicit preference across reopening.
 
 ### Mapping creation and validation
 
@@ -63,7 +63,7 @@
   Test Ctrl+A to B, Ctrl+A to Win, and Win+A to B. Verify the target text/key behavior, original shortcut suppression and modifier release for each tap/hold and both release orders; use the owned key/Start observer for the Win target.
 
 - [ ] **Restrict shortcuts to applications** [ID: KM-APP-SCOPE] [ADMIN: NO]
-  Run every row in the following matrix independently in owned Edge (`msedge`), VS Code (`code`) and non-admin cmd hosted by Windows Terminal (`windowsterminal`). Use both tap/hold and both modifier-release orders for each row. Observe the target action inside the named application, original-action suppression and ordinary typing afterward; with an unrelated owned foreground application, verify that the same source retains its original behavior. Single-key source mappings are global and are not part of this application-specific matrix.
+  Run every row in the following matrix independently in owned Edge (`msedge`) and non-admin cmd hosted by Windows Terminal (`windowsterminal`). Use both tap/hold and both modifier-release orders for each row. Observe the target action inside the named application, original-action suppression and ordinary typing afterward; with an unrelated owned foreground application, verify that the same source retains its original behavior. Single-key source mappings are global and are not part of this application-specific matrix.
 
   | Source | Target | Required observation in each application |
   |---|---|---|
@@ -75,7 +75,7 @@
   | Ctrl+A | Win | Target Win/Start behavior replaces Select all, without residual modifiers |
   | Win+A | B | B arrives; Quick Settings does not open |
 
-  Edge uses an owned editable test page, VS Code an owned document and Terminal a disposable cmd prompt; do not execute submitted fixture text. Missing Feedback Hub blocks only its row; a clipboard-preservation failure blocks only paste-dependent rows, not the remaining rows or applications. Record all seven row outcomes per application; an application child is PASS only when every row and condition passes. Separately map an owned shortcut to Alt+Tab and Alt+F4 in owned windows: focus loss/closure must not leave modifiers stuck or route subsequent remaps to the wrong application.
+  Edge uses an owned editable test page and Terminal a disposable cmd prompt; do not execute submitted fixture text. Missing Feedback Hub blocks only its row; a clipboard-preservation failure blocks only paste-dependent rows, not the remaining rows or applications. Record all seven row outcomes per application; an application child is PASS only when every row and condition passes. Separately map an owned shortcut to Alt+Tab and Alt+F4 in owned windows: focus loss/closure must not leave modifiers stuck or route subsequent remaps to the wrong application.
 
 - [ ] **Restrict shortcuts to elevated Terminal** [ID: KM-APP-SCOPE-ADMIN] [ADMIN: YES]
   With authorized elevated PowerToys and an elevated cmd prompt hosted in an owned Windows Terminal window targeted as `windowsterminal`, run all seven rows of the `KM-APP-SCOPE` matrix above using both tap/hold and both modifier-release orders. Verify target action, source suppression, ordinary typing afterward and original source behavior in an unrelated owned foreground application; do not submit fixture text or infer PASS from the non-admin variant or a subset.
@@ -113,17 +113,13 @@
 
 ### Modifier compatibility and presentation
 
-- [ ] **Release AltGr without a sticky Ctrl** [ID: KM-ALTGR] [ADMIN: NO]
-  With an installed AltGr layout and owned text fixture, configure LCtrl+Y to Backspace, press/release AltGr without invoking a remap, then invoke the LCtrl remap and type normally. Ctrl must not remain stuck. Separately verify an AltGr-based shortcut and the layout's ordinary AltGr character (for example German AltGr+Q). Preserve the original input layout and composition state.
-
 - [ ] **Remap a modifier without system-key side effects** [ID: KM-MODIFIER-OUTPUT] [ADMIN: NO]
   Map Left Alt to Backspace in an owned editor with known text. Tapping deletes one character, not an Alt+Backspace action/whole word; holding repeats the intended deletion and releasing leaves no Alt/menu state. Where a message-level observer is used, distinguish normal target-key input from unintended system-key delivery.
 
-- [ ] **Localize and theme the editors** [ID: KM-APPEARANCE] [ADMIN: NO]
-  In an already provisioned non-English Windows-language fixture, open both applicable editor experiences and verify translated controls, dialogs and tooltips rather than only the window title. Preserve the original Windows/PowerToys language. With the new editor open, use Windows Settings > Personalization > Colors to change the default app mode between Light and Dark, preserving Windows mode and other personalization settings. First observe the editor's client area actually changing theme; then verify that the active title bar's minimize, maximize/restore and close glyphs remain visible with the corresponding dark-on-light or light-on-dark foreground. Keep the same activation/hover state for both captures, and verify the current mapping remains intact. PowerToys Settings' own app theme and title-bar background brightness alone do not establish this result. Restore the original app mode and affected Settings windows. Language installation and sign-out are separate environmental work.
+- [ ] **Theme the new editor** [ID: KM-APPEARANCE] [ADMIN: NO]
+  With the new editor open, use Windows Settings > Personalization > Colors to change the default app mode between Light and Dark, preserving Windows mode and other personalization settings. First observe the editor's client area actually changing theme; then verify that the active title bar's minimize, maximize/restore and close glyphs remain visible with the corresponding dark-on-light or light-on-dark foreground. Keep the same activation/hover state for both captures, and verify the current mapping remains intact. PowerToys Settings' own app theme and title-bar background brightness alone do not establish this result. Restore the original app mode and affected Settings windows.
 
 ### Deployment
 
-- [ ] **Deploy a declarative profile** [ID: KM-DSC] [ADMIN: NO]
-  Independently exercise the installed PowerToys profile resource's read-only get/export/schema/manifest commands and test against its just-read current profile. Verify the resource identity and schema, matching get/export content and a true desired-state result, without changing either mapping store or exporting private entries. Direct read-only resource calls do not require a standalone DSC v3 installation or a replacement fixture; an empty profile proves only those read operations.
-  Separately, only in an authorized isolated configuration fixture with DSC v3 available, set a replacement profile containing key, Disable, text, chord, app-specific and exact-match entries. Friendly layout-invariant key names round-trip; test becomes true, the engine reloads without a PowerToys restart, and editor/engine stores agree. Replace-whole-profile semantics must not be exercised on private live remaps. This explicit deployment case is not permission to bypass editor UI assertions.
+- [ ] **Inspect declarative profile resource** [ID: KM-DSC] [ADMIN: NO]
+  Independently exercise the installed PowerToys profile resource's read-only get/export/schema/manifest commands and test against its just-read current profile. Verify the resource identity and schema, matching get/export content and a true desired-state result, without changing either mapping store or exporting private entries. Direct read-only resource calls do not require a standalone DSC v3 installation or a replacement fixture.

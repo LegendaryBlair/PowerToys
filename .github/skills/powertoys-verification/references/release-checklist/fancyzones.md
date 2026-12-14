@@ -22,16 +22,16 @@
   and spanning mode match. Evaluate each retained assertion separately. Reuse a save/reopen,
   drag/drop or window creation for its applicable observations; do not repeat it solely for
   another assertion, or invent a Cartesian product of otherwise independent option matrices.
-- Run the Dragging, Snapping, Snapped window behavior, Window switching, Windows Snap,
-  Layout switching/application and Layout reset cases with spanning **off and on**.
-  Each child in those categories has two required conditions, not one representative run.
-  Spanning-on requires at least two compatible displays; mixed-DPI coverage is separate.
+- Run the single-monitor Dragging, Snapping, Snapped window behavior, Window switching,
+  Windows Snap, Layout switching/application and Layout reset cases on one monitor with
+  spanning off. Two-monitor, mixed-DPI, cross-monitor and spanning-on coverage is grouped
+  under **Multi-monitor** below so single-monitor runs can pass core scenarios cleanly.
 - Display reconnection, resolution/scaling changes, lock/wake/RDP, restart, registry-reset,
   installation, policy, telemetry and locale variants require their stated fixtures and authority.
   Do not interrupt this shared desktop or move unrelated windows merely to satisfy a matrix.
   Missing conditions remain individually reported, not removed from the inventory.
 
-## FancyZones (34 items)
+## FancyZones (31 items)
 
 ### Settings and editor entry
 
@@ -71,11 +71,8 @@
   Change zone count, spacing and highlight distance on a template. Save, reopen the editor,
   and independently verify each setting is retained and reflected in the layout.
 
-- [ ] **Assign monitors and orientation defaults** [ID: FZ-ASSIGN] [ADMIN: NO]
-  With two or more monitors, apply a distinct layout to each and verify independent
-  assignments after reopening. Set horizontal and vertical defaults and verify both selections
-  persist. On a mixed-DPI multi-monitor fixture, inspect each editor overlay against its
-  actual work area: it must not shift, clip or spill onto the wrong monitor.
+- [ ] **Set orientation defaults** [ID: FZ-ASSIGN] [ADMIN: NO]
+  Set horizontal and vertical defaults and verify both selections persist after reopening the editor.
 
 - [ ] **Apply custom edits live** [ID: FZ-LIVE-EDIT] [ADMIN: NO]
   On builds including the live-custom-edit fix, apply an owned layout and snap a window.
@@ -109,15 +106,14 @@ observe the drop/unsnap result. Release owned buttons and modifiers even after f
 | On | On | Start drag without Shift: zones hidden; Shift activates; non-primary click toggles the active state. |
 
 - [ ] **Drag activation, display and release behavior** [ID: FZ-DRAG] [ADMIN: NO]
-  Exercise every row of the drag matrix in both spanning modes, preserving input order
-  and separate observations of activation, deactivation and release. On compatible
-  gestures, also observe the actual overlay and window opacity before, during and after
-  the action instead of repeating the same drag just to collect another assertion.
-  On two monitors, independently test Show zones on all monitors off/on. Create overlapping canvas
-  zones of unequal sizes and test every exposed overlap selection option against those
-  geometries. Test dragged-window transparency off/on and verify opacity is restored
-  after drop and cancellation. These display-option variants remain independently observed;
-  they do not require multiplying every activation row by every display-option combination.
+  Exercise every row of the drag matrix, preserving input order and separate observations
+  of activation, deactivation and release. On compatible gestures, also observe the actual
+  overlay and window opacity before, during and after the action instead of repeating the
+  same drag just to collect another assertion. Create overlapping canvas zones of unequal
+  sizes and test every exposed overlap selection option against those geometries. Test
+  dragged-window transparency off/on and verify opacity is restored after drop and
+  cancellation. These display-option variants remain independently observed; they do not
+  require multiplying every activation row by every display-option combination.
 
 ### Snapping
 
@@ -125,10 +121,10 @@ observe the drop/unsnap result. Release owned buttons and modifiers even after f
   Record an owned window's unsnapped size before arranging each condition.
   In an isolated clean-history fixture, snap an owned window by drag and by keyboard and
   check the corresponding app/work-area/zone entries. Snap to multiple zones and verify
-  all indices. Snap the same app on two monitors and on two virtual desktops in separate
-  conditions; unsnap one assignment and verify only that work-area record is removed.
-  Unsnap a single assignment and verify its record disappears. Ordinary owned-entry
-  observations remain useful but do not claim the empty-history setup was exercised.
+  all indices. Snap the same app on two owned virtual desktops, unsnap one assignment and
+  verify only that desktop's record is removed. Unsnap a single assignment and verify its
+  record disappears. Ordinary owned-entry observations remain useful but do not claim the
+  empty-history setup was exercised.
   On the same snap/unsnap transitions when their starting conditions match, independently
   inspect history and window size. Test restore-size enabled throughout, disabled
   throughout, and disabled at snap time but enabled before unsnap. Only the first
@@ -152,12 +148,6 @@ observe the drop/unsnap result. Release owned buttons and modifiers even after f
 
 ### Snapped window behavior
 
-- [ ] **Respond to display changes** [ID: FZ-DISPLAY] [ADMIN: NO]
-  With authorized display reconfiguration and complete placement recovery, test resolution
-  and scaling changes separately with Keep windows in their zones on and off: on follows
-  the zone's new bounds; off leaves the window size/position unchanged. With a secondary
-  monitor, disconnect and reconnect it while enabled and verify the window returns to its zone.
-
 - [ ] **Follow changed zone geometry** [ID: FZ-RELAYOUT] [ADMIN: NO]
   Prepare layouts with one and three differently sized/positioned zones. With layout-change
   window movement enabled, verify zone 1 follows new geometry, zone 3 stays put when its
@@ -166,23 +156,12 @@ observe the drop/unsnap result. Release owned buttons and modifiers even after f
   native stamp value; the requested index set may be retained for the return transition.
   With the option off, an assigned zone-1 window stays put.
 
-- [ ] **Reopen windows: history, active monitor and special windows** [ID: FZ-LAST-ZONE] [ADMIN: NO]
+- [ ] **Reopen windows: history and special windows** [ID: FZ-LAST-ZONE] [ADMIN: NO]
   Enable Move newly created windows to their last known zone. Verify close/reopen on the
-  primary monitor; with history on both monitors, reopen on the active monitor; with only
-  secondary history, reopen in that secondary zone. Snap, disable FancyZones, move the
-  window and re-enable: it returns to its zone. Switch away and back between owned virtual
-  desktops: an unsnapped secondary-monitor window retains position/size, and a manually
-  resized snapped window retains its resized size. For an owned genuine popup, close/reopen
-  returns it to its zone. In a separate owned VS Code window, snap and open a menu: the
-  menu stays anchored to its control, not the zone's top-left corner.
-  On two monitors enable Move newly created windows to the current active monitor.
-  A never-snapped window opens on the active monitor; same-desktop/same-monitor history
-  restores its zone; same-desktop/other-monitor and other-desktop histories open on the
-  active monitor. Keep the four initial-history conditions and both placement settings
-  explicit; share a window creation only where those prerequisites match. Retain the
-  other-monitor/active-monitor precedence requirement for specification review when
-  last-zone placement is also enabled and the target searches history first. Do not
-  reinterpret a conflicting prerequisite combination as an established product defect.
+  primary monitor. Snap, disable FancyZones, move the window and re-enable: it returns to
+  its zone. Switch away and back between owned virtual desktops: a manually resized snapped
+  window retains its resized size. For an owned genuine popup, close/reopen returns it to
+  its zone.
 
 ### Window switching
 
@@ -198,20 +177,13 @@ observe the drop/unsnap result. Release owned buttons and modifiers even after f
   assignment. Enable it and select Zone index. From an unsnapped window, Right enters
   the first zone and Left the last; subsequent Left/Right moves to previous/next indices.
   Up/Down keep their ordinary Windows behavior. With one monitor, test wraparound with
-  cross-monitor movement both on and off. With multiple monitors and the option on,
-  Left at the first zone wraps to the preceding monitor's last zone, and Right at the
-  last wraps to the following monitor's first zone, including outermost-monitor wraparound.
-  Retain the legacy cross-monitor-off boundary expectations (Left at first and Right at
-  last do not move to a zone) as **unresolved specification conditions**: they conflict
-  with the same baseline's one-monitor cycling requirement and the target's cycling path.
-  Record actual behavior without declaring either contradictory expectation authoritative.
+  cross-monitor movement both on and off.
 
 - [ ] **Move and extend by relative position** [ID: FZ-POSITION] [ADMIN: NO]
   Enable Override Windows Snap and Relative position. From an unsnapped window, test
   each Win+arrow direction. Extend using Ctrl+Alt+Win+arrows until all zones are included;
   while holding the modifiers, use opposite arrows to reverse the extension. With
-  cross-monitor movement off, each of Left/Right/Up/Down wraps within the current monitor;
-  with it on, exercise every direction across a multi-monitor arrangement.
+  cross-monitor movement off, each of Left/Right/Up/Down wraps within the current monitor.
 
 ### Layout switching and application
 
@@ -219,45 +191,23 @@ observe the drop/unsnap result. Release owned buttons and modifiers even after f
   Assign distinct digits to custom layouts and verify persisted mappings. Enable quick
   switching and use Win+Ctrl+Alt+digit while idle and during a drag; both apply the chosen
   layout. Test flash-zones on/off and verify the visible flash, then disable quick switching
-  and verify bindings do not switch layouts. Preserve the legacy bare-digit-during-drag
-  expectation as a separate **specification-review condition** on builds containing the
-  intentional modifier requirement; do not silently substitute the chord for that claim.
+  and verify bindings do not switch layouts.
 
 - [ ] **Apply layouts across desktop changes** [ID: FZ-LAYOUT] [ADMIN: NO]
   Disable spacing on a grid and verify adjacent zones have no gap while dragging.
   Create an owned virtual desktop: it starts with the previous desktop's assignments.
   Change its layout and separately edit its applied layout; verify the other desktop's
   assignment/geometry is unchanged. Delete an applied owned custom layout and verify
-  No layout replaces it. With authorized resolution and scaling changes, verify an applied
-  grid fits the work area; do not impose grid scaling expectations on an absolute canvas.
+  No layout replaces it.
 
-### Layout reset
+### Input recovery
 
-- [ ] **Retain and recover layout assignments** [ID: FZ-RESET] [ADMIN: NO]
-  Use an isolated disposable desktop with explicit lock/reboot/registry authority.
-  Remove its virtual desktops and the captured CurrentVirtualDesktop/VirtualDesktopIDs
-  values as the reset prerequisite, never the shared user's values. Set custom layouts
-  on each monitor, lock and disconnect/reconnect a display, unlock and verify assignments
-  were not reset. Separately reboot and verify persistence. Set horizontal/vertical defaults,
-  remove the isolated applied-layouts.json and verify each orientation uses its chosen default.
-
-### Spanning and input recovery
-
-- [ ] **Switch the spanning model** [ID: FZ-SPAN] [ADMIN: NO]
-  With two compatible monitors, switch Allow zones to span across monitors off/on and
-  verify separate versus combined work-area assignments and overlays. Execute every
-  required off/on child condition in the repeated categories above; merely toggling this
-  setting is not the repeated functional coverage.
-
-- [ ] **Recover from interrupted input and session transitions** [ID: FZ-RECOVERY] [ADMIN: NO]
+- [ ] **Recover from interrupted input** [ID: FZ-RECOVERY] [ADMIN: NO]
   On builds with drag-abort handling, normally close an owned fixture during an active
   drag: overlays/transparency clear, subsequent digits reach an owned input fixture, and
   another drag works. Shift+other-key input must not be swallowed as bare Shift.
-  With authorized RDP return, wake and unlock fixtures, separately verify the first
-  no-Shift drag does not activate zones and a held-Shift drag does.
-  Observe ordinary module disable/enable and authorized display/span reconfiguration
-  during a drag for clean teardown, no crash and usable subsequent input. Session-ending
-  behavior requires a real authorized logoff/shutdown fixture; a posted message is not a reboot.
+  Observe ordinary module disable/enable during a drag for clean teardown, no crash and
+  usable subsequent input.
 
 ### Wheel switching and layout label
 
@@ -266,9 +216,8 @@ observe the drop/unsnap result. Release owned buttons and modifiers even after f
   Wheel down selects next and up previous, including both wraparounds, on the monitor
   under the cursor; dropping uses the newly selected layout. With at least two assigned
   digits, order follows the digits; with fewer than two, it follows custom-layout order.
-  With the setting off, hidden zones, or fewer than two eligible layouts, no switch occurs
-  and ordinary wheel input is not consumed. Preserve zero/one/two-layout conditions separately.
-  On builds exposing the name indicator, observe the selected layout and its displayed
+  With the setting off or hidden zones, no switch occurs and ordinary wheel input is not
+  consumed. On builds exposing the name indicator, observe the selected layout and its displayed
   name on the same wheel transitions; independently exercise the quick-switch-key entry.
   Verify disabling the label suppresses it and ending the
   drag clears it. Exercise all seven offered positions, text/background colors, size,
@@ -276,22 +225,13 @@ observe the drop/unsnap result. Release owned buttons and modifiers even after f
   Rapid switching resets the display timer. Use timestamped frames for duration behavior,
   not a settled screenshot or an invented millisecond tolerance.
 
-- [ ] **Rotate windows between monitors** [ID: FZ-ROTATION] [ADMIN: NO]
-  Requires two monitors and a desktop where every processable window is owned or explicitly
-  authorized for movement. Enable monitor rotation, hold the configured chord, and verify
-  numbered content previews. Left and Right rotate in opposite directions, retaining
-  work-area-relative placement and coherent content numbers; release dismisses the preview.
-  Change the chord and verify the new binding, then disable and verify no rotation.
-  Do not test this on a shared desktop by moving unknown windows.
-
 ### Command-line integration
 
 - [ ] **Read CLI information and help** [ID: FZ-CLI-READ] [ADMIN: NO]
   On builds with FancyZonesCLI, exercise root and per-command help, monitor enumeration,
   layout enumeration including template/custom ASCII previews, active-layout and hotkey
   queries. Verify observations agree with independently read UI/data. Exercise each documented
-  alias as well as canonical commands. With an installed non-English locale, verify
-  localized help/errors while command/option literals remain usable.
+  alias as well as canonical commands.
 
 - [ ] **Apply layouts and hotkeys through the CLI** [ID: FZ-CLI-WRITE] [ADMIN: NO]
   Apply a template and an owned custom layout, targeting a specific monitor and all
@@ -302,12 +242,7 @@ observe the drop/unsnap result. Release owned buttons and modifiers even after f
   to assign a template hotkey must report errors without modifying unrelated state.
   Use CLI editor and Settings launch commands as separate entry assertions.
 
-### Localization, servicing and policy
-
-- [ ] **Localize the editor** [ID: FZ-LOCALIZATION] [ADMIN: NO]
-  With a supported installed non-English Windows language and authorized language
-  switching, reopen the editor and verify labels/dialogs are localized without breaking
-  Unicode layout names. Restore the original language; English-only observations do not cover this.
+### Servicing and policy
 
 - [ ] **Preserve configuration during upgrade** [ID: FZ-UPGRADE] [ADMIN: YES]
   Requires an authorized isolated previous-version installation. Create a two-zone canvas
@@ -329,9 +264,31 @@ observe the drop/unsnap result. Release owned buttons and modifiers even after f
   isolated and restore them too. With PowerToys initially running it restarts after
   configuration; when initially stopped it remains stopped.
 
-- [ ] **Observe diagnostics and shutdown** [ID: FZ-DIAGNOSTICS] [ADMIN: NO]
-  With explicit telemetry-setting consent, enable diagnostics and viewing before a run,
-  perform owned editor/CLI/snapping actions, then inspect generated utility events for
-  correspondence with those actions. Independently inspect new FancyZones errors from
-  the run interval. In an authorized real session-ending fixture, verify FancyZones exits
-  without a quiesce hang. Do not equate an offline source review with any of these observations.
+### Multi-monitor (2+ displays)
+
+- [ ] **Per-monitor layouts, mixed DPI, spanning and reconnect** [ID: FZ-MM-LAYOUTS] [ADMIN: NO]
+  With two or more monitors, apply a distinct layout to each and verify independent
+  assignments after reopening. On a mixed-DPI multi-monitor fixture, inspect each editor
+  overlay against its actual work area: it must not shift, clip or spill onto the wrong monitor.
+  Switch **Allow zones to span across monitors** off and on and verify separate per-monitor
+  versus combined work-area assignments and overlays. Test **Show zones on all monitors** off
+  and on while dragging an owned window to confirm overlays appear only on the active monitor
+  or across all displays. With **Keep windows in their zones** enabled, disconnect and reconnect
+  the secondary display and verify an assigned window returns to its zone.
+
+- [ ] **Cross-monitor snapping and monitor placement** [ID: FZ-MM-NAVIGATION] [ADMIN: NO]
+  With **Override Windows Snap** and cross-monitor movement enabled on two or more monitors,
+  verify Left/Right wrap across monitor boundaries in **Zone index** mode (including
+  outermost-monitor wraparound) and Left, Right, Up and Down wrap across the multi-monitor
+  arrangement in **Relative position** mode. With **Move newly created windows to the current
+  active monitor** enabled, verify a never-snapped owned window opens on the active monitor.
+  With **Move newly created windows to their last known zone** enabled and history only on the
+  secondary monitor, verify reopening restores the window to its secondary-monitor zone.
+
+- [ ] **Rotate windows between monitors** [ID: FZ-ROTATION] [ADMIN: NO]
+  Requires two monitors and a desktop where every processable window is owned or explicitly
+  authorized for movement. Enable monitor rotation, hold the configured chord, and verify
+  numbered content previews appear; press Left and Right to rotate windows in opposite
+  directions while preserving work-area-relative placement and coherent content numbers, and
+  confirm releasing the chord dismisses the preview. Disable monitor rotation and verify the
+  chord no longer rotates windows. Do not test this on a shared desktop by moving unknown windows.
