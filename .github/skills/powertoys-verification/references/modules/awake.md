@@ -48,27 +48,45 @@ Settings and tray/console surfaces can coexist. Landmarks do not prove effective
 
 ## Control locator and interaction index
 
-Use [shared helpers](../helper-workflow.md), exact HWNDs and fresh localized selectors.
-`x:Uid` is not an AutomationId; persistence is not runtime evidence.
+The first column identifies the control for a human; English labels are localization hints,
+not locale-independent selectors. Use [shared helpers](../helper-workflow.md), exact HWNDs
+and fresh localized selectors; `x:Uid` is not an AutomationId, and persistence is not
+runtime evidence. `>` describes a scoped search, not executable CSS or a guaranteed
+direct-child relationship; require a unique match and re-resolve after transitions.
 
-| Interaction | UI state & scope | Control locator | How to interact |
-|---|---|---|---|
-| Navigate | Preserved main Settings | `AutomationId=AwakeNavItem`; parent `SystemToolsNavItem` | Invoke; wait for `AwakeEnableSettingsCard` |
-| Enable/disable | Awake page; menus closed | `ClassName=ToggleSwitch`, Name `Awake`, within `AwakeEnableSettingsCard` | Explicit on/off; Resident lifecycle adapter and fresh identity |
-| Select mode | Enabled Awake page | `ControlType=ComboBox`, `Name=Mode`, owner `AwakeModeSettingsCard` | `Select-PtComboBoxItem`: `-Hwnd`, `-ControlName Mode`, `-WithinAutomationId AwakeModeSettingsCard`, `-ItemName` from live options |
-| Change display | Enabled, non-passive | `ClassName=ToggleSwitch`, Name `Keep screen on` | Scoped `--action toggle-on` / `toggle-off`; reread |
-| Edit interval | Timed integrated | `AwakeIntervalSettingsCard`; resolve NumberBox edits by Hours/Minutes labels | Supported SetValue; focus other edit to commit. Resolve numeric readback separately |
-| Open picker | Expiration; rollback proven | `AwakeExpirationSettingsExpanderDate` / `AwakeExpirationSettingsExpanderTime`; unique `FlyoutButton` AutomationId | Invoke; rediscover popup |
-| Commit picker | Owned date/time popup | `YearLoopingSelector` / `HourLoopingSelector`, `LoopingSelectorItem` class; `AcceptButton` | Discover day/month/minute parts; select, verify IsSelected, accept. Source-derived, not live-confirmed |
-| Find tray icon | Taskbar / owned overflow | `ControlType=Button`, Name starts `PowerToys Awake`; `Shell_TrayWnd` / `TopLevelWindowForOverflowXamlIsland` | `Find-PtRunnerTrayControl` without `-RunnerIcon`; chevron only if needed |
-| Open tray menu | Visible unoccluded icon | Exact Name/owner and Awake generation | `Invoke-PtRunnerTrayRightClick` / scoped left click; await owned `#32768` |
-| Operate tray row | Awake menu/submenu | `ControlType=MenuItem` and current caption | Guarded physical click below; observed native Invoke failed. Rediscover submenu; no WM_COMMAND |
-| Dismiss menu | Run-opened menu; same-generation foreground | Exact foreground HWND and owned visible `#32768` | Guard both; recheck foreground before `Send-PtChord -Key 0x1B`. Never activate hidden owner. Verify absence; close owned overflow; restore desktop |
-| Run CLI | Resident singleton absent; text needs readable owned terminal | Installed executable and actual token | Distinguish direct/indirect tracking; see fixture limits |
-| Read requests | Controlled inactive/active states | Native power query | `Get-PtAwakePowerObservation -ProcessIdentity` for live Awake; omit only for established absence |
-| Use extension | PowerToys CmdPal page | Awake Settings/status/mode commands | Invoke, refresh, compare Settings/runtime; no service/JSON substitute |
+**Settings window (Awake page & expiration pickers).** Start on the preserved main Settings
+window (`AwakeNavItem` under `SystemToolsNavItem`). Dependent controls require Awake to be
+enabled; keep tray menus closed before changing enablement.
 
-### Read-out notes
+| Control (English label / purpose) | Scoped UIA locator | Interaction / commit behavior |
+|---|---|---|
+| Awake navigation item | Preserved main Settings rail > `SystemToolsNavItem` > `AutomationId=AwakeNavItem`. | Expand System Tools if needed, Invoke, and wait for `AwakeEnableSettingsCard`. |
+| Awake - enable switch | Awake page (menus closed) > `AwakeEnableSettingsCard` > `ClassName=ToggleSwitch`, `Name=Awake`. | Toggle explicitly on/off using the Resident lifecycle adapter and verify fresh process identity. |
+| Mode | Enabled Awake page > `AwakeModeSettingsCard` > `ControlType=ComboBox`, `Name=Mode`. | Use `Select-PtComboBoxItem` with `-Hwnd`, `-ControlName Mode`, `-WithinAutomationId AwakeModeSettingsCard`, and `-ItemName` from live options. |
+| Keep screen on | Enabled, non-passive Awake page > `ClassName=ToggleSwitch`, `Name=Keep screen on`. | Use scoped `--action toggle-on` / `toggle-off` and reread state. |
+| Interval Hours / Minutes | Timed integrated mode > `AwakeIntervalSettingsCard` > NumberBox edits matched by Hours / Minutes labels. | Use supported SetValue and focus the other edit to commit; resolve numeric readback separately. |
+| Expiration date / time picker button | Expiration mode (rollback proven) > `AwakeExpirationSettingsExpanderDate` / `AwakeExpirationSettingsExpanderTime` > unique `AutomationId=FlyoutButton`. | Invoke and rediscover the owned date/time popup. |
+| Expiration date / time popup | Owned date/time popup > `YearLoopingSelector` / `HourLoopingSelector` (`Class=LoopingSelectorItem`) and `AcceptButton`. | Discover day/month/minute parts, select, verify `IsSelected`, and Accept (source-derived; confirm live). |
+
+**Notification area & tray menu.** Target Awake's own icon and `#32768` menu, never Runner's.
+
+| Control (English label / purpose) | Scoped UIA locator | Interaction / commit behavior |
+|---|---|---|
+| Awake tray icon | `Shell_TrayWnd` / `TopLevelWindowForOverflowXamlIsland` > `ControlType=Button`, Name starting `PowerToys Awake`. | Locate via `Find-PtRunnerTrayControl` without `-RunnerIcon`; open overflow chevron only if needed. |
+| Open Awake tray menu | Visible unoccluded Awake tray icon > exact Name/owner and Awake generation. | Use `Invoke-PtRunnerTrayRightClick` or scoped left click and await the Awake-owned `#32768` menu. |
+| Tray menu / submenu item | Awake-owned `#32768` menu/submenu > `ControlType=MenuItem` with current caption. | Use guarded physical click (native Invoke failed in testing); rediscover submenus and never send `WM_COMMAND`. |
+| Dismiss tray menu | Run-opened menu with same-generation foreground > exact foreground HWND and owned visible `#32768`. | Guard both, recheck foreground before `Send-PtChord -Key 0x1B` (never activate hidden owner), verify absence, close owned overflow, and restore desktop. |
+
+**CLI, power-request observation & external integration.** Ensure integrated Awake is
+disabled and absent before resident standalone CLI launches.
+
+| Control (English label / purpose) | Scoped UIA locator | Interaction / commit behavior |
+|---|---|---|
+| Awake CLI executable | Installed `PowerToys.Awake.exe` with actual token (resident singleton absent; readable owned terminal for text assertions). | Run with explicit arguments and distinguish direct vs. indirect tracking per fixture limits. |
+| System power requests | Controlled inactive/active states > native power query (not UIA). | Call `Get-PtAwakePowerObservation -ProcessIdentity` for live Awake; omit `-ProcessIdentity` only when absence is established. |
+| PowerToys extension commands | PowerToys Command Palette page > Awake Settings / status / mode commands. | Invoke, refresh, and compare Settings and runtime separately; no service/JSON substitute. |
+
+## How to observe the results
 
 - `Read-PtSharedFileText` preserves writer sharing. Plain fields under `properties` are `mode`,
   `keepDisplayOn`, `intervalHours`, `intervalMinutes`, `expirationDateTime`, `customTrayTimes`;
@@ -89,10 +107,11 @@ Use [shared helpers](../helper-workflow.md), exact HWNDs and fresh localized sel
 | Symptom / condition | Diagnose / recover | Interpretation boundary |
 |---|---|---|
 | CLI exits immediately | Check singleton; disable integrated through Settings | Duplicate rejection is not mode evidence |
-| Native menu Invoke fails | Resolve fresh row bounds; verify menu/foreground generation and native hit-test to menu. Recheck identities, bounds, pointer, hit-test and held buttons before down/up; release in `finally` | Proven integrated row/submenu path; no hidden-owner activation or stale coordinates |
+| Native menu Invoke fails | Resolve fresh row bounds; verify menu/foreground generation and native hit-test to menu. Recheck identities, bounds, pointer, hit-test and held buttons before down/up; release in `finally`. On `0.103.3431.0`, integrated Awake exposes `Keep awake indefinitely`, `Off (keep using the selected power plan)`, `Keep screen on`, and `Allow screen to turn off while locked` as **direct top-level items** (no `Mode` submenu), while default durations (`30 minutes`, `1 hour`, `2 hours`) live under the **`Keep awake on interval`** submenu. | Proven integrated row/submenu path; querying a non-existent `Mode` or `Keep awake temporarily` parent is a driver bug. |
 | Menu / hidden-target refusal | Hidden owner retains foreground; use guarded Escape above, not Settings focus | Stop input if exact identity/foreground changes |
 | Config CLI controls disabled | Behavior binds to `ViewModel.IsEnabled`; standalone cannot enable it | Known checklist reload conflict; no JSON/singleton bypass |
-| Screen toggle moves deadline | Compare recorded commit/toggle/completion with untouched countdown | Eventual expiry is insufficient |
+| `ES_DISPLAY_REQUIRED` absent while `keepDisplayOn=true` | Verify session attachment (`pt-session-diagnose.ps1`): on a disconnected RDP session (`STATE=Disc`, `Display WinDisc`), Windows/Awake suppresses `ES_DISPLAY_REQUIRED` (`Flags=1` instead of `3`) while keeping `ES_SYSTEM_REQUIRED`. Retest `DisplayRequired=True` (`Flags=3`) on an attached interactive desktop. | Suppressed display flag on `WinDisc` is `BLK-ENV`, not a product defect. |
+| Screen toggle moves deadline | Compare recorded commit/toggle/completion with untouched countdown. Confirmed on `0.103.3431.0`: toggling `Keep screen on` at `t=15s` during a 1-minute timed interval extends total expiry to `85–93s` (`AWAKE-TIMED.display-deadline` product FAIL). | Eventual expiry is insufficient; timer reset/extension on display toggle is a genuine product defect. |
 | Files match but UI differs | State-dependent UI restoration below, then guarded bytes/cache readback | No borrowed-window restart loop |
 | Picker loses seconds/offset | Prove exact file/cache rollback before editing | Missing restoration support; do not normalize originals |
 | Passive flags remain set | Check independent baseline/other owners where permitted | Global flags are not per-process |

@@ -28,7 +28,7 @@ Some flows are common to several modules and live in their own top-level docs (n
 | Image Resizer | `image-resizer.md` | ✅ written 2026-06-09 |
 | PowerRename | `power-rename.md` | ✅ written 2026-06-10; **reworked 2026-07-08** — recipe reduced to *capability → control* + a Read-out notes block, self-contradiction &amp; meta-hedges removed. Rows 4–12 are author-derived (control IDs discover-at-runtime); confirm on the next live run |
 | New+ | `new-plus.md` | ✅ written 2026-06-18 (registration-gate for menu presence; Settings-UI toggle drives template auto-copy) |
-| Command Palette | `command-palette.md` | ✅ written 2026-07-07 (CmdPal AppX foreground-lock / TextChanged-broken / alias-keystroke / Esc-filtered quirks — moved out of the global SKILL.md pitfalls) |
+| Advanced Paste | `advanced-paste.md` | Clipboard transform (plain/Markdown/JSON), AI provider/custom-action and clipboard-history operating profile |
 | Always On Top | `always-on-top.md` | Discovery-stage operating profile with native/composed-scene methods and 17-scenario/62-assertion inventory. Actual coverage and restoration are recorded per run; shortcut scoping and specialist fixtures remain separate readiness gaps |
 | Awake | `awake.md` | Discovery-stage Settings/tray/CLI operating profile with 17 scenarios and 50 assertions; global power-state observer, explicit cache/ownership limits and conditional session/hardware coverage |
 | Color Picker | `color-picker.md` | Shared WIP harness baseline; WinUI profile and 25-assertion checklist migrated from the Color Picker branch |

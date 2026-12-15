@@ -6,7 +6,7 @@ Every supplied module checklist has a reviewed, versioned Scenario A inventory:
 |---|---|---|---|
 | Advanced Paste | 2 | 29 | 32 |
 | Always On Top | 5 | 16 | 56 |
-| Awake | 4 | 17 | 47 |
+| Awake | 6 | 15 | 43 |
 | Color Picker | 5 | 13 | 20 |
 | Crop And Lock | 4 | 9 | 10 |
 | Environment Variables | 10 | 22 | 119 |
@@ -25,7 +25,7 @@ Every supplied module checklist has a reviewed, versioned Scenario A inventory:
 | Shortcut Guide | 5 | 17 | 90 |
 | Text Extractor | 4 | 15 | 41 |
 | Workspaces | 7 | 34 | 65 |
-| ZoomIt | 3 | 36 | 36 |
+| ZoomIt | 4 | 36 | 36 |
 
 `Import-PtAssertionInventory` validates schema, revision, source SHA256, scenario coverage,
 IDs, nonempty descriptions and retention of named source assertions. The hash is over
@@ -260,6 +260,17 @@ suggestions, `WS13` to editing-page `DeleteWorkspaceButton` + confirmation dialo
 for removed card More/Cancel buttons, and `WS24` to title-bar `PART_BackButton`; retires the
 removed WPF `WS14.menu-edit` and `WS25` (`WS25.breadcrumb`), leaving 34 scenarios and 65 required
 assertions. Historical archives remain unchanged.
+
+Awake rev 5 retires the contradictory `AWAKE-CLI-CONFIG.reload` assertion (Settings intentionally
+disables Awake behavior controls whenever integrated Awake is off; `AWAKE-CLI-CONFIG.precedence`
+remains) and the oracle-less `AWAKE-EXPLORATORY` stub (`AWAKE-EXPLORATORY.oracle`), leaving 16
+scenarios and 45 required assertions. Awake rev 6 retires `AWAKE-DIAGNOSTICS`
+(`AWAKE-DIAGNOSTICS.modes`, `AWAKE-DIAGNOSTICS.cli` Diagnostic Data Viewer telemetry checks,
+matching the module telemetry retirement in AOT/EV/HFE/KM/RP/TE), leaving 15 scenarios and 43
+required assertions. ZoomIt rev 4 updates `ZI-TRAY-ACTIONS` to expect the 6-item
+hosted tray menu restored in `#51466` / `#51726` (`Settings`, `Break Timer`, `Draw`, `Zoom`,
+`Record`, `Exit`, verified on `0.103.3431.0`) and replaces the hard-coded `v0.100` pin in
+`ZI-STANDALONE` with the installed ZoomIt executable. Historical archives remain unchanged.
 
 The thin template rejects different run-local Items for all 22 Scenario A modules
 and snapshots both source files. Direct recorder callers must record both as inputs too.

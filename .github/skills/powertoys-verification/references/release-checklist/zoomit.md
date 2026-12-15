@@ -39,7 +39,7 @@
   Enable ZoomIt with **Show tray icon** on and confirm exactly one ZoomIt icon appears. Turn the setting off and confirm the icon disappears without stopping the module, then turn it on and confirm one icon returns without duplication.
 
 - [ ] **Tray menu actions** [ID: ZI-TRAY-ACTIONS] [ADMIN: NO]
-  Left-click and right-click the tray icon and confirm each menu contains exactly **Break Timer**, **Draw**, **Zoom**, and **Record**. Invoke every entry and confirm it enters only the matching mode, can be dismissed or stopped normally, and leaves the tray menu and module responsive for the next action.
+  Left-click and right-click the tray icon and confirm each menu contains **Settings**, **Break Timer**, **Draw**, **Zoom**, **Record**, and **Exit**. Invoke every mode entry (**Break Timer**, **Draw**, **Zoom**, and **Record**) and confirm it enters only the matching mode, can be dismissed or stopped normally, and leaves the tray menu and module responsive for the next action.
 
 - [ ] **Module disable and re-enable** [ID: ZI-MODULE-STATE] [ADMIN: NO]
   Disable ZoomIt and confirm the tray icon disappears, the configured Zoom, Draw, Break, Live Zoom, Record, Snip, OCR, Demo Type, and Panorama shortcuts do not start a mode, and no ZoomIt mode process remains active. Re-enable it and confirm the tray icon and shortcuts recover without restarting Windows.
@@ -54,7 +54,7 @@
   Change representative base shortcuts for Zoom, Live Zoom, Break, Snip, Demo Type, and Panorama to unused chords. Close and reopen Settings and restart ZoomIt; confirm each new chord persists, starts only its matching mode, the previous chord is inert, and every derived shortcut label updates consistently. Restore the original shortcut values afterward.
 
 - [ ] **Standalone Record shortcut** [ID: ZI-STANDALONE] [ADMIN: NO]
-  Disable the PowerToys-hosted ZoomIt module, launch the v0.100 ZoomIt executable in standalone mode, open its Options dialog, assign Record an unused shortcut, and save. Confirm the new shortcut works immediately, the old shortcut stops working, and the change persists after restarting standalone ZoomIt.
+  Disable the PowerToys-hosted ZoomIt module, launch the installed ZoomIt executable in standalone mode, open its Options dialog, assign Record an unused shortcut, and save. Confirm the new shortcut works immediately, the old shortcut stops working, and the change persists after restarting standalone ZoomIt.
 
 - [ ] **Hosted shortcut conflict recovery** [ID: ZI-SHORTCUT-CONFLICT] [ADMIN: NO]
   Configure ZoomIt with an unusual unused shortcut, disable the module, reserve that shortcut in a controlled helper, and re-enable ZoomIt through PowerToys. Confirm hosted ZoomIt does not show a blocking native conflict MessageBox and instead directs the user to Settings or otherwise remains usable. Release the helper shortcut and restore ZoomIt settings.

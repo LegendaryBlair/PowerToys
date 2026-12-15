@@ -11,7 +11,7 @@ function Reject([scriptblock]$Body,[string]$Pattern){
     throw "Expected rejection: $Pattern"
 }
 $expectedInventories=[ordered]@{
-    'awake'=@(17,47)
+    'awake'=@(15,43)
     'always-on-top'=@(16,56)
     'advanced-paste'=@(29,32); 'color-picker'=@(13,20); 'crop-and-lock'=@(9,10)
     'environment-variables'=@(22,119); 'file-locksmith'=@(10,10); 'image-resizer'=@(12,18)
@@ -89,7 +89,7 @@ foreach($name in $expectedInventories.Keys){
     Require ($checklistText -notmatch '\[ADMIN: COND\]') "Retired [ADMIN: COND] tag remains in checklist: $name"
     Require ($checklistText -notmatch '(?i)\bCJK\b' -and $inventoryText -notmatch '(?i)\bCJK\b') "Retired CJK startup check remains in module checklist/inventory: $name"
     Require ($inventoryText -notmatch '"(HFE-FIRST-RUN|RP-FIRST-RUN|EV-CLEAN-INSTALL|CAL-CLEAN-DEFAULT|WS06|PD-ENABLE\.default)"') "Retired PR #47144 clean-install default check remains in inventory: $name"
-    Require ($inventoryText -notmatch '"(AOT|EV|HFE|KM|RP|TE)-TELEMETRY"') "Retired module telemetry scenario remains in inventory: $name"
+    Require ($inventoryText -notmatch '"((AOT|EV|HFE|KM|RP|TE)-TELEMETRY|AWAKE-DIAGNOSTICS)"') "Retired module telemetry scenario remains in inventory: $name"
     Require ($inventoryText -notmatch '"(EV|HFE|RP)-LOCALIZATION"') "Retired module localization scenario remains in inventory: $name"
     Require ($inventoryText -notmatch '"EV-UTF8-STARTUP(-ADMIN)?"') "Retired UTF-8 startup scenario remains in inventory: $name"
 }

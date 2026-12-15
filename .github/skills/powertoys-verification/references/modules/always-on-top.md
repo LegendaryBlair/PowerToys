@@ -27,7 +27,7 @@ check does not establish support for mixed-integrity test variants.
 | Configured binding | Foreground owned target; guarded `Send-PtChord` using the complete current binding | Separate delivery, native state and composition. |
 | Window menu | Enable option; open target's real title-bar system menu | Check Alt+Space launcher conflicts; no guessed command IDs. |
 | Downstream diagnosis | Matching shared event, same foreground guard | Not binding coverage or listener-readiness proof. |
-| Palette integration | Extension's Always On Top Settings command; resolve its actual title/subtitle using the [palette profile](command-palette.md) | Preserve query/history/favorites/provider lifetime first; favorites and locale are separate conditions, not a pin action. |
+| Palette integration | Extension's Always On Top Settings command; resolve its actual title/subtitle live | Preserve query/history/favorites/provider lifetime first; favorites and locale are separate conditions, not a pin action. |
 | Update check | Shared [Settings controls](settings.md#control-locator-and-interaction-index) | Preserve enablement; check only, with no install/download or automatic-update preference change. |
 
 ## UI state-transition map

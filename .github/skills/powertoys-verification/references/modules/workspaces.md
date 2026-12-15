@@ -154,8 +154,7 @@ that row into view and expand it before editing its launch properties.
 | Launcher Dismiss / Cancel | `PowerToys.WorkspacesLauncherUI` `StatusWindow` > `Button` `AutomationId=DismissButton` (`"Dismiss"`) / `AutomationId=CancelButton` (`"Cancel launch"`). | `DismissButton` closes only the status UI while launch continues; `CancelButton` sends IPC `"cancel"` and waits for `"cancel-accepted"` before closing. |
 
 **External theme surfaces.** Track Windows theme fixtures separately from the Workspaces
-Editor and Launcher HWNDs. (For Scenario B Command Palette integration PRs, see
-[command-palette.md](command-palette.md).)
+Editor and Launcher HWNDs.
 
 | Control (English label / purpose) | Scoped UIA locator | Interaction / commit behavior |
 |---|---|---|

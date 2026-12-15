@@ -67,46 +67,70 @@ Settings can coexist independently. `Visible flyout` includes settled empty/moni
 
 ## Control locator and interaction index
 
-Use recorded inspect/search and `Get-PtUiElements`; reject incomplete/ambiguous matches.
-Re-resolve after transitions. Confirm runtime IDs/types/patterns; `x:Uid` is not an ID.
-Names below are English observations. See [Settings readiness](../power-display-fixtures.md#borrowed-runner-and-settings)
-for native geometry, brokered ownership, foreground integrity and adaptive navigation.
+The first column identifies the control for a human; English names below are observed
+localization examples, not locale-independent selectors. Use recorded inspect/search and
+`Get-PtUiElements`, rejecting incomplete or ambiguous matches, and confirm runtime IDs,
+types and patterns; `x:Uid` is not an AutomationId. `>` describes a scoped search, not
+executable CSS or a guaranteed direct-child relationship; re-resolve after transitions.
+See [Settings readiness](../power-display-fixtures.md#borrowed-runner-and-settings) for
+native geometry, brokered ownership, foreground integrity and adaptive navigation.
 
-| Interaction | UI state & scope | Control locator | How to interact |
-|---|---|---|---|
-| Open refresh menu | Settled host, right footer | Button left of `SettingsBtn`; not Link/Profile controls | [Footer recipe](../power-display-fixtures.md#flyout-footer-and-hidden-owner), scoped Invoke. |
-| Refresh | Open menu | MenuItem ID `RefreshButton` | Invoke once; observe settled discovery. Reopen a hidden resident host without repeating Refresh. |
-| Identify | Refresh menu; hardware | MenuItem ID `IdentifyButton` | Invoke; separately observe overlays. |
-| Dismiss | Actual foreground flyout | Exact HWND | Guard, then `Send-PtChord -Hwnd $hwnd -Key 0x1B`; check hidden/resident state. |
-| Open from tray | Taskbar/owned overflow | Button Name `Power Display` | `Find-PtRunnerTrayControl`, physical Click, foreground check. |
-| Open tray menu | Visible icon, flyout not covering it | Fresh Button | Guarded right-click; resolve module-owned `#32768` menu. |
-| Exit | Owned native menu | MenuItem Name `Exit` | Supported Invoke inside `Stop-PtOwnedProcess`; register siblings first. |
-| Open Settings | Flyout footer | Button ID `SettingsBtn` | Declare ownership/side effects before Invoke. |
-| Enable/disable | Selected module page | `Enable Power Display` Button, TogglePattern | Toggle; answer warning Enable/Cancel; wait lifecycle. |
-| Change visibility | Settings flyout options | CheckBox Names `Show system tray icon`, `Show profile switcher button`, `Show identify monitors button` | Toggle; compare file/UI and actual tray/menu. Profiles add a saved-profile prerequisite. |
-| Choose wheel option | Settings flyout options | ComboBox Names `Mouse wheel increment`, `Tray icon mouse wheel mode` | [Committed-choice recipe](../power-display-fixtures.md#committing-settings-choices), not selection-only readback. |
-| Record shortcut | Activation card | Button ID `EditButton`, HelpText | [Recorder](../shortcut-recorder.md): `PowerDisplayNavItem`, segments `properties`, `activation_shortcut`; separately drive chords. |
-| Change monitor controls | Exact expanded monitor | Local CheckBox | Toggle, handle warning; hiding is not disconnecting. |
-| Set level | Exact monitor card; linking accounted for | Local feature Slider | [WMI recipe](../power-display-fixtures.md#wmi-brightness); physical input and independent read. |
-| Choose discrete value | Enabled monitor feature | Local Button > ListItem | Open/Select only with physical recovery and hardware readback. |
-| Link/exclude | Eligible monitor cards | `LinkLevelsToggle`, `IndividualDisplaysToggle`, local exclude ToggleButton | Confirm patterns; toggle/expand exact monitor. |
-| Create profile | Settings Profiles; real monitors | Add profile Button; `ProfileNameTextBox` Edit | [Editor recipe](../power-display-fixtures.md#owned-monitor-profiles), Save/Cancel. |
-| Apply profile | Exact owned ID | Settings row `ProfileApplyButton`; popup `ProfilesListView` ListItem | Invoke Apply or Select the exact popup item; no extra Save. Independently read hardware. |
-| Edit profile | Owned row More | Edit MenuItem; name Edit | Editor recipe; Save/Cancel; re-resolve by ID. |
-| Delete profile | Owned row More | Delete MenuItem; profile Delete/Cancel modal | Confirm caption/selected ID; do not reuse mapping Yes/No locators. |
-| Reorder profile | `ProfilesList`, owned row by current display name/ID | Move up/down MenuItems or row drag handle | [Ordering recipe](../power-display-fixtures.md#profile-order-and-consumers); menus commit immediately, drag uses live bounds. |
-| Open mapping | `Custom name mappings` Group | `Add mapping` Text's Button ancestor | Expand/scroll, Invoke, wait for enabled Edit fields. |
-| Fill mapping | Owned editor | `VcpCodeComboBox`, `ValueComboBox`, `CustomValueTextBox`, `CustomNameTextBox` | Select/fill/read back; Save/Cancel. Manual values need no monitor. |
-| Edit/delete mapping | Exact owned current card | Header Text > bounded two-Button Group | [Card recipe](../power-display-fixtures.md#resolving-owned-mapping-cards); Delete uses Yes/No, not editor Save/Cancel. |
-| Copy capabilities | Exact Settings monitor | Details/copy Buttons | Complete clipboard guard; VCP list, not diagnostics. |
-| Read CLI | Installed executable | Native path/current help | Separate streams/exit; typed JSON, sanitized data. |
-| Open Welcome | Footer > owned secondary | `OOBENavItem`; `Power Display` ListItem | Select; wait for Open button; inspect shortcut pixels, not an assumed `HotkeyActivation` ID. |
-| Read Light Switch warning | Power Display disabled | InfoBar Text starting `Enable PowerDisplay module` | Resolve unique full caption and actual visibility; no profile-apply claim. |
-| Associate Light Switch | Prepared companion | Light/dark ComboBoxes and CheckBoxes | [Integration recipe](../power-display-fixtures.md#light-switch-integration), owned IDs/actual shortcut. |
-| Compare startup restore | Prepared hardware/lifecycle | Startup restore CheckBox; entry/Exit | [Differential recipe](../power-display-fixtures.md#differential-startup-restoration), saved A versus physical B. |
-| Observe themes | Prepared theme fixture | General / Windows Personalization | [Surface recipe](../power-display-fixtures.md#theme-surfaces), each actual surface. |
+**Power Display flyout & tray icon.** Resolve the settled content host HWND (not a hidden
+same-class owner) and guard foreground before physical input.
 
-### Read-out notes
+| Control (English label / purpose) | Scoped UIA locator | Interaction / commit behavior |
+|---|---|---|
+| Open refresh menu | Settled flyout host > right footer > `Button` left of `SettingsBtn` (not Link or Profile controls). | Follow the [footer recipe](../power-display-fixtures.md#flyout-footer-and-hidden-owner) with scoped Invoke. |
+| Refresh monitors | Open refresh menu > `MenuItem` `AutomationId=RefreshButton`. | Invoke once and observe settled discovery. Reopen a hidden resident host without repeating Refresh. |
+| Identify monitors | Open refresh menu (with hardware) > `MenuItem` `AutomationId=IdentifyButton`. | Invoke and observe monitor overlays separately. |
+| Dismiss flyout | Actual foreground flyout > exact HWND. | Guard foreground, send `Send-PtChord -Hwnd $hwnd -Key 0x1B`, and verify hidden/resident state. |
+| Open flyout from tray | Taskbar / owned overflow > `Button` `Name=Power Display`. | Locate with `Find-PtRunnerTrayControl`, physically click, and verify foreground. |
+| Open tray context menu | Visible tray icon (flyout not covering it) > fresh `Button`. | Guarded right-click; resolve the module-owned `#32768` menu. |
+| Tray Exit | Owned native `#32768` menu > `MenuItem` `Name=Exit`. | Use supported Invoke inside `Stop-PtOwnedProcess` after registering sibling windows. |
+| Open Settings from flyout | Flyout footer > `Button` `AutomationId=SettingsBtn`. | Declare ownership and side effects before invoking. |
+| Monitor feature slider | Exact monitor card (linking accounted for) > local feature `Slider`. | Follow the [WMI recipe](../power-display-fixtures.md#wmi-brightness) with physical input and independent hardware readback. |
+| Monitor discrete feature | Enabled monitor feature > local `Button` > `ListItem`. | Open and Select only with physical recovery and hardware readback. |
+| Link / individual / exclude controls | Eligible monitor cards > `LinkLevelsToggle`, `IndividualDisplaysToggle`, local exclude `ToggleButton`. | Confirm patterns; toggle or expand the exact monitor card. |
+
+**Settings window — Power Display page & monitor configuration.** Start on
+`PowerDisplayNavItem` with module enablement and warning dialogs accounted for.
+
+| Control (English label / purpose) | Scoped UIA locator | Interaction / commit behavior |
+|---|---|---|
+| Power Display - enable switch | Selected Power Display page > `Button` `Enable Power Display` (TogglePattern). | Toggle, answer the Enable/Cancel warning dialog, and wait for the lifecycle transition. |
+| Flyout visibility checkboxes | Settings flyout options > `CheckBoxes` `Show system tray icon`, `Show profile switcher button`, `Show identify monitors button`. | Toggle and compare file/UI and actual tray/menu separately (profile switcher requires a saved profile). |
+| Mouse wheel options | Settings flyout options > `ComboBoxes` `Mouse wheel increment`, `Tray icon mouse wheel mode`. | Follow the [committed-choice recipe](../power-display-fixtures.md#committing-settings-choices), not selection-only readback. |
+| Activation shortcut | Activation card > `Button` `AutomationId=EditButton` (disambiguate by HelpText). | Use the [shortcut recorder](../shortcut-recorder.md) with `PowerDisplayNavItem` and segments `properties`, `activation_shortcut`; drive physical chords separately. |
+| Monitor control visibility | Exact expanded monitor card > local `CheckBox`. | Toggle and handle any warning; hiding a monitor is not disconnecting it. |
+| Startup restoration | Prepared hardware/lifecycle > Startup restore `CheckBox` (paired with entry/Exit). | Follow the [differential recipe](../power-display-fixtures.md#differential-startup-restoration), comparing saved value A versus physical value B. |
+| Copy VCP capabilities | Exact Settings monitor card > Details / Copy `Buttons`. | Use the complete clipboard guard; this copies the VCP list, not diagnostics. |
+
+**Settings window — Profiles & Custom VCP mappings.** Resolve profile and mapping rows by
+their owned numeric ID or current full label, never by a bare name or ordinal.
+
+| Control (English label / purpose) | Scoped UIA locator | Interaction / commit behavior |
+|---|---|---|
+| Create profile | Settings Profiles (real monitors) > Add profile `Button` > modal `Edit` `ProfileNameTextBox`. | Follow the [editor recipe](../power-display-fixtures.md#owned-monitor-profiles), then Save or Cancel. |
+| Apply profile | Exact owned profile ID > Settings row `ProfileApplyButton` or flyout popup `ProfilesListView` `ListItem`. | Invoke Apply or Select the exact popup item (no extra Save) and independently read hardware. |
+| Edit profile | Owned profile row > More > Edit `MenuItem` > name `Edit`. | Follow the editor recipe, Save or Cancel, and re-resolve by ID. |
+| Delete profile | Owned profile row > More > Delete `MenuItem` > profile Delete/Cancel modal. | Confirm caption and selected ID; do not reuse mapping Yes/No locators. |
+| Reorder profile | `ProfilesList` > owned row by current display name/ID > Move up/down `MenuItems` or row drag handle. | Follow the [ordering recipe](../power-display-fixtures.md#profile-order-and-consumers); menus commit immediately, drag uses live bounds. |
+| Open custom mapping editor | `Custom name mappings` Group > `Add mapping` `Text` ancestor `Button`. | Expand/scroll, Invoke, and wait for enabled Edit fields. |
+| Fill custom mapping dialog | Owned mapping editor > `VcpCodeComboBox`, `ValueComboBox`, `CustomValueTextBox`, `CustomNameTextBox`. | Select/fill, read back, and Save or Cancel (manual values need no monitor). |
+| Edit / delete custom mapping | Exact owned current mapping card > header `Text` > bounded two-`Button` Group. | Follow the [card recipe](../power-display-fixtures.md#resolving-owned-mapping-cards); Delete uses Yes/No, not editor Save/Cancel. |
+
+**CLI, Welcome, Light Switch & theme surfaces.** Keep companion and external Windows
+surfaces tracked separately from Power Display's own windows.
+
+| Control (English label / purpose) | Scoped UIA locator | Interaction / commit behavior |
+|---|---|---|
+| Power Display CLI | Installed `PowerToys.PowerDisplay.Cli.exe` / shim > native path and current help (not UIA). | Record stdout, stderr and exit code separately; validate typed JSON and sanitized data. |
+| Welcome (OOBE) entry | Settings footer > `OOBENavItem` > owned secondary `Power Display` `ListItem`. | Select, wait for Open button, and inspect shortcut pixels rather than assuming a `HotkeyActivation` ID. |
+| Light Switch disabled warning | Light Switch page (Power Display disabled) > `InfoBar` `Text` starting `Enable PowerDisplay module`. | Resolve unique full caption and actual visibility; do not make a profile-apply claim. |
+| Light Switch profile association | Prepared Light Switch companion > Light/Dark `ComboBoxes` and `CheckBoxes`. | Follow the [integration recipe](../power-display-fixtures.md#light-switch-integration) with owned IDs and actual shortcut transitions. |
+| Theme surfaces | Prepared theme fixture > General Settings / Windows Personalization. | Follow the [surface recipe](../power-display-fixtures.md#theme-surfaces), observing each actual surface separately. |
+
+## How to observe the results
 
 - Read live files with `Read-PtSharedFileText` and strict JSON; [field shapes](../power-display-fixtures.md#module-data-read-outs)
   are data paths, not UI selectors. Null/unread is not zero.
@@ -134,7 +158,10 @@ foreground/geometry before and after. Images remain candidates until accepted.
 | No process/monitor/editor | Check entry scope, recovery markers and actual capability. Add profile needs monitor rows. | Enabled state is not readiness; never seed support in JSON. |
 | Input guard or navigation fails | Use [Settings readiness](../power-display-fixtures.md#borrowed-runner-and-settings) and fresh physical bounds. | No forced activation/elevation or assumed RDP cause. |
 | Tray popup has zero foreground | Preserve physical refusal; inspect native owned MenuItem separately. | Invoke may work, but is not physical input proof. |
-| Stale tray entries | Retain counts, bounded product-only hover, re-enumerate. | Stale duplicates alone do not prove a lifecycle defect. |
+| Stale tray entries | Retain counts, bounded product-only hover, re-enumerate; allow ~2s settle after toggling `Show system tray icon` before checking tray absence. | Stale duplicates alone do not prove a lifecycle defect. |
+| Refresh MenuFlyout invisible under `-a` | `RefreshMenuButton` opens `RefreshButton`/`IdentifyButton` in a separate popup HWND owned by `PowerToys.PowerDisplay.exe`; enumerate all visible HWNDs of that PID rather than `-a PowerToys.PowerDisplay` (which can pick a hidden host). | Missing match on `-a` is a multi-HWND target bug, not a missing menu. |
+| Navigation item or OOBE footer lookup fails | Expand `InputOutputNavItem` before resolving `PowerDisplayNavItem`; activate footer `OOBENavItem` via `click` (no InvokePattern). | Collapsed nav groups and display-only footer items are WinUI patterns, not missing pages. |
+| CLI `--json` after missing option value | On `0.103.3431.0`, `set --brightness --json` lets `--brightness` consume `--json` and emits plain human stderr text (`exit 7`) instead of JSON Lines (`PD-CLI-JSON.parse-error`). | Product CLI defect; keep both flag positions distinct rather than averaging with `--json set --brightness`. |
 | UI/file/hardware disagree | Keep all readings; use committed choices and exact target/observer. | Accepted input/cache values are not hardware success; do not repeat until favorable. |
 | Refresh/picker hides parent | Same-process visibility check, ordinary reopen, fresh controls. | Hidden is not exited or failed discovery. |
 | Duplicate/stale row name | Resolve current owned numeric ID/full label and row HelpText. | Bare name, ordinal or recycled Group.Name is not identity. |

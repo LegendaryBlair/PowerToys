@@ -25,7 +25,7 @@ scene **before** activation: the module caches screen pixels as it opens.
 | Downstream integration | `Invoke-PtSharedEvent -Name TextExtractor.Show`, then observe Overlay idle. Event success is not shortcut evidence. |
 | Settings navigation | Preserve borrowed Settings first. Resolve `TextExtractorNavItem` (`ListItem`), expand `SystemToolsNavItem` if needed, then select the page. Observe the enable switch. |
 | Overlay Settings | Invoke toolbar `SettingsButton` or popup `SettingsMenuItem`. Both request `PowerToys.exe --open-settings=PowerOcr`; observe Settings page and overlay disappearance. |
-| Command Palette | Resolve the installed extension's localized commands with IDs `com.microsoft.powertoys.textExtractor.toggle` / `.openSettings`. Declare provider ownership first; the [palette reference](command-palette.md) does not authorize automatic recycling or closing borrowed hosts. |
+| Command Palette | Resolve the installed extension's localized commands with IDs `com.microsoft.powertoys.textExtractor.toggle` / `.openSettings`. Declare provider ownership first; do not automatically recycle or close borrowed hosts. |
 
 ## UI state-transition map
 

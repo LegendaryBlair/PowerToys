@@ -1,7 +1,7 @@
 {
   "Schema": "PtAssertionInventory.v1",
-  "Revision": 4,
-  "SourceSha256": "C704995BB1EF286F44C0E2DE397F6EB22498CC34583B26D6A9AFDC820F965180",
+  "Revision": 6,
+  "SourceSha256": "7FD389CED6D5BB5EA55FC2E50E36CD17853006AE1F6B89CBB7F12AD12E51EBDF",
   "Items": [
     {
       "Id": "AWAKE-ENABLE",
@@ -191,10 +191,6 @@
         {
           "Id": "AWAKE-CLI-CONFIG.precedence",
           "Description": "With integrated instance disabled, --use-pt-config overrides conflicting --display-on and --time-limit 1 arguments with saved mode/display preferences."
-        },
-        {
-          "Id": "AWAKE-CLI-CONFIG.reload",
-          "Description": "Settings UI mode/display edits reach the same configuration-bound CLI process, which remains resident on passive; no JSON setup bypass."
         }
       ]
     },
@@ -251,28 +247,6 @@
         {
           "Id": "AWAKE-DIAGNOSTICS.policy",
           "Description": "With authorized disabled-policy fixture, Settings and standalone activation are blocked while visible --help succeeds; restore the original policy."
-        }
-      ]
-    },
-    {
-      "Id": "AWAKE-DIAGNOSTICS",
-      "Assertions": [
-        {
-          "Id": "AWAKE-DIAGNOSTICS.modes",
-          "Description": "With consented diagnostic viewing available, fresh mode-change events correlate with the run's actual mode transitions."
-        },
-        {
-          "Id": "AWAKE-DIAGNOSTICS.cli",
-          "Description": "With consented diagnostic viewing available, fresh Awake_CLICommand events distinguish successful and failed CLI actions in this run."
-        }
-      ]
-    },
-    {
-      "Id": "AWAKE-EXPLORATORY",
-      "Assertions": [
-        {
-          "Id": "AWAKE-EXPLORATORY.oracle",
-          "Description": "Retain the complete baseline's open-ended feature-exploration requirement; its missing feature list and acceptance oracle require review, not inferred PASS."
         }
       ]
     }

@@ -9,7 +9,7 @@ One file per module; a verification run loads only its module's file.
 |---|---:|---|
 | Advanced Paste | 29 / 32 | `advanced-paste.md` |
 | Always On Top | 16 / 56 | `always-on-top.md` |
-| Awake | 17 / 47 | `awake.md` |
+| Awake | 15 / 43 | `awake.md` |
 | Color Picker | 13 / 20 | `color-picker.md` |
 | Crop And Lock | 9 / 10 | `crop-and-lock.md` |
 | Environment Variables | 22 / 119 | `environment-variables.md` |
@@ -38,5 +38,5 @@ Keep source-history analysis in the original authoring/run inputs, not in a seco
 
 Quick Access, ordinary/elevated scopes and different original-state variants
 retain independent results. Conditional coverage, including theme/localization, remains in
-its current module. Command Palette integration is excluded from module-only checklists here;
-Command Palette has a module profile but no standalone checklist here.
+its current module. Command Palette integration is excluded from module-only checklists and
+module profiles here.

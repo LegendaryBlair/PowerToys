@@ -1,7 +1,7 @@
 {
   "Schema": "PtAssertionInventory.v1",
-  "Revision": 3,
-  "SourceSha256": "59776F02AECFA534FA5AE536620D603E3768ECB7D9CBE9B8FFCEEDA728524E69",
+  "Revision": 4,
+  "SourceSha256": "8E11A7CE32FD75AA8A465F14107319A08630B60600CF5ADF4E6F28274305537F",
   "Items": [
     {
       "Id": "ZI-TRAY-VISIBILITY",
@@ -20,9 +20,9 @@
       "Assertions": [
         {
           "Id": "ZI-TRAY-ACTIONS.behavior",
-          "Description": "Left-click and right-click the tray icon and confirm each menu contains exactly **Break Timer**, **Draw**, **Zoom**, and **Record**. Invoke every entry and confirm it enters only the matching mode, can be dismissed or stopped normally, and leaves the tray menu and module responsive for the next action.",
+          "Description": "Left-click and right-click the tray icon and confirm each menu contains **Settings**, **Break Timer**, **Draw**, **Zoom**, **Record**, and **Exit**. Invoke every mode entry (**Break Timer**, **Draw**, **Zoom**, and **Record**) and confirm it enters only the matching mode, can be dismissed or stopped normally, and leaves the tray menu and module responsive for the next action.",
           "Sources": [
-            "L985, L1009-L1012"
+            "L985, L1009-L1012, #51466, #51726"
           ]
         }
       ]
@@ -74,7 +74,7 @@
       "Assertions": [
         {
           "Id": "ZI-STANDALONE.behavior",
-          "Description": "Disable the PowerToys-hosted ZoomIt module, launch the v0.100 ZoomIt executable in standalone mode, open its Options dialog, assign Record an unused shortcut, and save. Confirm the new shortcut works immediately, the old shortcut stops working, and the change persists after restarting standalone ZoomIt.",
+          "Description": "Disable the PowerToys-hosted ZoomIt module, launch the installed ZoomIt executable in standalone mode, open its Options dialog, assign Record an unused shortcut, and save. Confirm the new shortcut works immediately, the old shortcut stops working, and the change persists after restarting standalone ZoomIt.",
           "Sources": [
             "#48401"
           ]

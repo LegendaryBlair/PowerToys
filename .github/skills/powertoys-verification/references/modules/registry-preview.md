@@ -232,7 +232,7 @@ unsupported preservation blocks dependent work without waiving conditional cover
 
 - [Checklist](../release-checklist/registry-preview.md) and [assertions](../assertion-inventories/registry-preview.json).
 - [Recorder](../recording-workflow.md), [UI observations](../ui-observations.md),
-  [classic menus](../explorer-context-menu-flow.md), [CmdPal boundaries](command-palette.md).
+  [classic menus](../explorer-context-menu-flow.md).
 
 No accepted visual reference is supplied. Immutable archives retain actual coverage;
 documentation maintenance does not complete R1, certify independent reproducibility or

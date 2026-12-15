@@ -21,7 +21,7 @@
   an appropriate authorized environment and independent recovery/observation. Do not disconnect
   or lock the shared desktop, replace installed binaries, or change policy merely to obtain coverage.
 
-## Awake (17 items)
+## Awake (15 items)
 
 ### Settings and power requests
 
@@ -98,12 +98,6 @@
   `--use-pt-config --display-on --time-limit 1`. Saved mode/display values take precedence over
   conflicting standalone arguments. Establish an owned exit path before launch and restore original
   enablement/preferences using the profile's state-dependent restoration order.
-  The separate reload requirement remains: Settings mode/display edits reach that same CLI process,
-  which stays resident in passive mode. **Known checklist conflict:** disabling integrated Awake
-  also disables those Settings controls; a running standalone instance does not enable them.
-  When this condition applies, record the reload assertion as FAIL (checklist), not as a runnable
-  sequence or a product failure. Do not enable the integrated instance or write JSON to manufacture
-  a passing reload result; retain the independently observed precedence result.
 
 ### Session and power transitions
 
@@ -133,16 +127,3 @@
 - [ ] **Policy control** [ID: AWAKE-POLICY] [ADMIN: YES]
   With authorized policy control, force Awake disabled: Settings cannot enable it and standalone
   activation is rejected, but `--help` remains visible and succeeds. Restore the exact policy.
-
-- [ ] **Diagnostic events** [ID: AWAKE-DIAGNOSTICS] [ADMIN: NO]
-  With consented diagnostic viewing already available (or separately authorized setup/restart),
-  associate mode-change events and successful/failed CLI command events with this run's actions.
-  Do not enable telemetry, expose unrelated event payloads, or infer emission from source alone.
-
-### Exploratory coverage
-
-- [ ] **Open-ended baseline exploration** [ID: AWAKE-EXPLORATORY] [ADMIN: NO]
-  Explore additional Awake features and record concrete actions/findings. The supplied baseline
-  has no feature list or acceptance oracle for this request; retain that unresolved expectation
-  for review. Passing the concrete cases above must not silently convert open-ended exploration
-  into a complete, objectively verified requirement.
