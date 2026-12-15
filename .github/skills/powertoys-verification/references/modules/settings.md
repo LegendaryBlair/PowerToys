@@ -34,7 +34,7 @@ Continue independent cases when a lifecycle fixture is unavailable.
 | Tray entry | Actual PowerToys tray icon -> Settings command. | Main visible; check destination and singleton reuse separately. |
 | Module entry | Representative module's real Open settings control. | Requested module page in the same installation; Runner CLI is not a substitute. |
 | Normal startup / recovery | Installed `PowerToys.exe --open-settings`; track relay separately from resident Runner. | Main visible; do not launch Settings without Runner IPC arguments. Post-crash recovery is Diagnostic. |
-| Quick Access | Actual tray left-click/Quick access command, or physical configured chord when specified. | Uncloaked companion; identify its actual page and language. |
+| Quick Access | Actual tray left-click/Quick access command, or physical configured chord when specified. | Uncloaked companion; identify its actual page and language. For Scenario B local-build checks without replacing Runner, launch `PowerToys.QuickAccess.exe` standalone with `--visibility-state-event=<ManualReset>`, `--visibility-changed-event=<AutoReset>`, and `--exit-event=<ManualReset>`; signal state+changed to show and exit to close cleanly. |
 | What's New / Welcome | Specified Home/General What's New entry or Welcome navigation. | Secondary in Settings PID; retain origin page and identify the added HWND. |
 | Shortcut conflicts | Home shortcut-conflict card after its data is loaded. | Separate Settings HWND; a legitimate empty conflict list is sufficient. Do not manufacture a collision or alter Ignore settings for the startup check. |
 

@@ -255,29 +255,34 @@ Generate a fresh ID for each logical workflow. Do not share it across unrelated
 agents or modules to bypass coordination. Run one interactive case at a time on
 the desktop; concurrent capture/input is one cooperating case, not parallel module testing.
 
-Capture argument example after ownership and framing are established:
+Prefer the shared [`pt-video-capture.ps1`](../scripts/pt-video-capture.ps1) helper (`Start-PtWindowRecording` / `Complete-PtWindowRecording`), which implements these requirements directly:
 
 ```powershell
-$workflowId = [guid]::NewGuid().ToString()
-$env:WINAPP_UI_WORKFLOW_ID = $workflowId
-$videoPath = New-PtVerificationArtifactPath -Attempt $attempt -Name 'after-raw.mp4'
-$captureArguments = @(
-    'record', '-w', "$captureHwnd",
-    '--duration-sec', '12', '--fps', '10', '--max-edge', '1600',
-    '--frames', '--cursor', '-o', $videoPath, '--json'
-)
-# Add '--capture-screen' only for a verified, owned composed region.
+$rec = Start-PtWindowRecording -Attempt $attempt -Hwnd $captureHwnd `
+    -FileName 'after-raw.mp4' -DurationSec 12 -Fps 10 -MaxEdge 1600
+try {
+    # Drive scoped UIA / guarded input on $captureHwnd using the shared WINAPP_UI_WORKFLOW_ID
+} finally {
+    $done = Complete-PtWindowRecording -Recording $rec -Register `
+        -Description 'Original PR recording' -BundleName 'after.frames'
+}
+# $done.DurationSec uses Get-PtReportVideoDuration (no external ffprobe required for MediaRanges).
 ```
 
-These are syntax examples, not a complete ownership or asynchronous driver.
-Compose execution with these requirements:
+If invoking `winapp ui record` directly instead of the shared helper, follow these rules:
 
-- Start the bounded recorder in a separate worker/process, passing the same workflow
-  ID explicitly; PowerShell 7 `Start-ThreadJob` is one option. Make recorder completion
-  a cleanup dependency of its target/backdrop. Fresh PowerShell processes do not inherit
-  variables from an earlier tool invocation unless passed through their actual environment/arguments.
-  Give `Invoke-PtWinApp` an explicit timeout covering startup, recording and finalization
-  (for example 45 seconds for this 12-second take, within its 120-second limit).
+- Start the bounded recorder in a separate worker/process via `ProcessStartInfo` with
+  `UseShellExecute = $false`, **`CreateNoWindow = $true`**, and **separate `StandardOutput`/`StandardError`**
+  (never merge `2>&1` when parsing `--json`, and never allow a console flash that triggers
+  focus-loss dismissal on transient popups such as `DesktopFlyout`). Pass the same
+  `WINAPP_UI_WORKFLOW_ID` explicitly; make recorder completion a cleanup dependency of its
+  target/backdrop and bound the wait within 120 seconds.
+- **Transparent fullscreen flyout hosts (`DesktopFlyouts.WinUI`, e.g. Quick Access / Awake):**
+  WGC `-w <hwnd>` captures the full monitor-sized transparent host as a black canvas with the
+  flyout card anchored in one corner (different dimensions from legacy compact windows). A
+  parked `--cursor` inside the black region also defeats naive `ffmpeg cropdetect`; crop
+  explicitly to the flyout card bounds in the presentation step and label `(cropped)` in the
+  caption.
 - Keep the verification journal **single-writer**. The parent records the exact
   capture command, arguments, source, start/completion and worker result. A recorder
   worker can use `Invoke-PtWinApp -SkipRecording`, but must not concurrently append to that journal.
@@ -371,7 +376,9 @@ $sequence = Add-PtVerificationObservation -Attempt $attempt -AssertionId $assert
     })
 ```
 
-Use actual times within this clip, not the sample values above. The recorder requires
+Use actual times within this clip, not the sample values above. `Get-PtReportVideoDuration`
+(in `pt-verification-report.ps1`, returned automatically by `Complete-PtWindowRecording`)
+reads the exact MP4 movie duration without external tools. The recorder requires
 finite `0 <= StartSeconds < EndSeconds <= measured MP4 duration` and a registered
 `Video` in the same observation's evidence. It stores the measured duration and renders
 portable links such as `clip.mp4#t=2,8.5`; players lacking fragment support still show
@@ -466,9 +473,14 @@ document its absence; do not fabricate a comparison.
   codec, legibility, privacy and local playback. Check every local review-page link.
 
 FFmpeg filters such as `drawtext`, `drawbox`, `trim`, `setpts`, `scale` and `pad` can
-prepare labeled segments. Use options supported by the actual encoder version.
-After making segments with compatible codecs, dimensions, time bases and pixel formats,
-the final assembly can use:
+prepare labeled segments. Prefer [`pt-video-presentation.ps1`](../scripts/pt-video-presentation.ps1)
+(`New-PtVideoSegment` / `Join-PtVideoPresentation`), which handles Windows `drawtext` escaping
+(`fontfile='C\:/Windows/Fonts/segoeui.ttf'` and `\:` for literal colons in `text='...'`),
+uniform scaling/cropping, stream-copy concatenation, full decode validation, review PNG
+extraction, and `delivery-manifest.json` SHA-256 provenance. When no local encoder is
+installed, `winget install --id Gyan.FFmpeg.Essentials --exact` provides a hash-verified
+`ffmpeg`/`ffprobe` build. After making segments with compatible codecs, dimensions, time
+bases and pixel formats, the final assembly can use:
 
 ```powershell
 & $ffmpeg -f concat -safe 1 -i $playlistPath `

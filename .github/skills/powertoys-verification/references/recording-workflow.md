@@ -19,7 +19,8 @@ an unrelated action can fail. A cleanup error must not erase an observation or t
 Use PowerShell 7 and a **new, not-yet-created** workspace under `%TEMP%`. Declare `BITS`,
 finish [tool preparation](winapp-toolchain.md), then freeze the actual inputs, not just a Git SHA.
 For A, use `Import-PtAssertionInventory` and pass its `Items` unchanged. For B, include the
-PR description, diff and derived checklist. In both, include the driver, template, profile
+PR description, diff and derived checklist (each custom `-Inputs` entry requires an explicit
+`Role` such as `Checklist` or `Other`). In both, include the driver, template, profile
 and other source/tool snapshots used; the template adds the skill and shared helpers.
 
 Define the module-specific callbacks and plans before calling the
@@ -107,15 +108,18 @@ Do not pass the assertion on command success, retry silently, or substitute a na
 Release input, dismiss only owned surfaces and remove fixtures at their declared boundary.
 In the example, use `Remove-PtNotepadFixture` with the original fixture, not a process-name
 kill. Restore the original binding, enablement, files and desktop state that were touched.
-In Normal Cleanup record fresh comparisons against **this run's** baseline. Successful
-function return is not restoration evidence. Preserve unknown changes and private recovery
+In Normal Cleanup record fresh comparisons against **this run's** baseline and register a
+`Kind = Restoration` artifact before calling `Add-PtVerificationRestoration -Verdict PASS`.
+Successful function return is not restoration evidence. Preserve unknown changes and private recovery
 material if restoration is incomplete; continue independent checks where safe.
 
 ## 5. Export
 
 After cleanup, close the execution interval and register sanitized statistics in `Report`.
 The fixed exporter produces `report.html`, `details.md`, `results.json` and an integrity
-manifest. **Item PASS is not run signoff:** incomplete execution, unverified cleanup or
+manifest (`Complete-PtVerificationRun` already writes these final files; do not call
+`Export-PtVerificationReport -Final` again afterward or it will reject overwriting).
+**Item PASS is not run signoff:** incomplete execution, unverified cleanup or
 missing required PR media can still withhold signoff. Export partial results honestly.
 Validate with `Test-PtVerificationArchive` before and after [archiving](../SKILL.md#step-7--archive-the-workspace-to-the-sign-off-folder-do-this-last);
 give the archived report path. Never overwrite a sealed run.
