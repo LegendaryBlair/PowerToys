@@ -275,17 +275,6 @@ function ConvertTo-PtVerificationSummary {
     $lines.Add("**History**: $($attempts.Count) attempts; $(@($attempts | Where-Object Kind -eq 'Diagnostic').Count) diagnostic; $($corrections.Count) correction/invalidation events. $(Link 'Complete trace and history' $DetailsName). Diagnostic success does not replace Normal coverage.")
     $rejected=@(Get-Field $State 'RejectedArtifacts'|Where-Object {$null -ne $_})
     if($rejected.Count){$lines.Add("**Rejected outputs**: $($rejected.Count) explicitly closed reservations; rejection history remains in $(Link 'details' $DetailsName 'rejected-artifact-reservations').")}
-    $operations=@(Get-Field $State 'Operations' | Where-Object {$null -ne $_})
-    if($operations.Count){
-        $lines.Add('')
-        if(@($operations|Where-Object {(Get-Field $_ 'InformationOnly') -ne $true}).Count -eq 0){
-            $invocations=($operations|Measure-Object InvocationCount -Sum).Sum
-            $gaps=@($operations|ForEach-Object {$_.PendingOperations;$_.UncertainOperations}).Count
-            $lines.Add("**Operation history**: $invocations recorded invocations; $gaps unresolved execution records. $(Link 'Invocation details and cleanup errors' $DetailsName 'operation-boundaries'). Labels do not lock execution.")
-        }else{
-            $lines.Add("**Legacy operation history**: $($operations.Count) recorded keys; $(@($operations|Where-Object Blocked).Count) recorded stops. $(Link 'Original operation history' $DetailsName 'operation-boundaries'). Historical state, not current execution permission.")
-        }
-    }
     $lines.Add('')
     $lines.Add("Review the $(Link 'pre-flight trace' $DetailsName 'pre-flight'), $(Link 'structured results' $ResultsName) and $(Link 'integrity manifest' $ManifestName). Exact commands, raw observations and remaining artifacts are in the full traces, not repeated here.")
     $lines.Add('')

@@ -159,7 +159,7 @@ $targets=@(
 $inputs=@(
     @{Name='SKILL.md';Role='Skill';Path="$helpers\..\SKILL.md"}
     @{Name='Test-PtShortcutRecorder.ps1';Role='Checklist';Path=$PSCommandPath}
-    foreach($name in 'pt-shortcut-recorder','pt-uia','pt-desktop','pt-state-snapshot','pt-foreground-guard','pt-sendinput-chord','pt-verification-report','pt-verification-operation','pt-verification-render'){
+    foreach($name in 'pt-shortcut-recorder','pt-uia','pt-desktop','pt-state-snapshot','pt-foreground-guard','pt-sendinput-chord','pt-verification-report','pt-verification-render'){
         @{Name="$name.ps1";Role='Helper';Path="$helpers\$name.ps1"}
     }
 )
@@ -245,7 +245,7 @@ try{
             $recordSnapshot=ConvertFrom-PtReportJson ([IO.File]::ReadAllText($snapshot.ReceiptPath))
             $recordFacts=@{Evidence=[Collections.Generic.List[object]]::new()}
             $recordedCase=Invoke-PtVerificationCase -Run $recordedRun -ItemId $target.Name -Name 'Recorded generic Save and original restore' `
-                -Stage Drive -Command 'Set-PtShortcutBinding through the shared recorder; restore the captured original in cleanup' `
+                -Command 'Set-PtShortcutBinding through the shared recorder; restore the captured original in cleanup' `
                 -ArgumentList @($recordSnapshot,(Chord $true $true $false $true 123),$recordFacts) -Action {
                     param($attempt,$capturedSnapshot,$wanted,$facts)
                     $assigned=Set-PtShortcutBinding $capturedSnapshot $wanted -ObserverArgumentList @($facts) -CapturedObserver {

@@ -27,7 +27,7 @@ $profiles=@(
 $inputs=@(
     @{Name='SKILL.md';Role='Skill';Path="$helpers\..\SKILL.md"}
     @{Name='acceptance.ps1';Role='Checklist';Path=$PSCommandPath}
-    foreach($name in 'pt-module-lifecycle','pt-shared-events','pt-uia','pt-desktop','pt-state-snapshot','pt-ui-observation','pt-verification-report','pt-verification-operation','pt-verification-render','pt-foreground-guard'){
+    foreach($name in 'pt-module-lifecycle','pt-shared-events','pt-uia','pt-desktop','pt-state-snapshot','pt-ui-observation','pt-verification-report','pt-verification-render','pt-foreground-guard'){
         @{Name="$name.ps1";Role='Helper';Path="$helpers\$name.ps1"}
     }
 )
@@ -72,7 +72,7 @@ try{
         $snapshot=Get-PtModuleLifecycleSnapshot $profile $settings $Workspace
         $shared=@{Evidence=[Collections.Generic.List[object]]::new()}
         $normal=Invoke-PtVerificationCase -Run $run -ItemId $profile.Id -Name 'Normal explicit module enable cycle' `
-            -Stage Drive -Command 'Set-PtModuleEnabled false/true using the declared profile; restore original enable state in cleanup' `
+            -Command 'Set-PtModuleEnabled false/true using the declared profile; restore original enable state in cleanup' `
             -ArgumentList @($snapshot,$shared) -Action {
                 param($attempt,$captured,$facts)
                 $initial=Get-PtModuleLifecycleState $captured.Profile
@@ -112,7 +112,7 @@ try{
             'Observed startup/exit according to the profile, refreshed runtime identities, and restored original enable state without Runner restart.' -Evidence $shared.Evidence.ToArray()
         Complete-PtVerificationItem $run $profile.Id -Reason 'Normal lifecycle contract observed independently of Diagnostic recovery'
         $diagnostic=Invoke-PtVerificationCase -Run $run -Context Diagnostic -Kind Diagnostic -Name "Explicit $($profile.Id) recovery" `
-            -Stage Drive -Command 'Restart-PtModuleLifecycle in an explicitly Diagnostic context; restore original state afterward' `
+            -Command 'Restart-PtModuleLifecycle in an explicitly Diagnostic context; restore original state afterward' `
             -ArgumentList @($snapshot) -Action {
                 param($attempt,$captured)
                 if(-not (Get-PtModuleLifecycleState $captured.Profile).ConfiguredEnabled){Set-PtModuleEnabled $captured $true|Out-Null}

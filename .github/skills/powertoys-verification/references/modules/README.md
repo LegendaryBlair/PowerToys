@@ -29,12 +29,12 @@ Some flows are common to several modules and live in their own top-level docs (n
 | PowerRename | `power-rename.md` | ✅ written 2026-06-10; **reworked 2026-07-08** — recipe reduced to *capability → control* + a Read-out notes block, self-contradiction &amp; meta-hedges removed. Rows 4–12 are author-derived (control IDs discover-at-runtime); confirm on the next live run |
 | New+ | `new-plus.md` | ✅ written 2026-06-18 (registration-gate for menu presence; Settings-UI toggle drives template auto-copy) |
 | Advanced Paste | `advanced-paste.md` | Clipboard transform (plain/Markdown/JSON), AI provider/custom-action and clipboard-history operating profile |
-| Always On Top | `always-on-top.md` | Discovery-stage operating profile with native/composed-scene methods and 17-scenario/62-assertion inventory. Actual coverage and restoration are recorded per run; shortcut scoping and specialist fixtures remain separate readiness gaps |
-| Awake | `awake.md` | Discovery-stage Settings/tray/CLI operating profile with 17 scenarios and 50 assertions; global power-state observer, explicit cache/ownership limits and conditional session/hardware coverage |
-| Color Picker | `color-picker.md` | Shared WIP harness baseline; WinUI profile and 25-assertion checklist migrated from the Color Picker branch |
-| Environment Variables | `environment-variables.md` | Shared WIP harness, private restoration helper and functional 22-scenario checklist with frozen assertion IDs |
-| FancyZones | `fancyzones.md` | 35-scenario/171-assertion operating guide; shared-fixture flows, scoped input/capture, persistence and dependency-ordered recovery. Full-inventory confirmation remains required |
-| Hosts File Editor | `hosts-file-editor.md` | Discovery-stage operating profile; 21 scenarios and 60 assertions. Private conflict-guarded hosts preservation, actual modal/row scopes and independent file/UI observations; conditional integrations need their own readiness evidence |
+| Always On Top | `always-on-top.md` | Operating profile with native/composed-scene methods (16 scenarios / 56 assertions) |
+| Awake | `awake.md` | Settings/tray/CLI operating profile with global power-state observer (15 scenarios / 43 assertions) |
+| Color Picker | `color-picker.md` | Shared harness baseline; WinUI profile (13 scenarios / 20 assertions) |
+| Environment Variables | `environment-variables.md` | Shared harness, private restoration helper, and functional checklist (22 scenarios / 119 assertions) |
+| FancyZones | `fancyzones.md` | Operating guide with shared-fixture flows, scoped input/capture, persistence, and dependency-ordered recovery (31 scenarios / 138 assertions) |
+| Hosts File Editor | `hosts-file-editor.md` | Operating profile with conflict-guarded hosts preservation and independent file/UI observations (18 scenarios / 45 assertions) |
 | Workspaces | `workspaces.md` | ✅ written 2026-08-12 (bottom-up automation profile plus an embedded top-down human workflow and sanitized visual landmarks) |
 | PowerToys Settings | `settings.md` | Aligned operating-profile format: scoped main/secondary/Quick Access controls, hide-versus-exit lifecycle and explicit restoration/fixture boundaries; empty-shortcut, classic-picker and specialist-observer support still needs acceptance |
 | Shortcut Guide | `shortcut-guide.md` | ✅ written 2026-08-21 (app-aware manifests, Windows-key modes, overlay lifecycle, search/pinning, localization and CmdPal traps) |
@@ -42,7 +42,7 @@ Some flows are common to several modules and live in their own top-level docs (n
 | ZoomIt | `zoomit.md` | ✅ written 2026-08-19 (hosted events, registry-backed settings, recording flows, input-blocking overlays, and hardware/drag constraints) |
 | Crop And Lock | `crop-and-lock.md` | ✅ written 2026-08-19 (mode events, selector lifecycle, shortcut persistence, crop creation, and real-drag constraints) |
 | Quick Accent | `quick-accent.md` | Held-letter input, character-set drafts, toolbar/guide observation and usage-history preservation |
-| Registry Preview | `registry-preview.md` | Discovery-stage editor/Regedit export-import, external-document and Welcome operating guidance; 19 scenarios and 39 assertions. Placement-only adapter; Explorer classic-menu, live Windows-theme, CmdPal preservation/interaction and conditional coverage still require confirmation |
+| Registry Preview | `registry-preview.md` | Editor/Regedit export-import, external-document, and Welcome operating guidance (13 scenarios / 28 assertions) |
 | Keyboard Manager | `keyboard-manager.md` | New/classic editor operating map and dual-store restoration; ordinary input fixture readiness is required before remapping claims |
 | Power Display | `power-display.md` | Settings/entry and WMI/owned-profile recipes, identity-safe read adapters and module condition tables; Light Switch/startup/theme recipes still require fresh live confirmation and specialist fixtures remain conditional |
 | (other modules to be added as we encounter sign-off needs) | — | — |

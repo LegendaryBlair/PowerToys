@@ -9,7 +9,7 @@ Settings window lifetime/placement belongs to the caller. SG must initially be h
 param([Parameter(Mandatory)][string]$Workspace,[Parameter(Mandatory)][long]$SettingsHwnd)
 $ErrorActionPreference='Stop'
 $helpers=Split-Path $PSScriptRoot -Parent
-foreach($name in 'pt-ui-observation','pt-ui-snapshot','pt-shortcut-guide','pt-shared-events','pt-foreground-guard'){
+foreach($name in 'pt-ui-observation','pt-shortcut-guide','pt-shared-events','pt-foreground-guard'){
     . "$helpers\$name.ps1"
 }
 Initialize-PtUiAutomation
@@ -22,19 +22,17 @@ $desktop=Get-PtDesktopSnapshot
 $inputs=@(
     @{Name='SKILL.md';Role='Skill';Path="$helpers\..\SKILL.md"}
     @{Name='acceptance.ps1';Role='Checklist';Path=$PSCommandPath}
-    foreach($name in 'pt-ui-observation','pt-ui-snapshot','pt-uia','pt-desktop','pt-state-snapshot','pt-shortcut-guide','pt-shared-events','pt-foreground-guard','pt-verification-report','pt-verification-operation','pt-verification-render'){
+    foreach($name in 'pt-ui-observation','pt-uia','pt-desktop','pt-state-snapshot','pt-shortcut-guide','pt-shared-events','pt-foreground-guard','pt-verification-report','pt-verification-render'){
         @{Name="$name.ps1";Role='Helper';Path="$helpers\$name.ps1"}
     }
 )
-$run=New-PtVerificationRun -Workspace $Workspace -Module 'H07 installed observation acceptance' `
-    -Bits "Installed PowerToys $((Get-Process PowerToys).FileVersion), immutable; property/snapshot helper acceptance only" `
+$run=New-PtVerificationRun -Workspace $Workspace -Module 'Installed UI observation acceptance' `
+    -Bits "Installed PowerToys $((Get-Process PowerToys).FileVersion), immutable; property observation helper acceptance only" `
     -Scenario InfrastructureAcceptance -Inputs $inputs -Items @(
         @{Id='Settings';Description='Empty text, accessible name and numeric Off state are distinct observations';Admin='NO';Clarity='CLEAR';UserVisible=$false
             Assertions=@(@{Id='properties';Description='Exact text source, empty string and native LiveSetting=0'})}
         @{Id='Search';Description='SG search observations remain accurate before, during and after a no-match query';Admin='NO';Clarity='CLEAR';UserVisible=$true
             Assertions=@(@{Id='properties';Description='Actual query/name, selected state, focus and native LiveSetting=1'})}
-        @{Id='Structure';Description='Snapshot contract checks structure, not expected business rows';Admin='NO';Clarity='CLEAR';UserVisible=$false
-            Assertions=@(@{Id='structure';Description='Normal and no-result trees usable for search/navigation; host-only tree rejected'})}
     )
 $desktop|ConvertTo-Json -Depth 12|Set-Content "$Workspace\desktop-before.json"
 $originalError=$null
@@ -56,7 +54,7 @@ try{
             Get-PtNativeWindow -Hwnd $guide.hwnd
         }|Out-Null
     $settingsCase=Invoke-PtVerificationCase -Run $run -ItemId Settings -Name 'Installed Settings property channels' `
-        -Stage Observe -Command 'Read actual textbox text, explicit accessible name and native LiveSetting' `
+        -Command 'Read actual textbox text, explicit accessible name and native LiveSetting' `
         -ArgumentList @($settingsTarget) -Action {
             param($attempt,$target)
             $text=Get-PtUiObservation -Target $target -Name 'Example: outlook.exe' -ControlType Edit -WithinAutomationId ShortcutGuideDisabledApps -Property Text
@@ -89,7 +87,7 @@ try{
     $openRaw|Set-Content "$Workspace\open-tree.json"
     $facts=@{Query='h07-no-result-bb7c26f1';Evidence=[Collections.Generic.List[object]]::new()}
     $searchCase=Invoke-PtVerificationCase -Run $run -ItemId Search -Name 'SG actual observation channels' `
-        -Stage Observe -Command 'Set a disposable query through UIA, read actual text/live/selection/focus properties, then restore the original query' `
+        -Command 'Set a disposable query through UIA, read actual text/live/selection/focus properties, then restore the original query' `
         -ArgumentList @($sgTarget,$facts) -Action {
             param($attempt,$target,$sharedFacts)
             $empty=Get-PtUiObservation -Target $target -AutomationId TextBox -ControlType Edit -WithinAutomationId ShortcutGuide_SearchBox -Property Text
@@ -129,19 +127,6 @@ try{
         }
     Add-PtVerificationAssertion $searchCase.Attempt properties PASS 'Supported UIA patterns and native LiveSetting' 'All requested facts used their declared channels; this does not prove Narrator speech.' -ObservationSequence $searchCase.Output[0]
     Complete-PtVerificationItem $run Search -Reason 'Observed real search properties and restored the original query'
-    $structureCase=Invoke-PtVerificationCase -Run $run -ItemId Structure -Name 'Snapshot observation contracts' `
-        -Command 'Assess the same search/navigation structural contract against hidden, populated and no-result captures' `
-        -ArgumentList @("$Workspace\hidden-tree.json","$Workspace\open-tree.json",$facts.NoResultsPath,$landmarks,$sgTarget.hwnd) -Action {
-            param($attempt,$hiddenPath,$openPath,$emptyPath,$contract,$hwnd)
-            $a=Test-PtUiSnapshot -Tree (ConvertFrom-PtReportJson ([IO.File]::ReadAllText($hiddenPath))) -RequiredLandmarks $contract -WindowHwnd $hwnd
-            $b=Test-PtUiSnapshot -Tree (ConvertFrom-PtReportJson ([IO.File]::ReadAllText($openPath))) -RequiredLandmarks $contract -WindowHwnd $hwnd
-            $c=Test-PtUiSnapshot -Tree (ConvertFrom-PtReportJson ([IO.File]::ReadAllText($emptyPath))) -RequiredLandmarks $contract -WindowHwnd $hwnd
-            Require (-not $a.usableForContract -and $b.usableForContract -and $c.usableForContract) 'Structural assessment confused unavailable UIA with a valid empty-result state'
-            $sources=@(foreach($path in $hiddenPath,$openPath,$emptyPath){Add-PtVerificationArtifact $attempt $path Evidence 'Original input capture for structural assessment'})
-            Add-PtVerificationObservation $attempt structure -Actual 'Host-only capture lacks required landmarks; both normal and no-result captures satisfy the same search/navigation contract.' -Detail @($a,$b,$c) -Evidence $sources
-        }
-    Add-PtVerificationAssertion $structureCase.Attempt structure PASS 'Structural contract without business row predicates' 'No expected rows or no-results message was required as an observation-readiness landmark.' -ObservationSequence $structureCase.Output[0]
-    Complete-PtVerificationItem $run Structure -Reason 'Snapshot usability is explicitly limited to the declared search/navigation contract'
 }catch{$originalError=$_}
 finally{
     $cleanupErrors=[Collections.Generic.List[string]]::new()

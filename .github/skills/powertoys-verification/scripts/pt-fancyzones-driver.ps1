@@ -6,7 +6,7 @@
 . "$PSScriptRoot\pt-session-safety.ps1"
 . "$PSScriptRoot\pt-state-snapshot.ps1"
 . "$PSScriptRoot\pt-cleanup-plan.ps1"
-. "$PSScriptRoot\pt-shell-transition.ps1"
+. "$PSScriptRoot\pt-fancyzones-shell-transition.ps1"
 . "$PSScriptRoot\pt-foreground-guard.ps1"
 . "$PSScriptRoot\pt-shared-events.ps1"
 if (-not ('PtFancyZonesDriverNative' -as [type])) {

@@ -2,55 +2,38 @@
 
 ## Canonical capability inventory
 
-Color Picker, Workspaces, Shortcut Guide and Environment Variables use this same engine baseline. A profile move
-does not align product versions or fixtures: still record the installed bits and run inputs.
-Do not load helpers from another worktree to fill an unresolved dependency.
+All verified modules share this common engine baseline. Record installed bits and run inputs per
+run; do not load helpers from another worktree to fill an unresolved dependency.
 
-| Capability | Canonical WIP surface | Consolidation decision / boundary |
+| Capability | Canonical surface | Consolidation boundary |
 |---|---|---|
-| Run, step and assertion records | `pt-verification-report.ps1`, operation/render helpers | Keep one recorder and explicit subassertion inventory; do not import CP `New-PtRecordedRun` or its second archive model. |
-| Window identity and physical geometry | `pt-desktop.ps1`, `pt-state-snapshot.ps1` | Keep lowercase `hwnd/processId/processStartTicks/className`; a native window record has no `ProcessName` field. Identity is not ownership. |
-| Pointer restoration | `Restore-PtPointerPosition`, `Restore-PtDesktopSnapshot` | Verify already-restored coordinates without input; otherwise restore the pointer before returning foreground to a higher-integrity window. Owned Explorer cleanup performs this before closing its interaction window. Refusal/readback mismatch remains an error. |
-| Foreground keyboard layout & TSF input profile | `pt-input-layout.ps1` | Read active HKL + TSF profile via `Get-PtInputMethodState` / `Get-PtKeyboardLayoutSnapshot`. Switch an owned/foreground target only to an already-enabled User Profile layout via `Set-PtInputProfile` (never installs language packs); restore exact original HKL + TSF profile (`clsid`/`guidProfile`) via `Restore-PtKeyboardLayoutSnapshot` after final desktop operations. Does not preserve intra-IME composition/conversion. |
-| Controls, values and shortcut recording | `pt-uia.ps1`, `pt-ui-observation.ps1`, `pt-shortcut-recorder.ps1` | Keep typed scoped resolution and the existing recorder; no CP `Resolve-PtUiControl` / `Set-PtScopedToggle` wrapper. |
-| Input and module lifecycle | existing chord/held-key/foreground/lifecycle helpers | Explicit operations, no automatic Runner restart; active-session clipboard dependencies gate disable/restart. |
-| Full PowerToys restart | `Restart-PtRunner` in `pt-state.ps1` | One explicit [restart operation](module-lifecycle.md#full-powertoys-restart), normal exit/relaunch or actual product action, checked new identity/token and caller-declared readiness; never a Windows reboot or automatic error recovery. |
-| Runner tray and normal launch | `pt-runner-ui.ps1` | Real tray menu Invoke, live-bounds/native-hit-guarded right-click and attested installed shortcut Open through Windows Shell. Reused by `Restart-PtRunner`, not a parallel restart API. |
-| Live settings reads | `pt-file-io.ps1` | Shared read/write/delete handles prevent readers blocking normal writers; not a guarantee of an atomic, fully settled JSON document. |
-| File and directory restoration | `pt-state-snapshot.ps1`, `pt-directory-snapshot.ps1` | Reuse snapshot shape. Explicit `-ExpectedState` adds guarded existing-file rollback; directory rollback handles owned existence changes. Legacy unguarded calls are not concurrency-safe. |
-| Private environment preservation | `pt-environment-variables-state.ps1` | Module-specific encrypted raw-value/type and file baselines; use the common recorder/cleanup with [privacy-safe integration](environment-variables-fixtures.md#wip-run-integration), not a separate report system. |
-| Environment Variables UI adapters | `pt-environment-variables-ui.ps1` | Module-scoped rows, guarded modal operations and private complete-value observations; [API and privacy boundary](environment-variables-fixtures.md#reusable-ui-adapters). Reuses common UIA/identity/ownership, never assigns product verdicts. |
-| Clipboard policy | `pt-clipboard-guard.ps1`/`.cs`, `pt-clipboard-session.ps1` | Preserve by default through an STA keeper; explicitly Disposable sessions capture no original and start no keeper. Publication is sealed before observation; explicit discard is not restoration. No private payload on disk. |
-| Scoped passive capture | `Save-PtPassiveScreenshot -WindowIdentity` | Reuse capture API with an optional physical union for owner/popup identities; no separate CP capture wrapper. |
-| Owned control capture | `Save-PtOwnedControlScreenshot` in `pt-owned-capture.ps1` | Full outward-rounded control bounds, exact window subtree and pre/post runtime identity/geometry. Caller supplies a known opaque owned backdrop; pixels still require semantic review. |
-| Task View transition | `Invoke-PtTaskViewScope` in `pt-shell-transition.ps1` | Require an initially absent surface, actual localized title, Explorer identity and current class. Retain the transition on failure; never dismiss unrelated Shell UI. |
-| Owned application/taskbar fixtures | existing owned-fixture and taskbar helpers | Keep module-specific adapters. Never adopt a user window because its PID/HWND can be observed. |
-| Ownership, Settings and cleanup | `pt-session-safety.ps1`, `pt-settings-session.ps1`, `pt-cleanup-plan.ps1` | Persist borrowed/created resources, supported original Settings UI state and explicit cleanup dependencies; use the [session safety contract](session-safety.md). |
-| Stable assertions | `pt-assertion-inventory.ps1` | [Reviewed source-bound inventories](assertion-inventories/README.md), not run-local child generation. |
+| Run, step, and assertion records | `pt-verification-report.ps1`, `pt-verification-render.ps1` | One recorder and explicit subassertion inventory. See [recorder reference](recorder-reference.md) for full parameter signatures. |
+| Window identity and physical geometry | `pt-desktop.ps1`, `pt-state-snapshot.ps1` | Lowercase `hwnd/processId/processStartTicks/className`; identity is not ownership. |
+| Pointer restoration | `Restore-PtPointerPosition`, `Restore-PtDesktopSnapshot` | Verify already-restored coordinates without input; restore pointer before returning foreground to a higher-integrity window. |
+| Foreground keyboard layout & TSF profile | `pt-input-layout.ps1` | Read active HKL + TSF profile; switch only to already-enabled User Profile layouts; restore exact original HKL + TSF profile after final desktop operations. |
+| Controls, values, and shortcut recording | `pt-uia.ps1`, `pt-ui-observation.ps1`, `pt-shortcut-recorder.ps1` | Typed scoped resolution and shared shortcut recorder. |
+| Input and module lifecycle | `pt-sendinput-chord.ps1`, `pt-foreground-guard.ps1`, `pt-module-lifecycle.ps1` | Explicit keyboard/mouse `SendInput` primitives and lifecycle operations; no automatic Runner restart. |
+| Full PowerToys restart | `Restart-PtRunner` in `pt-state.ps1` | Single explicit [restart operation](module-lifecycle.md#full-powertoys-restart); never a Windows reboot or automatic error recovery. |
+| Runner tray and normal launch | `pt-runner-ui.ps1` | Real tray menu Invoke, hit-guarded right-click, and attested Windows Shell shortcut Open. |
+| Live settings reads | `pt-file-io.ps1` | Shared read/write/delete handles prevent readers blocking normal writers. |
+| File and directory restoration | `pt-state-snapshot.ps1`, `pt-directory-snapshot.ps1`, `pt-file-set-snapshot.ps1` | Explicit `-ExpectedState` guarded rollback; directory and bounded file-set rollback for owned existence changes. |
+| Clipboard policy | `pt-clipboard-guard.ps1`/`.cs`, `pt-clipboard-session.ps1` | Preserve by default via STA keeper; explicit Disposable sessions start no keeper. No private payload on disk. |
+| Scoped passive & owned capture | `Save-PtPassiveScreenshot`, `pt-owned-capture.ps1` | Physical union for owner/popup identities; full outward-rounded owned control bounds with runtime geometry checks. |
+| Owned application fixtures | `pt-owned-fixtures.ps1` | Shared Notepad tab and disposable Explorer window fixtures; never adopt a user window. |
+| Ownership, Settings, and cleanup | `pt-session-safety.ps1`, `pt-settings-session.ps1`, `pt-cleanup-plan.ps1` | Borrowed/created resources, pre-navigation Settings UI state, and dependency-ordered cleanup. See [session safety](session-safety.md). |
+| Stable assertions | `pt-assertion-inventory.ps1` | [Frozen source-bound inventories](assertion-inventories/README.md), not run-local child generation. |
 
-Most of `pt-state.ps1` remains a legacy convenience surface; `Restart-PtRunner` is the shared
-explicit full-restart operation. New workflows use the strict lifecycle reader for enablement,
-not `Test-PtModuleEnabled`'s missing-value fallback, and do not force-copy
-`Restore-PtModuleSettings` as generic recovery. Restart requires real preparation/readiness
-callbacks and does not rescue a failed Normal observation.
+Module-specific adapters stay scoped to their own profiles (`pt-environment-variables-*.ps1`,
+`pt-fancyzones-*.ps1`, `pt-shortcut-guide-*.ps1`, `pt-quick-accent.ps1`, `pt-power-display.ps1`,
+`pt-text-extractor-state.ps1`, `pt-always-on-top.ps1`, `pt-awake.ps1`, `pt-registry-preview-state.ps1`,
+`pt-workspaces-fixtures.ps1`).
 
 The thin template enables resource protection before Preflight. Supply Settings HWNDs
-**before navigation**, explicit cleanup dependencies and comparisons against this run's
-original snapshots. Outside the template, open the resource session explicitly. IME, unsaved drafts,
-unexposed controls and arbitrary direct native calls remain outside its guarantees.
-Report unresolved cleanup resources explicitly and resolve them before subsequent dependent
-work. Each module performs its own preflight and verified cleanup; there is no cross-run
-state protocol. These are scoped common capabilities, not a second orchestration framework.
-
-Use PowerShell 7 on Windows. These are small reusable operations, not a scheduler or a
-replacement for a module's checklist. Keep UI driving serial on one desktop.
-Read the [recording workflow](recording-workflow.md) before discovery; wrap every native
-winapp call with `Invoke-PtWinApp` and activate a recording attempt.
-Sensitive Environment Variables reads use the documented outer recorded step and private
-output projection; never let the generic recorder archive a full environment tree or raw values.
-Use `Get-PtVerificationReview` between groups of observations, not the full export/state
-validator. Keep `Actual`/assertion `Reason` concise and attach large raw output with
-`Add-PtVerificationObservation -Detail`; never serialize a whole UIA tree into report prose.
+**before navigation**, explicit cleanup dependencies, and comparisons against this run's
+original snapshots. Report unresolved cleanup resources explicitly before dependent work.
+Use PowerShell 7 on Windows, keep UI driving serial on one desktop, wrap every `winapp ui`
+call with `Invoke-PtWinApp`, and use `Get-PtVerificationReview` between groups of observations.
+Keep `Actual`/assertion `Reason` concise and attach large raw output with `-Detail`.
 
 ## Load and check the driver before mutation
 
@@ -94,7 +77,6 @@ assertions, and a diagnostic restart does not prove ordinary reopen behavior.
 | `Invoke-PtWinApp -Arguments [-TimeoutSeconds] [-AllowNoMatches]` | Arguments follow `winapp ui`, not `winapp`. Throws on invalid target/unexpected exit/timeout and stops only its own timed-out CLI process. `AllowNoMatches` is search-only: accepts exit 1 solely for the complete zero-match JSON schema with no stderr. It never converts other errors into absence. Automatically records inside an active attempt. |
 | `Get-PtUiElements -Tree` | Flattens a captured JSON tree without another inspect. |
 | `Get-PtUiObservation -Target -Property [-AutomationId/-Name -ControlType -WithinAutomationId]` | Read a supported typed property from an identity-checked target. Empty/false/zero remain values; unavailable observations throw structured errors. |
-| `Test-PtUiSnapshot -Tree -RequiredLandmarks [-WindowHwnd]` | Offline structural assessment. Inspect `usableForContract`; it does not prove full enumeration or evaluate expected business results. |
 
 Distinguish process existence, host readiness, visibility, and realized content. The
 module profile supplies the required class/control predicates. Do not replace a content
@@ -254,11 +236,10 @@ to obtain a single-instance fixture. On concurrent changes, preserve unrelated r
 and report the conflict instead of performing a broad reset.
 
 For shared Notepad and disposable Explorer foreground targets, use the
-[owned fixture helpers](owned-fixtures.md); do not rebuild tab ownership and cleanup
-inside each run.
-For taskbar slot routing use the [non-pinned taskbar fixtures](taskbar-fixtures.md).
-For SG use its [composed flows](modules/shortcut-guide/composed-flows.md), keeping
-the chosen entry/close route and input ownership explicit.
+[owned fixture helpers](owned-fixtures.md).
+For Shortcut Guide's Calculator taskbar fixture and composed flows, see
+[Shortcut Guide taskbar fixture](modules/shortcut-guide/taskbar-fixture.md) and
+[composed flows](modules/shortcut-guide/composed-flows.md).
 For copy/paste/sampling use the [clipboard policy](clipboard-guard.md). Complete the declared
 policy with `Complete-PtClipboardSession` before dependent writer/guard-owner shutdown.
 Preserve mode requires restoration unless the caller explicitly authorizes discarding the
@@ -266,68 +247,6 @@ saved original; Disposable mode needs neither a backup nor original-content rest
 `Assert-PtClipboardRestored` remains strict; use `Assert-PtClipboardResolved` for policy-aware
 release. Retain failures without turning unrelated process transitions into recovery work.
 
-## Targeted helper acceptance
+## Helper acceptance tests
 
-The tests use the installed PowerShell runtime, without extra test packages:
-
-```powershell
-# Shared reads, guarded rollback, capture scope, input inventory and clipboard gate; no desktop mutation.
-pwsh -NoProfile -File "$skill\scripts\tests\Test-PtSharedContracts.ps1"
-
-# File/registry/condition acceptance; no interactive desktop needed.
-pwsh -NoProfile -File "$skill\scripts\tests\Test-PtDesktopHelpers.ps1"
-
-# Owned WinForms windows; requires an unlocked interactive desktop.
-pwsh -NoProfile -File "$skill\scripts\tests\Test-PtDesktopHelpers.ps1" -Interactive
-
-# H01/H02: scoped ComboBoxes, ambiguity, native visibility and window churn.
-pwsh -NoProfile -File "$skill\scripts\tests\Test-PtUiContracts.ps1" -Interactive
-
-# H03: shared tabs, real unsaved edits, isolated Explorer, cleanup conflict/retry.
-pwsh -NoProfile -STA -File "$skill\scripts\tests\Test-PtOwnedFixtures.ps1" -Workspace <new-folder>
-
-# Pointer and window units across three DPI contexts; moves/restores only the pointer.
-pwsh -NoProfile -STA -File "$skill\scripts\tests\Test-PtCoordinateContracts.ps1" -Workspace <new-folder>
-
-# H04 byte-exact directory rollback and concurrent-conflict cases; no desktop needed.
-pwsh -NoProfile -File "$skill\scripts\tests\Test-PtDirectorySnapshot.ps1" -Workspace <new-folder>
-
-# Actual SG Settings controls; supply the existing Shortcut Guide page's HWND.
-# Preserves the existing window, settings bytes, foreground and pointer.
-pwsh -NoProfile -STA -File "$skill\scripts\tests\Test-PtSettingsComboBox.ps1" -Hwnd <settings-hwnd> -Workspace <new-folder>
-
-# Also exercises installed SG in its existing indicator mode; does not change settings.
-pwsh -NoProfile -File "$skill\scripts\tests\Test-PtDesktopHelpers.ps1" -Interactive -ShortcutGuide
-
-# Actual winapp --help wrapper integration, no UI access.
-pwsh -NoProfile -File "$skill\scripts\tests\Test-PtRecordingIntegration.ps1"
-
-# Real cross-script/formatting/argument/artifact contracts, no product UI access.
-pwsh -NoProfile -File "$skill\scripts\tests\Test-PtInvocationContracts.ps1"
-
-# H09 incremental review, source reuse, bounded observations and optional archive parity.
-pwsh -NoProfile -File "$skill\scripts\tests\Test-PtLightweightRecording.ps1" -Workspace <new-folder>
-
-# H10 cross-process error history, cleanup and interrupted-operation contracts.
-pwsh -NoProfile -File "$skill\scripts\tests\Test-PtVerificationOperation.ps1" -Workspace <new-folder>
-
-# Partial assertions, verified cleanup recovery and original script context; offline only.
-pwsh -NoProfile -File "$skill\scripts\tests\Test-PtVerificationContinuations.ps1" -Workspace <new-folder>
-
-# H05 schema/receipt contracts; add -Interactive -SettingsHwnd for two-module UI acceptance.
-pwsh -NoProfile -File "$skill\scripts\tests\Test-PtShortcutRecorder.ps1" -Workspace <new-folder>
-
-# H06 model, identity, partial-transition and explicit-recovery contracts.
-pwsh -NoProfile -File "$skill\scripts\tests\Test-PtModuleLifecycle.ps1" -Workspace <new-folder>
-
-# H08/H11 offline ownership, flow, drag-delivery and cleanup contracts.
-pwsh -NoProfile -File "$skill\scripts\tests\Test-PtShortcutGuideFlow.ps1" -Workspace <new-folder>
-pwsh -NoProfile -File "$skill\scripts\tests\Test-PtTaskbarFixture.ps1" -Workspace <new-folder>
-
-# SG entry readiness, physical Settings action and rejected-capture retention; offline.
-pwsh -NoProfile -File "$skill\scripts\tests\Test-PtShortcutGuideEntryContracts.ps1" -Workspace <new-folder>
-```
-
-Each acceptance uses a new workspace and retains its results and restoration evidence.
-Negative tests intentionally reject invalid targets/captures. These are infrastructure
-acceptance results, not a complete module signoff or a substitute for the release checklist.
+Offline and desktop helper tests live in `scripts\tests\Test-Pt*.ps1` (run with `pwsh -NoProfile -File <test.ps1> -Workspace <new-folder>`; add `-STA` for WinForms/clipboard tests). These validate helper infrastructure only and are never a PowerToys product sign-off.

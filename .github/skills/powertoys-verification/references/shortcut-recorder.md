@@ -58,10 +58,10 @@ try {
 }
 ```
 
-In a recorded run, prefer `Invoke-PtVerificationCase`
-with the assignment in `-Action` and `Restore-PtShortcutSnapshot` in `-Cleanup`. H10
-retains the primary and restoration errors and always attempts owned cleanup. Pass
-callback arguments explicitly rather than relying on generic outer variable names.
+In a recorded run, prefer `Invoke-PtVerificationCase` with the assignment inside `try`
+and `Restore-PtShortcutSnapshot` inside `finally`, so both primary and restoration errors
+are preserved and owned cleanup always runs. Pass callback arguments explicitly rather than
+relying on generic outer variable names.
 The shortcut helper automatically records its composed operation inside an active attempt.
 
 For cancellation use `-Mode Cancel`. This still captures the requested chord, closes
@@ -121,6 +121,6 @@ pwsh -NoProfile -STA -File "$skill\scripts\tests\Test-PtShortcutRecorder.ps1" `
 Interactive acceptance exercises SG and Color Picker serially, temporarily enables a
 disabled fixture through Settings and restores its flag, checks Save/Cancel and observer
 failure, and preserves an existing custom original shortcut. It records positive
-round trips through H09/H10 with passive captures. Its `recorded` run remains open for
+round trips through the shared recorder with passive captures. Its `recorded` run remains open for
 the caller's final owned-window/exact-byte/desktop cleanup and fixed report finalization.
 It is infrastructure acceptance, not completion of the SG release checklist.

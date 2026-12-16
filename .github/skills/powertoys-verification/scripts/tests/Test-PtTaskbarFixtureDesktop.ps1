@@ -1,7 +1,7 @@
 #requires -Version 7.2
 param([Parameter(Mandatory)][string]$Workspace)
 $ErrorActionPreference='Stop'
-. "$PSScriptRoot\..\pt-taskbar-fixture.ps1"
+. "$PSScriptRoot\..\pt-shortcut-guide-taskbar.ps1"
 . "$PSScriptRoot\..\pt-verification-report.ps1"
 $helpers=Split-Path $PSScriptRoot -Parent
 $run=New-PtVerificationRun -Workspace $Workspace -Module 'Calculator taskbar fixture' `
@@ -11,7 +11,7 @@ $run=New-PtVerificationRun -Workspace $Workspace -Module 'Calculator taskbar fix
             @{Id='route';Description='Three Win+1 actions bring the exact Calculator window foreground and release input'})}) `
     -Inputs @(@{Name='SKILL.md';Role='Skill';Path="$helpers\..\SKILL.md"}
         @{Name='test.ps1';Role='Checklist';Path=$PSCommandPath}
-        foreach($name in 'pt-taskbar-fixture','pt-shortcut-guide','pt-desktop','pt-state-snapshot','pt-sendinput-chord','pt-foreground-guard','pt-verification-report'){
+        foreach($name in 'pt-shortcut-guide-taskbar','pt-shortcut-guide','pt-desktop','pt-state-snapshot','pt-sendinput-chord','pt-foreground-guard','pt-verification-report'){
             @{Name="$name.ps1";Role='Helper';Path="$helpers\$name.ps1"}
         })
 $fixture=$null;$failure=$null;$export=$null

@@ -168,3 +168,106 @@ function Wait-PtHotkeyAccepted {
     } while ((Get-Date) -lt $deadline)
     return $null
 }
+
+function Initialize-PtTaskbarNative {
+    if ('PtTaskbarNative' -as [type]) { return }
+    Add-Type -TypeDefinition @'
+using System;
+using System.ComponentModel;
+using System.Runtime.InteropServices;
+public static class PtTaskbarNative {
+    [StructLayout(LayoutKind.Sequential)] public struct POINT { public int X, Y; }
+    [StructLayout(LayoutKind.Sequential)] public struct RECT { public int Left, Top, Right, Bottom; }
+    [StructLayout(LayoutKind.Sequential)] struct MONITORINFO {
+        public uint cbSize; public RECT rcMonitor, rcWork; public uint dwFlags;
+    }
+    [StructLayout(LayoutKind.Sequential)] public struct MOUSEINPUT {
+        public int dx, dy; public uint mouseData, dwFlags, time; public UIntPtr dwExtraInfo;
+    }
+    [StructLayout(LayoutKind.Sequential)] public struct KEYBDINPUT {
+        public ushort wVk, wScan; public uint dwFlags, time; public UIntPtr dwExtraInfo;
+    }
+    [StructLayout(LayoutKind.Sequential)] public struct HARDWAREINPUT { public uint uMsg; public ushort wParamL, wParamH; }
+    [StructLayout(LayoutKind.Explicit)] public struct UNION {
+        [FieldOffset(0)] public MOUSEINPUT mi;
+        [FieldOffset(0)] public KEYBDINPUT ki;
+        [FieldOffset(0)] public HARDWAREINPUT hi;
+    }
+    [StructLayout(LayoutKind.Sequential)] public struct INPUT { public uint type; public UNION data; }
+    [DllImport("user32.dll", SetLastError=true)] static extern uint SendInput(uint count, INPUT[] inputs, int size);
+    [DllImport("user32.dll")] static extern IntPtr MonitorFromWindow(IntPtr hwnd, uint flags);
+    [DllImport("user32.dll", CharSet=CharSet.Unicode, SetLastError=true)]
+    static extern bool GetMonitorInfo(IntPtr monitor, ref MONITORINFO info);
+    [DllImport("user32.dll")] static extern int GetSystemMetrics(int index);
+    [DllImport("user32.dll")] static extern IntPtr WindowFromPoint(POINT point);
+    [DllImport("user32.dll")] static extern IntPtr GetAncestor(IntPtr hwnd, uint flags);
+    [DllImport("user32.dll")] static extern short GetAsyncKeyState(int key);
+    [DllImport("user32.dll", SetLastError=true)] static extern IntPtr SetThreadDpiAwarenessContext(IntPtr context);
+    public static long PointWindow(int x, int y) {
+        var previous=SetThreadDpiAwarenessContext(new IntPtr(-4));
+        if (previous==IntPtr.Zero) throw new Win32Exception();
+        try {
+            var hwnd=WindowFromPoint(new POINT { X=x, Y=y });
+            if (hwnd==IntPtr.Zero) throw new InvalidOperationException("No window at the owned pointer target.");
+            var root=GetAncestor(hwnd, 2);
+            if (root==IntPtr.Zero) throw new InvalidOperationException("No root window at the owned pointer target.");
+            return root.ToInt64();
+        } finally {
+            if (SetThreadDpiAwarenessContext(previous)==IntPtr.Zero) throw new Win32Exception();
+        }
+    }
+    public static RECT PrimaryMonitor(long hwnd) {
+        var info=new MONITORINFO(); info.cbSize=(uint)Marshal.SizeOf<MONITORINFO>();
+        var monitor=MonitorFromWindow(new IntPtr(hwnd), 0);
+        if (monitor==IntPtr.Zero || !GetMonitorInfo(monitor, ref info)) throw new Win32Exception();
+        if ((info.dwFlags & 1)==0) throw new InvalidOperationException("Taskbar is not on the primary monitor.");
+        return info.rcMonitor;
+    }
+    public static int NormalizePixel(int coordinate, int origin, int extent) {
+        long offset=(long)coordinate-origin;
+        if (extent<1 || extent>65536 || offset<0 || offset>=extent)
+            throw new ArgumentOutOfRangeException(nameof(coordinate), "Physical pixel is not exactly addressable on this virtual desktop.");
+        // Aim inside the pixel's normalized cell, not at a boundary between pixels.
+        return (int)((offset*65536L+32768L)/extent);
+    }
+    public static bool RightButtonDown() { return (GetAsyncKeyState(2) & 0x8000) != 0; }
+    public static bool LeftButtonDown() { return (GetAsyncKeyState(1) & 0x8000) != 0; }
+    public static uint Mouse(string kind, int x, int y) {
+        if (IntPtr.Size!=8 || Marshal.SizeOf<INPUT>()!=40)
+            throw new PlatformNotSupportedException("Native mouse input requires the 40-byte x64/ARM64 INPUT ABI.");
+        var input=new INPUT();
+        if (kind=="Down" || kind=="Up" || kind=="RightDown" || kind=="RightUp") {
+            input.data.mi.dwFlags=kind=="Down" ? 0x0002u : kind=="Up" ? 0x0004u : kind=="RightDown" ? 0x0008u : 0x0010u;
+            return SendInput(1, new[] {input}, Marshal.SizeOf<INPUT>());
+        }
+        if (kind!="Move") throw new ArgumentException("Unknown mouse operation.");
+        var previous=SetThreadDpiAwarenessContext(new IntPtr(-4));
+        if (previous==IntPtr.Zero) throw new Win32Exception();
+        try {
+            int left=GetSystemMetrics(76), top=GetSystemMetrics(77);
+            int width=GetSystemMetrics(78), height=GetSystemMetrics(79);
+            if (width<=1 || height<=1 || x<left || y<top || x>=left+width || y>=top+height)
+                throw new InvalidOperationException("Pointer endpoint is outside the physical virtual desktop.");
+            input.data.mi.dx=NormalizePixel(x, left, width);
+            input.data.mi.dy=NormalizePixel(y, top, height);
+            input.data.mi.dwFlags=0xC001;
+            return SendInput(1, new[] {input}, Marshal.SizeOf<INPUT>());
+        } finally {
+            if (SetThreadDpiAwarenessContext(previous)==IntPtr.Zero) throw new Win32Exception();
+        }
+    }
+}
+'@
+}
+
+function Get-PtTaskbarPointer {
+    $point = [PtDesktop+POINT]::new()
+    if (-not [PtDesktop]::GetCursorPos([ref]$point)) { throw 'Cannot observe physical pointer.' }
+    $point
+}
+
+function Send-PtTaskbarMouse {
+    param([ValidateSet('Move','Down','Up','RightDown','RightUp')][string]$Kind,[int]$X,[int]$Y)
+    Initialize-PtTaskbarNative
+    [PtTaskbarNative]::Mouse($Kind, $X, $Y)
+}

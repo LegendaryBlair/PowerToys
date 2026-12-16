@@ -3,11 +3,11 @@ param([Parameter(Mandatory)][string]$Workspace,[switch]$RoutingOnly)
 $ErrorActionPreference='Stop'
 $helpers=Split-Path $PSScriptRoot -Parent
 . "$helpers\pt-shortcut-guide-flow.ps1"
-. "$helpers\pt-taskbar-fixture.ps1"
+. "$helpers\pt-shortcut-guide-taskbar.ps1"
 $inputs=@(
     @{Name='SKILL.md';Role='Skill';Path="$helpers\..\SKILL.md"}
     @{Name='acceptance.ps1';Role='Checklist';Path=$PSCommandPath}
-    foreach($name in 'pt-shortcut-guide-flow','pt-taskbar-fixture','pt-shortcut-guide','pt-module-lifecycle','pt-shortcut-recorder','pt-sendinput-chord','pt-foreground-guard','pt-desktop','pt-state-snapshot','pt-uia','pt-ui-observation','pt-verification-report','pt-verification-operation','pt-verification-render'){
+    foreach($name in 'pt-shortcut-guide-flow','pt-shortcut-guide-taskbar','pt-shortcut-guide','pt-module-lifecycle','pt-shortcut-recorder','pt-sendinput-chord','pt-foreground-guard','pt-desktop','pt-state-snapshot','pt-uia','pt-ui-observation','pt-verification-report','pt-verification-render'){
         @{Name="$name.ps1";Role='Helper';Path="$helpers\$name.ps1"}
     }
 )
@@ -35,7 +35,7 @@ function CaptureProof($Attempt,[string]$Name,$Data,[string]$Description){
 function CheckCase([string]$Id,[scriptblock]$Action,[object[]]$Arguments){
     try{
         $case=Invoke-PtVerificationCase -Run $run -ItemId $Id -Name $Id `
-            -Stage Drive -Command "Execute the supplied $Id contract with owned fixtures and explicit observations" -Action $Action -ArgumentList $Arguments
+            -Command "Execute the supplied $Id contract with owned fixtures and explicit observations" -Action $Action -ArgumentList $Arguments
         if($Id -eq 'Win1'){
             @{ItemId=$Id;AttemptId=$case.Attempt.Id;Evidence=@($case.Output);Reason='Native routing/key checks completed; review held screenshots because UIA may lose indicator content after foreground changes.'}|
                 ConvertTo-Json -Depth 20|Set-Content "$Workspace\pending-visual-review.json"

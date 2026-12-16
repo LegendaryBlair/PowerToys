@@ -5,7 +5,7 @@ Owned, explicit Shortcut Guide open/observe/close and Windows-key-hold operation
 .NOTES
 No implicit enable/restart, retry, trigger substitution, query clearing or product verdicts.
 #>
-foreach($dependency in 'pt-shortcut-guide','pt-module-lifecycle','pt-shortcut-recorder','pt-ui-snapshot','pt-foreground-guard'){
+foreach($dependency in 'pt-shortcut-guide','pt-module-lifecycle','pt-shortcut-recorder','pt-foreground-guard'){
     . "$PSScriptRoot\$dependency.ps1"
 }
 
@@ -194,7 +194,7 @@ function Get-PtSgOutsidePoint {
 
 function Invoke-PtSgOutsideClick {
     param($Session,[double]$TimeoutSeconds)
-    if(-not (Get-Command Initialize-PtTaskbarNative -ErrorAction Ignore)){. "$PSScriptRoot\pt-taskbar-fixture.ps1"}
+    if(-not (Get-Command Initialize-PtTaskbarNative -ErrorAction Ignore)){. "$PSScriptRoot\pt-sendinput-chord.ps1"}
     Initialize-PtTaskbarNative
     Assert-PtShortcutInputIdle
     foreach($key in 1,2,4,5,6){if(([PtChord]::GetAsyncKeyState($key) -band 0x8000) -ne 0){throw 'Outside click requires released mouse buttons.'}}

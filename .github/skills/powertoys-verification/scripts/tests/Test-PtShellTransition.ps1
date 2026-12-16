@@ -7,7 +7,7 @@ public static class PtDesktop {
     public static bool IsWindow(IntPtr window) { return Exists; }
 }
 '@
-. "$PSScriptRoot\..\pt-shell-transition.ps1"
+. "$PSScriptRoot\..\pt-fancyzones-shell-transition.ps1"
 function Require([bool]$Value,[string]$Message){if(-not $Value){throw $Message}}
 function Reject($Action,[string]$Pattern){
     try{& $Action|Out-Null}catch{if($_.Exception.Message -notmatch $Pattern){throw};return $_}

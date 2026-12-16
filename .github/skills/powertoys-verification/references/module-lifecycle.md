@@ -42,8 +42,8 @@ An unknown/missing setting is an error, not `false`.
 | `OnDemand` | Configuration-only lifecycle. Optional process/path observations do not imply that enabling starts a UI process. Results are `ConfiguredEnabled`/`ConfiguredDisabled`, never runtime Ready. Explicit restart is unsupported. |
 
 `Ready` means **only the declared native contract**. It does not prove initialized
-content, a working hotkey, a listening event consumer or rendered pixels. Use H07/H08
-and the case's actual behavior assertions separately.
+content, a working hotkey, a listening event consumer or rendered pixels. Use
+[UI observations](ui-observations.md) and the case's actual behavior assertions separately.
 
 Kernel event existence is not listener liveness. For example, SG's Runner-loaded DLL
 creates its trigger event in its constructor, so the event can survive module disable.
@@ -130,8 +130,8 @@ $case = Invoke-PtVerificationCase -Run $run -ItemId $itemId -Name 'Explicit modu
     }
 ```
 
-Active recorder contexts retain transitions and their actual source/arguments. H10
-preserves primary/cleanup errors and diagnostic history without cumulative failure/time
+Active recorder contexts retain transitions and their actual source/arguments, preserving
+primary/cleanup errors and diagnostic history without cumulative failure/time
 stops or label locks. A timeout does not automatically trigger `Restart-PtModuleLifecycle`.
 Record recovery in a separate Diagnostic context; it cannot replace a Normal failure.
 When the checklist itself requests an enable cycle, record its individual transitions
@@ -149,9 +149,9 @@ contract. Caller-owned cleanup includes Settings navigation/window lifetime, ori
 file bytes, native desktop state and module-specific startup side effects.
 
 Module profiles must identify startup-written files. Capture directory **bytes**,
-declare exact relative-path ownership and use H04 conflict-aware rollback after the
-writers finish; see the [SG profile](modules/shortcut-guide.md) for its manifest/index
-side effects. Unchanged user settings do not imply unchanged generated files.
+declare exact relative-path ownership and use [directory snapshot](directory-snapshots.md)
+conflict-aware rollback after the writers finish; see the [SG profile](modules/shortcut-guide.md)
+for its manifest/index side effects. Unchanged user settings do not imply unchanged generated files.
 Opening a Settings page may also serialize away retired fields; retain the original
 files and perform authorized byte rollback only after preserving current semantics/
 classifying the exact migration and closing the owned writer.

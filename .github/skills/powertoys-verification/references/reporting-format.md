@@ -5,7 +5,8 @@ This doc defines the **required** report shape for every per-module verification
 trace modeled on `PR-validation\Round1\PR-47211-validation\report.md`. Compact presentation
 never removes registered assertions, changes verdicts, or replaces the detailed record.
 
-Use the reusable recorder and exporter in [Recording workflow](recording-workflow.md)
+Use the reusable recorder and exporter in [Recording workflow](recording-workflow.md) and
+[Recorder & helper API reference](recorder-reference.md)
 instead of building a report generator during each run. Initialize its explicit item and
 subassertion inventory before discovery; snapshot the actual source inputs, including
 dirty-worktree helper versions. The templates below describe the rendered report, not
@@ -17,13 +18,6 @@ registered attachments, not `Actual`/`Reason` fields; new observation and assert
 has a 4096-byte UTF-8 limit. Export continues to include every registered child and all
 evidence links, with unchanged verdict/signoff rules. Identical execution source bytes
 may share a hash-addressed path while each step retains its exact command and arguments.
-Runs using operation boundaries also include per-invocation execution history and
-operation error history in `details.md`, linked from the compact summary. Pending or
-recording-failed operations add an explicit infrastructure signoff hold; they do not
-assign or rewrite product assertions.
-Operations have no label-based locks or cumulative limits. Pending/uncertain invocation
-evidence can withhold signoff without prohibiting later actions by label. Old limit
-policies and stops remain historical evidence, never active execution rules.
 
 ## HTML review and exhaustive details
 
@@ -298,16 +292,16 @@ The compact view follows the contract above and links to these sections.
 ## §E — Reporting anti-patterns (extra strict)
 
 - Do NOT collapse multiple probe commands in **details.md** into a single English sentence like "verified via UIA". List every `winapp ui ...` command verbatim in a step row. The compact view links to this trace instead of duplicating it.
-- Do NOT skip the **details.md** step table for "trivial" items. Even a 1-step item (e.g. "Get-CmdPalSettings shows EnableDock=true") gets a 1-row table.
-- Do NOT write screenshot references as `![alt](path)` inside table cells (GitHub renders markdown images poorly in cells). Write them as plain text path: `screenshot: artifacts/L<line>/step-NN-<name>.png`.
+- Do NOT skip the **details.md** step table for "trivial" items. Even a 1-step item (e.g. "Get-PtModuleSettings shows expected flag") gets a 1-row table.
+- Do NOT write screenshot references as `![alt](path)` inside table cells (GitHub renders markdown images poorly in cells). Write them as plain text path: `screenshot: artifacts/<ItemId>/step-NN-<name>.png`.
 - Do NOT use "the test passed" as a screenshot caption — describe what's visible (e.g. "Settings page with FZ template grid showing 7 templates").
 - Do NOT reference screenshots that you didn't actually capture. The final wrap-up `Test-Path` loop (see `references/pre-flight.md` §Final wrap-up step 3) will catch missing files; failing that check means the report is invalid.
 - Do NOT cite source code line numbers (e.g. `CharacterMappings.cs:273`) without having actually read that line. If you cite source, the path must be real and the line number must contain what you claim.
 
-## §F — Example details.md item (reference: PR-47211 validation report style)
+## §F — Example details.md item
 
 ```markdown
-## Item L455 — Activate Quick Accent (left Alt + arrow key) on a character, verify accents popup — **PASS** ✅
+## Item QA-ARROWS — Activate Quick Accent (held letter + arrow/Space) on a character, verify accents popup — **PASS** ✅
 
 **Admin**: NO  |  **Clarity**: CLEAR  |  **Category**: drove full UIA flow + asserted accents popup
 
@@ -317,14 +311,14 @@ The compact view follows the contract above and links to these sections.
 |---|---|---|---|
 | 1 | Locate Settings window | `winapp ui list-windows --json` | `hwnd=263304`, `PowerToys.Settings` PID 31740 |
 | 2 | Navigate to Quick Accent + expand language flyout | `winapp ui invoke QuickAccentNavItem -w 263304`<br>`winapp ui invoke btn-choosecharacter-1c4d -w 263304` | Page loaded; flyout expanded |
-| 3 | Enumerate language list + screenshot | `winapp ui inspect btn-choosecharacter-1c4d -w 263304 --depth 5`<br>`winapp ui screenshot -w 263304 -o "artifacts/L455/step-03-language-list.png"` | 38 spoken + 6 special languages, alphabetic. screenshot: `artifacts/L455/step-03-language-list.png` |
-| 4 | Single-language (French) popup test | `winapp ui invoke itm-french-1cac -w 263304`<br>`winapp ui inspect characters -w <popupHwnd> --depth 3`<br>`winapp ui screenshot -w <popupHwnd> -o "artifacts/L455/step-04-popup-FR-E.png"` | Popup chars for **E** = `é è ê ë €` (5), matches `FR.VK_E` in `CharacterMappings.cs:273`. screenshot: `artifacts/L455/step-04-popup-FR-E.png` |
+| 3 | Enumerate language list + screenshot | `winapp ui inspect btn-choosecharacter-1c4d -w 263304 --depth 5`<br>`winapp ui screenshot -w 263304 -o "artifacts/QA-ARROWS/step-03-language-list.png"` | 38 spoken + 6 special languages, alphabetic. screenshot: `artifacts/QA-ARROWS/step-03-language-list.png` |
+| 4 | Single-language (French) popup test | `winapp ui invoke itm-french-1cac -w 263304`<br>`winapp ui inspect characters -w <popupHwnd> --depth 3`<br>`winapp ui screenshot -w <popupHwnd> -o "artifacts/QA-ARROWS/step-04-popup-FR-E.png"` | Popup chars for **E** = `é è ê ë €` (5), matches `FR.VK_E` in `CharacterMappings.cs`. screenshot: `artifacts/QA-ARROWS/step-04-popup-FR-E.png` |
 | 5 | Restore baseline | — | settings.json reverted to `selected_lang="ALL"` |
 
 ### Artifacts produced
-- `artifacts/L455/step-03-language-list.png` — Settings page with expanded language flyout
-- `artifacts/L455/step-03-language-list.txt` — full UIA inspect dump of the list
-- `artifacts/L455/step-04-popup-FR-E.png` — Popup with French only: `é è ê ë €`
+- `artifacts/QA-ARROWS/step-03-language-list.png` — Settings page with expanded language flyout
+- `artifacts/QA-ARROWS/step-03-language-list.txt` — full UIA inspect dump of the list
+- `artifacts/QA-ARROWS/step-04-popup-FR-E.png` — Popup with French only: `é è ê ë €`
 
 ### Verdict reasoning
 - ✅ Popup characters match `CharacterMappings.cs` entries exactly (5/5 for FR.VK_E)
@@ -334,312 +328,19 @@ The compact view follows the contract above and links to these sections.
 
 ## Agent-origin execution statistics
 
-For every new module run, the **executing agent** must extract basic statistics from its
-own session log before writing the final report and retrospective. This is a reporting
-responsibility, not another coordinator, agent or product test. Use a small local read-only
-extraction script if needed; do not create another report generator or instrument every
-PowerShell function. Produce `statistics.json`; the fixed renderer presents the useful
-statistics directly in `report.html`.
+For every new module run, collect agent-origin execution statistics using
+`scripts\pt-agent-statistics.ps1` (`Add-PtAgentExecutionStatistics`) inside the template's
+`-Report` callback before `Complete-PtVerificationRun`. Do not write a run-local session-log
+parser or open a second Cleanup attempt just to attach statistics.
 
-### Execution and reporting boundaries
-
-Treat these as two logical stages in the same agent session:
-
-1. **Task 1 - execution:** module preparation, preflight, cases, necessary recovery and
-   cleanup. Record the session ID, first execution event and a cutoff event/time after
-   the last execution/cleanup operation has completed or reached an explicitly recorded
-   interrupted state. A tool returning while its shell continues is not that shell's
-   completion; reconcile the related background operation before claiming a closed interval.
-   Retained product processes or a recovery keeper are not new calls merely because they
-   remain alive.
-2. **Task 2 - reporting:** read only the closed Task 1 event range, derive the statistics,
-   then explain the expensive/repeated operations in the retrospective. Exclude the log
-   reads, extraction, report writing, final export and archive work performed in Task 2
-   from Task 1 totals. The overall session need not have ended.
-
-A single controller tool request may contain both stages (for example the template's
-`-Report` callback). Count that Task 1-origin request once, but do not charge its eventual
-Task 2 completion time to execution. Use an explicit phase boundary to clip its Task 1
-interval, or leave the phase-specific duration unavailable. Tool-response duration is
-not necessarily child-process duration, especially for asynchronous shells.
-
-If reporting discovers a need for additional execution, record another bounded Task 1
-segment and regenerate the statistics before final sealing. Do not include the intervening
-reporting work by extending one unqualified whole-session time range. Completed prior
-sessions can be read too, but include only sessions and ranges actually belonging to
-this run; do not combine unrelated work or guess missing subagent activity.
-
-Select boundaries from recorded operations, not a regex that happens to match one spelling
-of a recovery script command. Preparing statistics, reviewing old evidence, assigning final
-verdicts and writing BLOCKED dispositions are **Task 2**, even if a run-local script recorded
-them under `Phase=Verification` or gave them an `ItemId`. They must not extend case execution
-spans or count as new execution attempts. Show bookkeeping separately when it cannot be
-cleanly separated; do not present it as measured driving time.
-
-Read a bounded, complete-line prefix of the active log with shared read access. Preserve
-the selected boundary even while the log grows; do not repeatedly scan the whole history.
-An unfinished last JSON line, missing completion or unavailable session log must be
-reported as a coverage limitation, never silently treated as zero activity.
-
-### What a call means
-
-**Count calls requested directly by the agent, not calls made inside a script/helper.**
-The statistics describe agent-origin requests, not the total number of internal runtime
-executions. Pair session events such as `tool.execution_start` and
-`tool.execution_complete` by `(sessionId, toolCallId)`; use their timestamps, not message
-length or narrative estimates. The current CLI stores these in its per-session
-`events.jsonl`; inspect the available schema rather than assuming every version has the
-same fields. Read metadata locally and never copy the raw session log into the archive.
-
-### Log schemas and timezone-safe parsing
-
-Do not confuse these two files, both commonly named `events.jsonl`:
-
-| Source | Structure and intended use |
-|---|---|
-| Agent session log, under `.copilot\session-state\<session-id>` | Direct JSON records: `type`, `id`, `timestamp`, `data`. Start events have `data.toolCallId`, `data.toolName` and `data.arguments`; completion events have the same call ID and `data.success`. Obtain a completion's tool name from its matching start, not an assumed completion field. |
-| Verification run journal, under the run workspace | Hash-protected envelopes with a JSON-string `Payload`; use `Read-PtReportEvents -Run $run` to validate/decode them. Its events have `Type`, `Timestamp`, `ItemId`, `AttemptId`, `StepId` and `Data`. Use them for case/operation attribution, not extra agent request counts. |
-
-Check the actual schema before filtering and retain counts of decoded records and tool-start
-records before/after selecting the execution segments. A schema/read error is an unavailable
-statistic, not an empty successful result.
-
-Use `ConvertFrom-PtReportJson` from the existing recorder so ISO timestamps remain strings
-on supported PowerShell versions. Plain `ConvertFrom-Json` can turn them into `DateTime`.
-Passing that value to `DateTimeOffset.Parse` then implicitly formats a zone-less string,
-losing its UTC kind and fractional precision. On a UTC+8 host, `07:40Z` can be interpreted
-as `07:40+08:00` and shift outside the chosen range. This is a parsing bug, not a different
-session-log format.
-
-The following reporting-script snippet preserves offsets and rejects ambiguous time values:
-
-```powershell
-# Statistics UTC parsing
-function ConvertTo-StatisticsUtc {
-    param([Parameter(Mandatory)]$Value)
-    if ($Value -is [DateTimeOffset]) { return $Value.ToUniversalTime() }
-    if ($Value -is [DateTime]) {
-        if ($Value.Kind -eq [DateTimeKind]::Unspecified) {
-            throw 'Statistics timestamp has no timezone.'
-        }
-        return ([DateTimeOffset]$Value).ToUniversalTime()
-    }
-    if ($Value -isnot [string] -or $Value -cnotmatch '(Z|[+-][0-9]{2}:[0-9]{2})$') {
-        throw 'Statistics timestamp must contain an explicit timezone.'
-    }
-    [DateTimeOffset]::Parse($Value, [Globalization.CultureInfo]::InvariantCulture,
-        [Globalization.DateTimeStyles]::None).ToUniversalTime()
-}
-
-# $line is one complete raw agent-session JSONL record; the recorder helper is loaded.
-$sessionEvent = ConvertFrom-PtReportJson $line
-$eventUtc = ConvertTo-StatisticsUtc $sessionEvent.timestamp
-```
-
-Normalize boundaries with the same function and serialize with `.ToString('o')`. Never
-format to local display text and parse it back, compare timestamp strings with different
-offsets, or truncate to whole seconds before counting. Use start-inclusive/end-exclusive
-execution segments; the end marks the first excluded reporting activity, after included
-execution completions. Retain event IDs/order for records sharing a boundary timestamp.
-
-```powershell
-# Statistics execution segments
-function Test-StatisticsExecutionTime {
-    param([Parameter(Mandatory)]$Value, [Parameter(Mandatory)][object[]]$Segments)
-    if (-not $Segments.Count) { throw 'Statistics execution segments are missing.' }
-    $time = ConvertTo-StatisticsUtc $Value
-    $previousEnd = $null
-    $included = $false
-    foreach ($segment in $Segments) {
-        $start = ConvertTo-StatisticsUtc $segment.StartUtc
-        $end = ConvertTo-StatisticsUtc $segment.EndUtc
-        if ($end -le $start -or ($null -ne $previousEnd -and $start -lt $previousEnd)) {
-            throw 'Statistics execution segments must be ordered, nonempty and nonoverlapping.'
-        }
-        if ($time -ge $start -and $time -lt $end) { $included = $true }
-        $previousEnd = $end
-    }
-    $included
-}
-```
-
-These are small extraction examples, not an automatic collector or new runtime protocol.
-Their timestamp/segment behavior is exercised by `scripts\tests\Test-PtStatisticsGuidance.ps1`.
-
-### Agent workload by tool type
-
-The primary workload metric is the **actual agent tool name** from the session log.
-Count distinct `(SessionId, ToolCallId)` pairs and group by `ToolName`:
-
-| Metric | Counting rule |
-|---|---|
-| Agent tool requests | One actual leaf tool request per `toolCallId`. Do not also count a parallel-dispatch wrapper as each of its children. |
-| `powershell` | Agent shell requests, whether they launch a script, invoke helpers or submit a command batch. This is not a count of `.ps1` file launches. |
-| `view` | Agent requests to read files/images; not a count of all files a script opened. |
-| `apply_patch` | Agent edit requests; not the number of files, lines or hunks changed. |
-| `rg`, `glob`, `read_powershell`, other tools | Keep each actual tool type as its own row, including output polling. Do not collapse all of these into an opaque Other total. |
-
-Do not relabel a PowerShell tool request as winapp merely because its command invokes
-winapp. Do not multiply by the number of statements or loop iterations in the request.
-Legacy direct script/winapp/helper categories may remain in raw historical JSON, but are
-not required metrics or columns in the report. In particular, do not fill the main table
-with zero winapp/helper columns when an agent launches a batch controller.
-
-Examples:
-
-| Agent-submitted request | Agent workload |
-|---|---|
-| PowerShell runs `& .\case.ps1`, which invokes winapp 30 times | `powershell`: 1; no internal calls added |
-| PowerShell runs `Invoke-PtWinApp -Arguments @('inspect', ...)` | `powershell`: 1 |
-| One PowerShell request runs two helper methods | `powershell`: 1, not two method requests |
-| PowerShell submits a loop invoking `case.ps1` | `powershell`: 1, independent of loop count |
-| `read_powershell` polls an existing shell | `read_powershell`: 1; not another script launch |
-
-Repeated agent requests count again, including failed requests. Keep three different
-outcomes separate: runtime tool-call success, the command's actual exit status, and the
-product assertion verdict. A successfully returned PowerShell tool response can contain a
-failed command. Unknown exit status is not zero.
-
-### Per-case attribution and time
-
-Use explicit case IDs in the agent's submitted operation/phase mapping and the existing
-verification journal's `ItemId`/`AttemptId`/timestamps. Record the association while
-executing when possible. The journal supplies case boundaries and Normal/Diagnostic
-attempts; its nested winapp/helper records are **not** added to agent-origin call counts.
-Do not infer case ownership from an arbitrary nearby conversation message.
-
-For each checklist case report:
-
-| Field | Meaning |
-|---|---|
-| Start / end (UTC) | First and last explicitly associated Task 1 operation/attempt boundaries; null if unavailable |
-| Case span | Last minus first associated boundary within each Task 1 segment; sum segments, excluding intervening Task 2 time. Includes gaps inside a segment and is not CPU time. |
-| Normal / Diagnostic attempts | Separate counts from the run journal; repeated calls alone do not prove a new attempt |
-| Recorded driver time | Duration of outer case execution steps only (`ParentStepId` empty), intersected with Task 1 segments. Includes waits; do not add nested step durations again. |
-| Driver errors | Number of those outer case execution steps with `Status=Error`. Retain recovered errors in this cost metric; it is not a count of product defects. Inner fallback errors remain in the detailed trace. |
-| Verdict | The existing case verdict from the recorder, not recomputed from statistics |
-
-If one agent-launched script handles several cases, assign that launch once to a
-`MULTI-CASE` row; do not credit the same launch or its whole duration to each case. Retain
-case spans from explicit inner case boundaries if available, while identifying that their
-operations were inside the batch rather than direct agent calls. With no case boundary,
-duration is unavailable, not a proportional split. Per-case direct tool/winapp/helper
-counts are not core columns: a batch controller must not produce a misleading all-zero
-per-case workload table.
-
-Also report module-level execution wall time (the total length of the selected nonoverlapping
-Task 1 segments, not reporting gaps) and separate rows for **Preparation,
-Cleanup, Diagnostic/shared work, MULTI-CASE and UNASSIGNED** as applicable. Attribute each
-direct action once. Case spans can overlap and must not be summed into module wall time.
-Subtracting tool wait from wall time does not prove "model thinking time"; that remainder
-can include user waits, code authoring, queue idle or uninstrumented activity.
-
-### Required artifacts and report view
-
-Use `scripts\pt-agent-statistics.ps1` rather than regenerating an extractor per module.
-`Get-PtAgentExecutionStatistics -Run -SessionLogPath -SessionId -ExecutionSegments` returns the existing
-schema; `Add-PtAgentExecutionStatistics` takes `-Attempt` instead of `-Run` and registers it as Evidence
-inside the template's protected Report callback. It reads only the named source file, bounds the read to
-its opening length and projects tool metadata; no raw argument/result/conversation payload is published.
-
-Completed calls overlapping a segment are included even when their start precedes it. A still-running
-pre-segment entry needs its known `-EntryToolCallId`; other older pending calls are not assumed to belong.
-Optional `-CaseByToolCallId` maps known call IDs to frozen case IDs. Time overlap alone is not attribution.
-The helper emits every inventory case row from outer recorded executing steps, excluding nested steps and
-review-only attempts. Missing completions or truncated case spans remain null with explicit limitations.
-Wait durations are unioned within the selected segments, not summed across overlapping requests.
-Source identity errors, missing declared entries and contradictory metadata fail explicitly; do not substitute
-zero counts. See the [report callback](#report-callback).
-
-`statistics.json` must contain the run ID, counting mode `agent-origin-requests`, source
-session IDs/event ranges/cutoff, collection time, module totals, per-case rows, non-case
-rows and explicit limitations. Use the following field names for inline rendering:
-
-| JSON field | Required content |
-|---|---|
-| `RunId`, `CountingMode`, `Coverage` | Current run ID, `agent-origin-requests`, and `complete` / `partial` / `unavailable` |
-| `ExecutionSegments` | Ordered `{StartUtc, EndUtc}` boundaries excluding Task 2 |
-| `ModuleTotals` | `AgentToolRequests`, `ExecutionLifecycleWallSeconds`, `ToolResponseWaitUnionSeconds`; optional `ReportingSeconds` is separate from execution |
-| `AttributionRecords` | One sanitized `{SessionId, ToolCallId, ToolName, StartUtc, CompletionUtc, Phase, CaseId}` record per selected agent request; preserve unknown completion/case as null |
-| `Cases` | One `{CaseId, NormalAttempts, DiagnosticAttempts, RecordedDriverSeconds, CaseSpanSeconds, FailedDriverSteps}` row per checklist entry |
-| `NonCaseRows` | `{Phase, AgentToolRequests}` for preparation, cleanup, MULTI-CASE or UNASSIGNED when applicable |
-| `Limitations` | Explicit source/attribution/measurement gaps |
-
-`FailedDriverSteps` supplies the Driver errors column. For unexecuted or unavailable case
-measurements, retain null durations/error metrics, not a fabricated zero-second execution.
-Retain start/end boundaries and excluded bookkeeping IDs as additional source metadata.
-Legacy attribution rows with multiple direct-action indices for one call are deduplicated
-by session/call ID when building the tool distribution; conflicting tool names are rejected.
-Omit private argument/output payloads and sensitive command text. The statistics renderer
-uses actual tool names, not raw command strings, to build the workload table.
-
-Missing values are JSON `null` with a reason and display as **unavailable**, not `0`.
-Zero is valid only when the recorded interval was covered and no matching request exists.
-If only some activity can be attributed, label the statistics **partial** and show the
-unassigned count. An unavailable statistic does not create a new product FAIL or change
-existing case verdicts.
-
-Before publishing the statistics, perform these semantic checks, not just JSON/Markdown
-format validation:
-
-- Verify the selected source session and time range against at least one known agent request
-  from this run, such as its controller launch `toolCallId`. If that request is missing or
-  the total is zero despite known activity, stop publishing the numeric result, diagnose
-  parsing/boundaries and emit unavailable values with a concrete reason if unresolved.
-- The distinct in-scope tool-start IDs must equal the total attributed agent tool requests,
-  including `MULTI-CASE`, preparation and `UNASSIGNED`. Unknown classification goes into
-  an explicit residual bucket; it does not disappear. The per-tool distribution must sum
-  to the distinct tool-call total, not the count of inner script operations.
-- A known controller launch must be retained once in its actual tool type and MULTI-CASE
-  attribution even when it has not returned yet. Leave unknown completion
-  or per-case duration unavailable. Do not require a completion to count a start.
-- If the inline report says a MULTI-CASE launch or unassigned activity was retained, the matching
-  JSON rows/records must exist. The report and JSON must describe the same totals, ranges and
-  limitations; `Coverage=partial` does not excuse contradictory zero totals.
-- Check that recovery after a reporting phase creates a second execution segment, and that
-  final judgment/disposition-only events are excluded. A case with only a final BLOCKED
-  entry was not executed for zero seconds; its execution duration is unavailable.
-- Check the earliest/latest selected timestamps, fractional precision, nonnegative intervals
-  and overlap handling. Do not sum per-case spans into wall time or use runtime `success=true`
-  as proof of a zero command exit code.
-
-Record the extraction script as a source artifact or execute it through
-`Invoke-PtVerificationStep -ScriptFile`. Merely recording a wrapper that calls a mutable,
-unarchived statistics script is insufficient to reproduce the calculations.
-
-The expandable **Execution statistics** section is part of `report.html`, not a separate click-through
-summary. It begins with the Task 1 boundary/coverage notes and module totals, followed by:
-
-```markdown
-## Execution statistics
-Execution window: <start> to <cutoff>; reporting/export excluded.
-Wall time: <duration>; statistics coverage: <complete/partial/unavailable>.
-
-| Agent tool | Requests |
-|---|---:|
-| powershell | <n> |
-| view | <n> |
-| apply_patch | <n> |
-| <each other observed tool> | <n> |
-
-| Case | Verdict | Normal / Diagnostic attempts | Driver time (s) | Span (s) | Driver errors |
-|---|---|---:|---:|---:|---:|
-| <case ID> | <recorded verdict> | <n / n> | <measured/unavailable> | <measured/unavailable> | <n/unavailable> |
-```
-
-Use these measured rows to identify the slowest cases, repeated direct requests and
-substantial preparation/cleanup overhead in §G. Preserve uncertainty; do not label all
-time spent on a failing case as wasted time.
-
-Register `statistics.json` using the existing recorder in a reporting-only **Diagnostic**
-attempt before `Complete-PtVerificationRun`; use the [report callback](#report-callback).
-Do not create a new Cleanup attempt just to attach statistics: that would replace the
-latest actual restoration scope. Do not edit a sealed Markdown report afterward.
-The fixed exporter includes the registered JSON in the integrity manifest and loads it
-for inline rendering; an optional raw-data link is not a substitute for the tables.
-Do not append Markdown after sealing. Older archives remain unchanged; do not invent historical
-statistics when the source logs/attribution are unavailable.
-
+- **Boundary:** count only the closed **Task 1** execution segment(s) (preflight through the
+  final cleanup cutoff) and exclude Task 2 reporting/export/archive calls. For recovery separated
+  by reporting, pass multiple ordered, nonoverlapping `ExecutionSegments`.
+- **Privacy & integrity:** raw tool arguments, command text, and stdout/stderr payloads must
+  never be copied into `statistics.json`. The exporter validates the registered JSON hash and
+  run ID and renders module totals, agent tool counts, and per-case metrics inline in `report.html`.
+- **Unavailability:** if session logs or attribution are unavailable, report partial/unavailable
+  coverage explicitly rather than fabricating zeroes or modifying sealed historical archives.
 ### Report callback
 
 Pass this block as `-Report` to the template for a continuous run. Supply the executing

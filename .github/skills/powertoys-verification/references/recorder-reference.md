@@ -12,7 +12,7 @@ defines functions; it does not probe the desktop, launch PowerToys or create a r
 | `Get-PtVerificationInputs -Skill -Inputs` | Includes the actual skill and loaded helper sources. Add the driver, fixture sources, referenced inputs and tool snapshots actually used; the helper does not discover external dependencies. |
 | `New-PtVerificationRun -Workspace -Module -Bits -Scenario -Items -Inputs` | Requires a nonexistent workspace. Snapshots inputs before recording and returns the single writer handle. `-VideoPlan` is for [Scenario B only](visual-evidence.md#freeze-the-pr-video-plan). |
 | `Open-PtVerificationRun -Workspace [-JournalName]` | Reopens an existing run. A partial export's nondefault journal is a read-only snapshot, not another writer or a way to resume an interrupted gesture. |
-| `Invoke-PtVerificationCase -Run -ItemId/-Context -Name -Command -Action/-ScriptFile` | Wraps attempt start, a recorded outer step, and attempt stop. Callback receives the attempt first, then `-ArgumentList`; result contains `Attempt` and `Output`. For `-Stage`, paired `-Cleanup` and separate `-CleanupArgumentList`, see [operation boundaries](operation-boundaries.md). |
+| `Invoke-PtVerificationCase -Run -ItemId/-Context -Name -Command -Action/-ScriptFile [-ArgumentList] [-RecordOnly]` | Wraps attempt start, a recorded outer step, and attempt stop. Callback receives the attempt first, then `-ArgumentList`; result contains `Attempt` and `Output`. Pass `-RecordOnly` for bookkeeping-only steps excluded from driver metrics. |
 | `Start-PtVerificationAttempt` / `Stop-PtVerificationAttempt -Attempt -Reason` | Manual lifecycle: specify `-Run`, `-ItemId` or `-Context`, `-Kind Normal/Diagnostic`, and `-Name`. Stop only after all steps finish. Stopping does not assert success. |
 | `Get-PtActiveVerificationAttempt` / `Set-PtActiveVerificationAttempt -Attempt` | Ambient context is local to one runspace. `-Activate` opts in at start; `$null` clears it. Recorded steps install and restore their own context. |
 | `Invoke-PtVerificationStep -Attempt -Name -Command -Action/-ScriptFile [-ArgumentList]` | Records exact source, arguments, streams and outcome; returns the original success-stream objects and rethrows the original error. `-Implementation` snapshots a loaded wrapper's implementation. |
@@ -84,12 +84,23 @@ them terminating errors. Capture binary output in a file, not through the text p
   in a new Normal attempt, invalidate the old judgment by sequence with cause `InvalidObservation`
   or `IncorrectJudgment`, then record the replacement. Invalidation alone never grants PASS or
   revives an older PASS. A different product build or changed checklist needs a new run.
-- After interruption, follow [operation recovery](operation-boundaries.md#interrupted-operations-and-manual-recovery)
-  and [resource recovery](session-safety.md#independent-runs-and-interrupted-work). Template
+- After interruption, follow [resource recovery](session-safety.md#independent-runs-and-interrupted-work). Template
   `-Resume` requires the original unsealed workspace, unchanged inputs/plans and stopped
   attempts with no interrupted steps. It invokes the supplied callbacks, not a checkpoint
   scheduler. Do not rerun UI to fix report preparation: use a reporting-only Diagnostic
   attempt after cleanup, then finalize.
+
+## Companion Session-Safety & Statistics APIs
+
+Quick signature index for the most frequently called non-recorder helpers (so drivers don't need to inspect raw `.ps1` sources):
+
+| Helper (`scripts\`) | Key functions & parameters |
+|---|---|
+| `pt-session-safety.ps1` | `New-PtResourceSession -Workspace -RunId -ResourcePlan [-AllowExisting]` · `Open-PtResourceSession -Workspace` · `Register-PtCreatedWindow -Session -ResourceId -Identity` · `Register-PtCreatedProcessWindows -Session -ResourceId -ProcessId` · `Start-PtOwnedProcess -Session -ResourceId -FilePath [-ArgumentList]` · `Stop-PtOwnedProcess -Session -ResourceId` · `Complete-PtResourceSession -Session` |
+| `pt-settings-session.ps1` | `Get-PtSettingsUiSnapshot -Hwnd` (capture **before** navigation) · `Restore-PtSettingsUiSnapshot -Snapshot` |
+| `pt-state-snapshot.ps1` | `Get-PtDesktopSnapshot [-WindowHwnd]` / `Restore-PtDesktopSnapshot -Snapshot` · `Get-PtFileSnapshot -Path` / `Restore-PtFileSnapshot -Snapshot [-ExpectedState]` · `Get-PtRegistrySnapshot -SubKey -ValueNames` / `Restore-PtRegistrySnapshot` · `Get-PtWindowIdentity -Hwnd` / `Assert-PtWindowIdentity` |
+| `pt-cleanup-plan.ps1` | `Invoke-PtCleanupPlan -Attempt -Plan` (array of `@{ Id; Phase; DependsOn; Action; Verify }`) |
+| `pt-agent-statistics.ps1` | `Add-PtAgentExecutionStatistics -Attempt -SessionLogPath -SessionId -ExecutionSegments @(@{StartUtc;EndUtc}) [-EntryToolCallId] [-CaseByToolCallId]` · `Get-PtAgentExecutionStatistics` |
 
 ## On-disk contract
 

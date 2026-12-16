@@ -159,8 +159,9 @@ function Get-PtAgentExecutionStatistics {
     if($unknownWait){$limitations.Add('At least one selected tool call has no observed completion; wait-union duration is unavailable.')}
     if(@($records|Where-Object Phase -eq 'UNASSIGNED').Count){$limitations.Add('Unmapped requests remain UNASSIGNED; timing overlap alone does not establish a case relationship.')}
     $recordStepIds=@($state.Events|Where-Object {
-        $_.Type -eq 'OperationEnded' -and $_.Data.Stage -eq 'Record'
-    }|ForEach-Object {$_.Data.StepId})
+        ($_.Type -eq 'StepStarted' -and $_.Data.RecordOnly -eq $true) -or
+        ($_.Type -eq 'OperationEnded' -and $_.Data.Stage -eq 'Record')
+    }|ForEach-Object {if($_.Type -eq 'StepStarted'){$_.StepId}else{$_.Data.StepId}})
     $caseRows=@(foreach($item in $state.Items){
         $steps=@($state.Steps|Where-Object {
             $_.ItemId -ceq $item.Id -and -not $_.ParentStepId -and $_.ActionStarted -eq $true -and

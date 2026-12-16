@@ -1,5 +1,5 @@
 #requires -Version 7.2
-foreach($dependency in 'pt-uia','pt-state-snapshot','pt-sendinput-chord','pt-taskbar-fixture'){. "$PSScriptRoot\$dependency.ps1"}
+foreach($dependency in 'pt-uia','pt-state-snapshot','pt-sendinput-chord'){. "$PSScriptRoot\$dependency.ps1"}
 
 function Invoke-PtRunnerTrayRightClick {
     param([Parameter(Mandatory)]$Target,[Parameter(Mandatory)]$Icon)

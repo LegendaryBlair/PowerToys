@@ -25,7 +25,7 @@ $first=Invoke-PtVerificationCase -Run $run -ItemId I1 -Name 'One outer operation
 Reject {Invoke-PtVerificationCase -Run $run -ItemId I2 -Name 'Failed operation' -Command 'Synthetic failure' -Action {throw 'Fixture failure'}} 'Fixture failure'
 $review=Start-PtVerificationAttempt -Run $run -ItemId I1 -Kind Normal -Name 'Review only'
 Stop-PtVerificationAttempt -Attempt $review -Reason 'No execution'
-Invoke-PtVerificationCase -Run $run -ItemId I1 -Stage Record -Name 'Disposition-style metadata only' `
+Invoke-PtVerificationCase -Run $run -ItemId I1 -Name 'Disposition-style metadata only' -RecordOnly `
     -Command 'Record bookkeeping without a product operation' -Action {'record only'}|Out-Null
 Invoke-PtVerificationCase -Run $run -Context Cleanup -Name 'Cleanup' -Command 'No resources to restore' -Action {}|Out-Null
 $state=Get-PtReportState $run

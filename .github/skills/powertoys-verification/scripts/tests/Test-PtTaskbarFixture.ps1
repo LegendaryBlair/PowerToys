@@ -37,7 +37,7 @@ public static class PtChord {
     }
 }
 '@
-. "$PSScriptRoot\..\pt-taskbar-fixture.ps1"
+. "$PSScriptRoot\..\pt-shortcut-guide-taskbar.ps1"
 if (Test-Path -LiteralPath $Workspace) { throw 'Use a new test workspace.' }
 [IO.Directory]::CreateDirectory($Workspace) | Out-Null
 $Workspace = [IO.Path]::GetFullPath($Workspace)
@@ -373,7 +373,7 @@ Check 'Offline ABI and source parse; no native entry points invoked' {
     Initialize-PtTaskbarNative
     Require ([Runtime.InteropServices.Marshal]::SizeOf([type][PtTaskbarNative+INPUT]) -eq 40) 'Incorrect INPUT size'
     Require ([Runtime.InteropServices.Marshal]::OffsetOf([type][PtTaskbarNative+INPUT], 'data').ToInt32() -eq 8) 'Incorrect union offset'
-    foreach ($path in @("$PSScriptRoot\..\pt-taskbar-fixture.ps1",$PSCommandPath)) {
+    foreach ($path in @("$PSScriptRoot\..\pt-shortcut-guide-taskbar.ps1",$PSCommandPath)) {
         $tokens = $null; $parseErrors = $null
         [Management.Automation.Language.Parser]::ParseFile($path,[ref]$tokens,[ref]$parseErrors) | Out-Null
         Require ($parseErrors.Count -eq 0) "Parse errors: $path"
@@ -1170,7 +1170,7 @@ Check 'Failed slot setup records missing routing coverage without issuing a Wind
         $observed.Category -eq 'BLK-INCOMPLETE' -and $failures.Count -eq 1) 'Failed setup caused routing input or fabricated a product result'
 }
 ConvertTo-Json -InputObject @(
-    Get-FileHash -LiteralPath "$PSScriptRoot\..\pt-taskbar-fixture.ps1",$PSCommandPath,"$PSScriptRoot\Test-PtShortcutGuideTaskbarFlow.ps1"
-    Get-FileHash -LiteralPath "$PSScriptRoot\..\..\references\taskbar-fixtures.md"
+    Get-FileHash -LiteralPath "$PSScriptRoot\..\pt-shortcut-guide-taskbar.ps1",$PSCommandPath,"$PSScriptRoot\Test-PtShortcutGuideTaskbarFlow.ps1"
+    Get-FileHash -LiteralPath "$PSScriptRoot\..\..\references\modules\shortcut-guide\taskbar-fixture.md"
 ) -Depth 4 | Set-Content -LiteralPath "$Workspace\source-hashes.json"
 "PASS: $($results.Count) offline H11 contract groups. Results: $Workspace\results.json"

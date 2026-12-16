@@ -79,12 +79,12 @@ bits as part of updating this automation dependency.
 - Review 3-5 related items at a time, before broad state changes. Record raw data first, inspect
   capture quality and exact saved values (including every shortcut modifier), then commit judgments.
   Use `Get-PtVerificationReview`, not repeated full evidence validation, to locate pending reviews.
-- Use the [operation boundary](operation-boundaries.md) for recorded execution and cleanup.
-  Calls need no operation key, and old labels/policies never control later execution.
-  Do not use failure counters or an unrelated recording error to mark other cases unavailable.
-  No automatic retry is added. Keep per-call timeouts, target/input guards and explicit
-  restoration. For interrupted or untrustworthily recorded execution, inspect and recover
-  the actual affected resources before requesting a new invocation; do not replay the old gesture.
+- Use `Invoke-PtVerificationCase` / `Invoke-PtVerificationStep` with `try { ... } finally { ... }`
+  for recorded execution and cleanup. Do not use failure counters or an unrelated recording error
+  to mark other cases unavailable; no automatic retry is added. Keep per-call timeouts,
+  target/input guards, and explicit restoration. For interrupted execution, inspect and recover
+  affected resources ([session safety](session-safety.md#independent-runs-and-interrupted-work))
+  before requesting a new invocation; do not replay the old gesture.
 - If a shared host disappears, stop dependent driving. Diagnose the originating transition once;
   recover explicitly as Diagnostic. Start later independent Normal cases only after
   readiness is demonstrated. If recovery fails, reference the same obstacle instead of repeated waits.

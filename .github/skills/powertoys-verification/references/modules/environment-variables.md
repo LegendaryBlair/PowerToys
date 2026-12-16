@@ -223,7 +223,7 @@ Preparation APIs and exact calls are in [fixture mechanics](../environment-varia
 The helper preserves registered files and HKCU string/expandable-string values, including
 absence. It is not atomic and does not manage processes, clipboard, HKLM, directories,
 timestamps or notifications. Scoped resolver/value-edit guards do not implement profile
-rename/delete ownership. `Backup-PtModuleSettings` alone misses absence and profiles.
+rename/delete ownership. A single-file `settings.json` snapshot alone misses absence and profiles.
 
 Use `New-PtEnvJournal` once before mutation; `Add-PtEnvTrackedResource` captures the original
 state and returns a baseline fingerprint. After independently checking each owned UI change,

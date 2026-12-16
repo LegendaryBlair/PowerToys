@@ -3,9 +3,8 @@
 Use `scripts\pt-clipboard-session.ps1`. Its default **Preserve** policy keeps the original
 in memory in a separate STA **keeper process**, accessed through a current-user-only named
 pipe. Ordinary controller exceptions/exits do not dispose that backup. It uses the native
-primitive in `pt-clipboard-guard.ps1`/`.cs`, originally ported from the Color Picker branch
-(commit `d2d38babc3`), not a second recorder or lifecycle framework.
-The WIP recorder and [shared contracts](helper-workflow.md) remain authoritative.
+primitive in `pt-clipboard-guard.ps1`/`.cs`, not a second recorder or lifecycle framework.
+The shared recorder and [helper workflow](helper-workflow.md) remain authoritative.
 
 Importing the helper does not access the clipboard. `Initialize-PtClipboardGuard` compiles
 the local native source only. `New-PtClipboardSession -Workspace` starts the keeper,

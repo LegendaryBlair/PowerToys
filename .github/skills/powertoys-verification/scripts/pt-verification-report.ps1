@@ -998,7 +998,8 @@ function Invoke-PtVerificationStep {
         [Parameter(Mandatory, ParameterSetName = 'Action')][scriptblock]$Action,
         [Parameter(Mandatory, ParameterSetName = 'File')][string]$ScriptFile,
         [object[]]$ArgumentList = @(),
-        [scriptblock]$Implementation
+        [scriptblock]$Implementation,
+        [switch]$RecordOnly
     )
     Assert-PtReportAttempt $Attempt
     $stepId = [Guid]::NewGuid().ToString('N')
@@ -1030,7 +1031,7 @@ function Invoke-PtVerificationStep {
     $parent = if ($Attempt.StepStack.Count) { $Attempt.StepStack[-1] } else { $null }
     Add-PtReportEvent $Attempt.Run 'StepStarted' @{
         Name = $Name; Command = $Command; Start = $start.ToString('o'); Sources = $sources; OutputPaths = $outputs; ParentStepId = $parent
-        ScriptFile = $scriptPath
+        ScriptFile = $scriptPath; RecordOnly = [bool]$RecordOnly
     } $Attempt $stepId
     $Attempt.StepStack.Add($stepId)
     $clock = [Diagnostics.Stopwatch]::StartNew()
@@ -1272,33 +1273,14 @@ function Invoke-PtVerificationCase {
         [Parameter(Mandatory,ParameterSetName='ItemFile')]
         [Parameter(Mandatory,ParameterSetName='ContextFile')][string]$ScriptFile,
         [object[]]$ArgumentList = @(),
-        [string]$OperationKey,
-        [ValidateSet('Drive','Observe','Record')][string]$Stage='Drive',
-        [scriptblock]$Cleanup,
-        [object[]]$CleanupArgumentList=@(),
-        [int]$MaxFailures,
-        [int]$MaxRecoverySeconds
+        [switch]$RecordOnly
     )
-    $operationBoundary = @('OperationKey','Stage','Cleanup','CleanupArgumentList','MaxFailures','MaxRecoverySeconds' |
-        Where-Object { $PSBoundParameters.ContainsKey($_) }).Count -gt 0
     $selector = if ($ItemId) { @{ItemId=$ItemId} } else { @{Context=$Context} }
     $attempt = Start-PtVerificationAttempt -Run $Run @selector -Kind $Kind -Name $Name
     $execution = if ($PSCmdlet.ParameterSetName.EndsWith('File')) { @{ScriptFile=$ScriptFile} } else { @{Action=$Action} }
     $original = $null
     try {
-        if ($operationBoundary) {
-            if (-not (Get-Command Invoke-PtVerificationOperation -ErrorAction Ignore)) { . "$PSScriptRoot\pt-verification-operation.ps1" }
-            $policy=@{}
-            foreach($key in 'MaxFailures','MaxRecoverySeconds'){
-                if($PSBoundParameters.ContainsKey($key)){$policy[$key]=$PSBoundParameters[$key]}
-            }
-            $cleanupOptions=@{}
-            if($Cleanup){$cleanupOptions=@{Cleanup=$Cleanup;CleanupArgumentList=$CleanupArgumentList}}
-            $output = @(Invoke-PtVerificationOperation -Attempt $attempt -OperationKey $OperationKey -Stage $Stage `
-                -Command $Command @execution -ArgumentList (@($attempt) + $ArgumentList) @policy @cleanupOptions)
-        } else {
-            $output = @(Invoke-PtVerificationStep -Attempt $attempt -Name $Name -Command $Command @execution -ArgumentList (@($attempt) + $ArgumentList))
-        }
+        $output = @(Invoke-PtVerificationStep -Attempt $attempt -Name $Name -Command $Command @execution -ArgumentList (@($attempt) + $ArgumentList) -RecordOnly:$RecordOnly)
     } catch { $original = $_ }
     finally {
         try { Stop-PtVerificationAttempt $attempt -Reason $(if ($original) { "Driver error: $($original.Exception.Message)" } else { 'Observations recorded; review before committing judgments.' }) }
@@ -1347,7 +1329,7 @@ function Add-PtVerificationDispositions {
         }
     }
     $packet=[pscustomobject]@{Rows=$Dispositions;EvidencePaths=$EvidencePaths}
-    Invoke-PtVerificationCase -Run $Run -ItemId $ItemId -Name 'Coverage disposition only' -Stage Record `
+    Invoke-PtVerificationCase -Run $Run -ItemId $ItemId -Name 'Coverage disposition only' -RecordOnly `
         -Command 'Record each explicitly unobserved assertion without product actions' -ArgumentList @($packet) -Action {
             param($attempt,$data)
             $evidence=@(foreach($path in $data.EvidencePaths){
@@ -1665,19 +1647,6 @@ function Get-PtReportState {
     param($Run)
     # Final export/validation never trusts a same-size/timestamp live cache.
     $state=ConvertTo-PtReportState -Run $Run -Events @(Read-PtReportEvents $Run -Fresh)
-    $keys=@($state.Events|Where-Object {$_.Type -in 'OperationStarted','OperationPolicyLocked','OperationRejected'}|
-        ForEach-Object {[string]$_.Data.OperationKey}|Select-Object -Unique)
-    $operations=@(if($keys.Count){
-        if(-not (Get-Command Get-PtVerificationOperationStatus -ErrorAction Ignore)){. "$PSScriptRoot\pt-verification-operation.ps1"}
-        foreach($key in $keys){Get-PtVerificationOperationStatus -Run $Run -OperationKey $key}
-    })
-    $state|Add-Member NoteProperty Operations $operations
-    foreach($operation in $operations){
-        foreach($issue in @($operation.PendingOperations)+@($operation.UncertainOperations)){
-            $state.Signoff='WITHHELD'
-            $state.SignoffReasons=@($state.SignoffReasons)+@("Operation invocation '$($issue.OperationId)' has incomplete execution evidence: $($issue.Reason).")
-        }
-    }
     $state|Add-Member NoteProperty ExecutionStatistics (Get-PtReportStatistics -Run $Run -Events $state.Events)
     $state
 }
@@ -1973,35 +1942,6 @@ function Export-PtVerificationReport {
             $links = @($receipt.Data.Evidence | ForEach-Object { Format-PtReportLink $_ }) -join '; '
             $scope = if ($receipt.Sequence -in $state.CurrentRestoration.Sequence) { 'Current cleanup' } else { 'Historical cleanup' }
             $lines.Add("- **$($receipt.Data.Verdict)**: $(ConvertTo-PtReportCell $receipt.Data.Reason) $links ($scope; attempt $($receipt.AttemptId); receipt $($receipt.Sequence))")
-        }
-        if ($state.Operations.Count) {
-            $lines.Add('')
-            $lines.Add('## Operation boundaries')
-            $lines.Add('Invocation history only. No label-based execution locks, cumulative limits, automatic retries or inferred product/restoration judgments. Old policies and rejections below are historical records, not execution rules.')
-            $lines.Add('| Legacy label | Invocations | Failures | Failed/diagnostic seconds | Pending records | Uncertain records |')
-            $lines.Add('|---|---|---|---|---|---|')
-            foreach($operation in $state.Operations){
-                $label=if($operation.OperationKey){ConvertTo-PtReportCell $operation.OperationKey}else{'(none)'}
-                $lines.Add("| $label | $($operation.InvocationCount) | $($operation.FailureCount) | $($operation.ActiveRecoverySeconds) | $(@($operation.PendingOperations).Count) | $(@($operation.UncertainOperations).Count) |")
-            }
-            $incompleteEvidence=@($state.Operations|ForEach-Object {$_.PendingOperations;$_.UncertainOperations})
-            if($incompleteEvidence.Count){
-                $lines.Add('')
-                $lines.Add('| Invocation | Attempt | Stage | Evidence gap |')
-                $lines.Add('|---|---|---|---|')
-                foreach($issue in $incompleteEvidence){
-                    $lines.Add("| $($issue.OperationId) | $($issue.AttemptId) | $($issue.Stage) | $($issue.Reason) |")
-                }
-            }
-            $lines.Add('')
-            $lines.Add('| Event sequence | Type | Invocation | Legacy label | Stage | Outcome / error |')
-            $lines.Add('|---|---|---|---|---|---|')
-            foreach($event in @($state.Events|Where-Object {$_.Type -like 'Operation*'})){
-                $data=$event.Data
-                $outcome=(@($data.Outcome,$data.Reason,$data.Error.Message)|Where-Object {$_}) -join '; '
-                if($event.Type -eq 'OperationPolicyLocked'){$outcome=ConvertTo-Json $data -Compress}
-                $lines.Add("| $($event.Sequence) | $($event.Type) | $(ConvertTo-PtReportCell $data.OperationId) | $(ConvertTo-PtReportCell $data.OperationKey) | $(ConvertTo-PtReportCell $data.Stage) | $(ConvertTo-PtReportCell $outcome) |")
-            }
         }
         $lines.Add('')
         $lines.Add('## Retrospective')

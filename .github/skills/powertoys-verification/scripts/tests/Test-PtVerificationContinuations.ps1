@@ -227,7 +227,7 @@ param($attempt,$argument)
     Push-Location $Workspace
     try{
         $case=Invoke-PtVerificationCase -Run $run -ItemId I1 -Name 'Original script context' -Command 'Run source context\case.ps1' `
-            -Stage Observe -ScriptFile '.\source context\case.ps1' -ArgumentList @('original-argument')
+            -ScriptFile '.\source context\case.ps1' -ArgumentList @('original-argument')
         $output=$case.Output[0]
         Require ($output.Root -ceq $sourceDirectory -and $output.Path -ceq $source -and $output.InvocationPath -ceq $source) 'Original script identity changed'
         Require ($output.Data -ceq 'fixture-data' -and $output.Dependency -ceq 'sibling') 'Relative dependencies did not resolve'
@@ -251,35 +251,6 @@ Check 'Executing source cannot change mid-call; its read lease releases even on 
     Require ((Get-FileHash -LiteralPath $source).Hash -ceq $before) 'Executing file was modified'
     [IO.File]::WriteAllText($source,'"next-version"')
     Require ((Invoke-PtVerificationStep $a -Name next -Command 'Run revised source after release' -ScriptFile $source) -ceq 'next-version') 'Read lease leaked or source revision was lost'
-}
-Check 'A source change after snapshot capture prevents execution, records no driver failure and still cleans up' {
-    $run=NewRun changed-before-execution
-    . "$PSScriptRoot\..\pt-verification-operation.ps1"
-    $changingSource=Join-Path $Workspace 'changing-source.ps1'
-    [IO.File]::WriteAllText($changingSource,'param($counter) $counter.Calls++; "original"')
-    $counter=@{Calls=0;Cleanups=0;Edited=$false}
-    $savedWriter=${function:Write-PtReportSource}
-    function Write-PtReportSource {
-        param($Run,[byte[]]$Bytes,[string]$Name)
-        $reference=& $savedWriter $Run $Bytes $Name
-        if($Name -eq 'executed.ps1' -and -not $counter.Edited){
-            $counter.Edited=$true
-            [IO.File]::WriteAllText($changingSource,'param($counter) $counter.Calls++; "replacement"')
-        }
-        $reference
-    }
-    $a=Start-PtVerificationAttempt $run -ItemId I1 -Kind Normal -Name 'Source drift'
-    try{
-        Reject {
-            Invoke-PtVerificationOperation $a -Stage Observe -Command 'Observe source drift' -ScriptFile $changingSource `
-                -ArgumentList @($counter) -Cleanup {param($c) $c.Cleanups++} -CleanupArgumentList @($counter)
-        } 'source changed.*not started'|Out-Null
-    }finally{Set-Item Function:\Write-PtReportSource $savedWriter}
-    Require ($counter.Calls -eq 0 -and $counter.Cleanups -eq 1) 'Changed source executed or cleanup was skipped'
-    $end=@(Read-PtReportEvents $run|Where-Object Type -eq OperationEnded)[0].Data
-    Require ($end.ActionStarted -ceq $false -and -not $end.Failed -and $end.ActionDurationTicks -eq 0) 'Pre-execution source rejection was charged as a driver failure'
-    Require ((Get-PtVerificationOperationStatus $run).UncertainOperations.Count -eq 0) 'Known unexecuted source was reported as uncertain execution'
-    Require ((Invoke-PtVerificationOperation $a -Stage Observe -Command 'Record and execute updated source' -ScriptFile $changingSource -ArgumentList @($counter)) -ceq 'replacement') 'Corrected invocation was locked'
 }
 
 $results.ToArray()|ForEach-Object {[pscustomobject]$_}|Format-Table Name,Status -AutoSize

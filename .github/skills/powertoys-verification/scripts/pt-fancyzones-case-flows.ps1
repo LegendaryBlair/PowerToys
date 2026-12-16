@@ -1,8 +1,8 @@
 #requires -Version 7.2
 # Compositions for the finite desktop-case recipe; no operations occur on import.
 . "$PSScriptRoot\pt-fancyzones-driver.ps1"
-. "$PSScriptRoot\pt-taskbar-fixture.ps1"
-. "$PSScriptRoot\pt-shell-transition.ps1"
+. "$PSScriptRoot\pt-sendinput-chord.ps1"
+. "$PSScriptRoot\pt-fancyzones-shell-transition.ps1"
 . "$PSScriptRoot\pt-owned-capture.ps1"
 if(-not ('PtFancyZonesCaption' -as [type])){
     Add-Type @'

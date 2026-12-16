@@ -60,7 +60,7 @@ ordinary manifests and enabled/ready, hidden guide. Create `$notepad` with
 The following is the activation part of `$driveAndReview`, **not** the entire `SG-BASIC` item.
 
 ```powershell
-Invoke-PtVerificationCase -Run $run -ItemId SG-BASIC -Stage Drive `
+Invoke-PtVerificationCase -Run $run -ItemId SG-BASIC `
     -Name 'Default shortcut from owned Notepad' `
     -Command 'Use the configured chord; observe the full guide; dismiss with Escape' `
     -ArgumentList @($notepad.Identity) -Action {
@@ -125,6 +125,6 @@ Validate with `Test-PtVerificationArchive` before and after [archiving](../SKILL
 give the archived report path. Never overwrite a sealed run.
 
 **Only if needed:** for an interruption, stop the original writer, inspect owned state and
-follow [recovery](operation-boundaries.md#interrupted-operations-and-manual-recovery); do not
+follow [resource recovery](session-safety.md#independent-runs-and-interrupted-work); do not
 replay a gesture or fabricate its completion. For a mistaken judgment, manual recorder use,
 archive internals or offline tests, see the [recorder reference](recorder-reference.md).

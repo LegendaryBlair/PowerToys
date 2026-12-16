@@ -27,17 +27,6 @@ function Get-PtModuleSettings {
     ConvertFrom-PtReportJson (Read-PtSharedFileText -Path $f)
 }
 
-function Get-CmdPalSettings {
-    <#
-    .SYNOPSIS
-    Read CmdPal AppX settings.json (sandboxed path). Contains 19 ProviderSettings, DockSettings,
-    GalleryFeedUrl, EscapeKeyBehaviorSetting, AutoGoHomeInterval, Hotkey, Aliases, etc.
-    #>
-    $f = "$env:LOCALAPPDATA\Packages\Microsoft.CommandPalette_8wekyb3d8bbwe\LocalState\settings.json"
-    if (-not (Test-Path $f)) { return $null }
-    ConvertFrom-PtReportJson (Read-PtSharedFileText -Path $f)
-}
-
 function Get-PtRunnerLogTail {
     <#
     .SYNOPSIS
@@ -51,28 +40,6 @@ function Get-PtRunnerLogTail {
            Sort-Object LastWriteTime -Descending | Select-Object -First 1
     if (-not $log) { return @() }
     Get-Content $log.FullName -Tail $TailLines -EA SilentlyContinue | Where-Object { $_ -match $Pattern }
-}
-
-function Test-PtModuleEnabled {
-    <#
-    .SYNOPSIS
-    Check whether a specific module is enabled in master settings.json.
-    Note: PT Run uses the key "PowerToys Run" (with space).
-    #>
-    param([Parameter(Mandatory)][string]$ModuleKey)
-    $s = Get-PtSettings
-    if (-not $s) { return $false }
-    return [bool]$s.enabled.$ModuleKey
-}
-
-function Test-PtModuleProcess {
-    <#
-    .SYNOPSIS
-    Return the process(es) for a module exe name (e.g. 'PowerToys.AdvancedPaste').
-    Returns empty array if not running.
-    #>
-    param([Parameter(Mandatory)][string]$ExeName)
-    @(Get-Process $ExeName -EA SilentlyContinue)
 }
 
 function Get-PtRunnerRestartState {
@@ -324,30 +291,4 @@ function Restart-PtRunner {
         $failure.Exception.Data['RunnerRestartReceipt']=$receipt
         throw $failure
     }
-}
-
-function Backup-PtModuleSettings {
-    <#
-    .SYNOPSIS
-    Snapshot a module's settings.json to TEMP for restore-on-exit. Returns the backup path.
-    .EXAMPLE
-    $bk = Backup-PtModuleSettings -ModuleDir AdvancedPaste
-    try { ... mutate ... } finally { Restore-PtModuleSettings -ModuleDir AdvancedPaste -BackupPath $bk }
-    #>
-    param([Parameter(Mandatory)][string]$ModuleDir)
-    $src = "$env:LOCALAPPDATA\Microsoft\PowerToys\$ModuleDir\settings.json"
-    if (-not (Test-Path $src)) { return $null }
-    $bk = Join-Path $env:TEMP ("ptbk-$ModuleDir-$(Get-Random -Maximum 9999).json")
-    Copy-Item -Path $src -Destination $bk -Force
-    return $bk
-}
-
-function Restore-PtModuleSettings {
-    param(
-        [Parameter(Mandatory)][string]$ModuleDir,
-        [Parameter(Mandatory)][string]$BackupPath
-    )
-    $dst = "$env:LOCALAPPDATA\Microsoft\PowerToys\$ModuleDir\settings.json"
-    Copy-Item -Path $BackupPath -Destination $dst -Force
-    Remove-Item $BackupPath -Force -EA SilentlyContinue
 }
