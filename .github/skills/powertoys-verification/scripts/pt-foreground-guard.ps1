@@ -11,6 +11,7 @@ if (-not (Get-Command Invoke-PtWinApp -ErrorAction Ignore)) {
     . "$PSScriptRoot\pt-desktop.ps1"
 }
 
+function Initialize-PtForegroundNative {
 if (-not ('PtFg' -as [type])) {
     Add-Type -TypeDefinition @'
         using System;
@@ -30,6 +31,7 @@ if (-not ('PtFg' -as [type])) {
         }
 '@
 }
+}
 
 function Test-PtForeground {
     <#
@@ -42,6 +44,7 @@ function Test-PtForeground {
         [Parameter(Mandatory,ParameterSetName='App')][string]$AppId,
         [Parameter(Mandatory,ParameterSetName='Window')][ValidateRange(1,[long]::MaxValue)][long]$Hwnd
     )
+    Initialize-PtForegroundNative
     if ($PSCmdlet.ParameterSetName -eq 'Window') {
         return [PtFg]::IsWindowVisible([IntPtr]$Hwnd) -and [PtFg]::GetForegroundWindow().ToInt64() -eq $Hwnd
     }
@@ -74,6 +77,7 @@ function Force-PtForeground {
         [Parameter(Mandatory,ParameterSetName='App')][string]$AppId,
         [Parameter(Mandatory,ParameterSetName='Window')][ValidateRange(1,[long]::MaxValue)][long]$Hwnd
     )
+    Initialize-PtForegroundNative
     $h = if ($PSCmdlet.ParameterSetName -eq 'Window') { [IntPtr]$Hwnd } else { Get-PtHwnd -AppId $AppId }
     if ($h -eq [IntPtr]::Zero -or -not [PtFg]::IsWindow($h)) {
         Write-Warning 'Foreground target does not exist; re-resolve its identity.'
@@ -148,6 +152,7 @@ function Restore-PtForegroundAfterShell {
         [Parameter(Mandatory)][ValidateRange(1,[long]::MaxValue)][long]$Hwnd,
         [ValidateRange(0.1,30)][double]$TimeoutSeconds = 3
     )
+    Initialize-PtForegroundNative
     if (-not (Get-Command Get-PtWindowIdentity -ErrorAction Ignore)) { . "$PSScriptRoot\pt-state-snapshot.ps1" }
     if (-not (Get-Command Send-PtChord -ErrorAction Ignore)) { . "$PSScriptRoot\pt-sendinput-chord.ps1" }
     $target = Get-PtWindowIdentity -Hwnd $Hwnd

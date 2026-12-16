@@ -2,7 +2,7 @@
 param([string]$Workspace=(Join-Path $env:TEMP "pt-runner-restart-$([guid]::NewGuid().ToString('N'))"))
 $ErrorActionPreference='Stop'
 $skill=Split-Path (Split-Path $PSScriptRoot -Parent) -Parent
-foreach($helper in 'pt-module-lifecycle','pt-admin-probe','pt-state'){. "$skill\scripts\$helper.ps1"}
+foreach($helper in 'pt-module-lifecycle','pt-admin-probe','pt-runner-ui'){. "$skill\scripts\$helper.ps1"}
 if(Test-Path -LiteralPath $Workspace){throw 'Use a new test workspace.'}
 [IO.Directory]::CreateDirectory($Workspace)|Out-Null
 $image=Join-Path $Workspace 'PowerToys.exe'

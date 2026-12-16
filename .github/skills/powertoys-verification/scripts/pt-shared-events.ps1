@@ -6,6 +6,7 @@
 # Reason: instead of pressing a hotkey (which is racey, foreground-sensitive, and UIPI-fragile),
 # directly SetEvent on the kernel event the module is waiting on. Same code path as the hotkey.
 
+function Initialize-PtSharedEventNative {
 if (-not ('PtEv' -as [type])) {
     Add-Type -TypeDefinition @'
         using System;
@@ -41,6 +42,7 @@ if (-not ('PtEv' -as [type])) {
             }
         }
 '@
+}
 }
 
 # Friendly-name -> full event name map (per Local\ namespace).
@@ -124,6 +126,7 @@ function Invoke-PtSharedEvent {
     #>
     [CmdletBinding()]
     param([Parameter(Mandatory)][string]$Name)
+    Initialize-PtSharedEventNative
     $events = Get-PtSharedEventMap
     $eventName = if ($events.ContainsKey($Name)) { $events[$Name] } else { $Name }
     return [PtEv]::Signal($eventName)
@@ -131,6 +134,7 @@ function Invoke-PtSharedEvent {
 
 function Test-PtSharedEvent {
     [CmdletBinding()] param([Parameter(Mandatory)][string]$Name)
+    Initialize-PtSharedEventNative
     $events = Get-PtSharedEventMap
     $eventName = if ($events.ContainsKey($Name)) { $events[$Name] } else { $Name }
     return [PtEv]::Exists($eventName)

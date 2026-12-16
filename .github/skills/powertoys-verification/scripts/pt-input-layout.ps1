@@ -2,6 +2,7 @@
 . "$PSScriptRoot\pt-state-snapshot.ps1"
 . "$PSScriptRoot\pt-sendinput-chord.ps1"
 
+function Initialize-PtInputLayoutNative {
 if (-not ('PtInputLayout' -as [type])) {
     Add-Type @'
 using System;
@@ -141,6 +142,7 @@ public static class PtInputLayout {
 }
 '@
 }
+}
 
 function Get-PtUserProfileInputEntries {
     $root = 'HKCU:\Control Panel\International\User Profile'
@@ -176,6 +178,7 @@ function Get-PtInputMethodState {
     #>
     [CmdletBinding()]
     param($Target)
+    Initialize-PtInputLayoutNative
     $hwndLayout = $null
     if ($Target) {
         Assert-PtWindowIdentity $Target
@@ -201,6 +204,7 @@ function Get-PtKeyboardLayoutSnapshot {
     Read an identity-checked window thread's layout and active TSF profile. Does not capture IME composition/conversion.
     #>
     param([Parameter(Mandatory)]$Target)
+    Initialize-PtInputLayoutNative
     Assert-PtWindowIdentity $Target
     $layout = [PtInputLayout]::Read($Target.hwnd)
     $tsf = [PtInputLayout]::ReadTsfProfile()
@@ -241,6 +245,7 @@ function Set-PtInputProfile {
         [ValidateRange(1,65535)][uint16]$LangId = 0x0409,
         [ValidateRange(0.5,30)][double]$TimeoutSeconds = 5
     )
+    Initialize-PtInputLayoutNative
     Assert-PtWindowIdentity $Target
     if ([PtDesktop]::GetForegroundWindow().ToInt64() -ne $Target.hwnd) {
         throw 'Target window must already be foreground before switching input profile; this helper does not activate windows.'
@@ -310,6 +315,7 @@ function Restore-PtKeyboardLayoutSnapshot {
         [Parameter(Mandatory)]$Snapshot,
         [Parameter(Mandatory)][ValidateCount(1,16)][long[]]$ExpectedLayout
     )
+    Initialize-PtInputLayoutNative
     if ($Snapshot.Schema -cne 'PtKeyboardLayout.v1' -or
         ($Snapshot.Layout -isnot [long] -and $Snapshot.Layout -isnot [int]) -or
         $Snapshot.Layout -eq 0 -or @($ExpectedLayout | Where-Object { $_ -eq 0 }).Count) {

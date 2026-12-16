@@ -13,15 +13,15 @@ run; do not load helpers from another worktree to fill an unresolved dependency.
 | Foreground keyboard layout & TSF profile | `pt-input-layout.ps1` | Read active HKL + TSF profile; switch only to already-enabled User Profile layouts; restore exact original HKL + TSF profile after final desktop operations. |
 | Controls, values, and shortcut recording | `pt-uia.ps1`, `pt-ui-observation.ps1`, `pt-shortcut-recorder.ps1` | Typed scoped resolution and shared shortcut recorder. |
 | Input and module lifecycle | `pt-sendinput-chord.ps1`, `pt-foreground-guard.ps1`, `pt-module-lifecycle.ps1` | Explicit keyboard/mouse `SendInput` primitives and lifecycle operations; no automatic Runner restart. |
-| Full PowerToys restart | `Restart-PtRunner` in `pt-state.ps1` | Single explicit [restart operation](module-lifecycle.md#full-powertoys-restart); never a Windows reboot or automatic error recovery. |
+| Full PowerToys restart | `Restart-PtRunner` in `pt-runner-ui.ps1` | Single explicit [restart operation](module-lifecycle.md#full-powertoys-restart); never a Windows reboot or automatic error recovery. |
 | Runner tray and normal launch | `pt-runner-ui.ps1` | Real tray menu Invoke, hit-guarded right-click, and attested Windows Shell shortcut Open. |
 | Live settings reads | `pt-file-io.ps1` | Shared read/write/delete handles prevent readers blocking normal writers. |
-| File and directory restoration | `pt-state-snapshot.ps1`, `pt-directory-snapshot.ps1`, `pt-file-set-snapshot.ps1` | Explicit `-ExpectedState` guarded rollback; directory and bounded file-set rollback for owned existence changes. |
-| Clipboard policy | `pt-clipboard-guard.ps1`/`.cs`, `pt-clipboard-session.ps1` | Preserve by default via STA keeper; explicit Disposable sessions start no keeper. No private payload on disk. |
+| File and directory restoration | `pt-state-snapshot.ps1`, `pt-directory-snapshot.ps1` | Explicit `-ExpectedState` guarded rollback; directory and bounded file-set rollback for owned existence changes. |
+| Clipboard policy | `pt-clipboard.ps1` + `pt-clipboard-guard.cs` | Preserve by default via STA keeper; explicit Disposable sessions start no keeper. No private payload on disk. |
 | Scoped passive & owned capture | `Save-PtPassiveScreenshot`, `pt-owned-capture.ps1` | Physical union for owner/popup identities; full outward-rounded owned control bounds with runtime geometry checks. |
 | Owned application fixtures | `pt-owned-fixtures.ps1` | Shared Notepad tab and disposable Explorer window fixtures; never adopt a user window. |
-| Ownership, Settings, and cleanup | `pt-session-safety.ps1`, `pt-settings-session.ps1`, `pt-cleanup-plan.ps1` | Borrowed/created resources, pre-navigation Settings UI state, and dependency-ordered cleanup. See [session safety](session-safety.md). |
-| Stable assertions | `pt-assertion-inventory.ps1` | [Frozen source-bound inventories](assertion-inventories/README.md), not run-local child generation. |
+| Ownership, Settings, and cleanup | `pt-session-safety.ps1`, `pt-settings-session.ps1` | Borrowed/created resources, pre-navigation Settings UI state, and dependency-ordered cleanup. See [session safety](session-safety.md). |
+| Stable assertions | `pt-verification-report.ps1` | [Frozen source-bound inventories](assertion-inventories/README.md), not run-local child generation. |
 
 Module-specific adapters stay scoped to their own profiles (`pt-environment-variables-*.ps1`,
 `pt-fancyzones-*.ps1`, `pt-shortcut-guide-*.ps1`, `pt-quick-accent.ps1`, `pt-power-display.ps1`,

@@ -1,9 +1,9 @@
 # Shared clipboard guard
 
-Use `scripts\pt-clipboard-session.ps1`. Its default **Preserve** policy keeps the original
+Use `scripts\pt-clipboard.ps1`. Its default **Preserve** policy keeps the original
 in memory in a separate STA **keeper process**, accessed through a current-user-only named
 pipe. Ordinary controller exceptions/exits do not dispose that backup. It uses the native
-primitive in `pt-clipboard-guard.ps1`/`.cs`, not a second recorder or lifecycle framework.
+primitive in `pt-clipboard.ps1`/`.cs`, not a second recorder or lifecycle framework.
 The shared recorder and [helper workflow](helper-workflow.md) remain authoritative.
 
 Importing the helper does not access the clipboard. `Initialize-PtClipboardGuard` compiles

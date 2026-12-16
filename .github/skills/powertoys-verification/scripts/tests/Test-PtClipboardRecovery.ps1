@@ -3,7 +3,7 @@ param([string]$Workspace=(Join-Path $env:TEMP "pt-clipboard-offline-$([guid]::Ne
 $ErrorActionPreference='Stop'
 . "$PSScriptRoot\fixtures\Import-ClipboardNativeStub.ps1"
 Import-PtClipboardNativeStub
-. "$PSScriptRoot\..\pt-clipboard-guard.ps1"
+. "$PSScriptRoot\..\pt-clipboard.ps1"
 if(Test-Path $Workspace){throw 'Use a new workspace.'}
 [IO.Directory]::CreateDirectory($Workspace)|Out-Null
 $results=[Collections.Generic.List[object]]::new()

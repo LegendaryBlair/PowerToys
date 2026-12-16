@@ -4,7 +4,7 @@
 
 This is the *true user flow*: open Explorer → select file(s) → right-click → click the module's menu item. Use it when an item's assertion is specifically about the **context menu** (e.g. "the entry appears / no longer appears", "right-click → X launches the module on the selection"). For the module's *internal* behavior you can still prefer a faster back-door (CLI / `last-run.log` / Named Event) — see each module profile — but the menu presence/launch itself can only be observed this way.
 
-All the machinery lives in **`scripts/pt-explorer-contextmenu.ps1`** — dot-source it and call the functions; this doc only shows the invocations, not re-implementations. Functions:
+All the machinery lives in **`scripts/pt-explorer.ps1`** — dot-source it and call the functions; this doc only shows the invocations, not re-implementations. Functions:
 `Test-PtDesktopInteractive`, `Open-PtExplorerWindow`, `Open-PtBackgroundContextMenu`, `Open-PtExplorerContextMenu`, `Open-PtShowMoreOptionsMenu`, `Open-PtShiftRightClickMenu`, `Expand-PtModernSubmenu`, `Get-PtContextMenuItems`, `Invoke-PtContextMenuItem`, `Set-PtModuleEnabledViaSettingsUI`.
 
 **One pattern for every menu:** an `Open-Pt…ContextMenu` opener returns a menu HWND; then `Get-PtContextMenuItems -MenuHwnd <h>` reads it and `Invoke-PtContextMenuItem -MenuHwnd <h> -ItemName <n>` acts on it — identically for the background, file, and legacy `#32768` menus.
@@ -44,7 +44,7 @@ Net: for a context-menu module, **most items are behavior → CLI-first**; the *
 ## Recipe (robust)
 
 ```powershell
-. "$skill\scripts\pt-explorer-contextmenu.ps1"
+. "$skill\scripts\pt-explorer.ps1"
 
 # 0) Guard: must be an unlocked desktop
 if (-not (Test-PtDesktopInteractive)) { <# mark BLK-ENV, cite references/environment-setup.md #> }
@@ -80,13 +80,13 @@ UI enable switch**. Two reasons the UI toggle is the correct method:
    runs the enable-time `CopyTemplateExamples` that seeds the default templates (see
    `references/modules/new-plus.md`).
 
-Use the shipped helper **`Set-PtModuleEnabledViaSettingsUI`** (`scripts/pt-explorer-contextmenu.ps1`).
+Use the shipped helper **`Set-PtModuleEnabledViaSettingsUI`** (`scripts/pt-explorer.ps1`).
 It opens Settings straight on the module page via `--open-settings=<tag>`, discovers the enable
 ToggleSwitch by its `[on]/[off]` state (the AutomationId carries a per-session suffix — never
 hard-code it), flips it only if needed, and cross-checks the `enabled.<key>` flag for evidence:
 
 ```powershell
-. "$skill\scripts\pt-explorer-contextmenu.ps1"
+. "$skill\scripts\pt-explorer.ps1"
 try {
     $r = Set-PtModuleEnabledViaSettingsUI -PageTag PowerRename -Enabled $false -EnabledKey PowerRename
     # $r.State -eq 'off', $r.EnabledFlag -eq $false  → now assert the menu entry is GONE
@@ -183,7 +183,7 @@ fully readable once you obtain the HWND, which both openers do via Win32
 an exact, locale-accurate present/absent signal, no OCR or screenshot guessing.
 
 ```powershell
-. "$skill\scripts\pt-explorer-contextmenu.ps1"
+. "$skill\scripts\pt-explorer.ps1"
 
 # (a) Non-extended classic menu — via "Show more options":
 $menu    = Open-PtExplorerContextMenu -ExplorerHwnd $hwnd -FileName 'a.txt'   # or Open-PtBackgroundContextMenu

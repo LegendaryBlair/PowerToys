@@ -1,7 +1,7 @@
 param([Parameter(Mandatory)][string]$Workspace,
     [ValidateSet('ConfirmationPending','ActionFailed')][string]$FailureMode='ConfirmationPending')
 $ErrorActionPreference='Stop'
-. "$PSScriptRoot\..\..\pt-clipboard-session.ps1"
+. "$PSScriptRoot\..\..\pt-clipboard.ps1"
 # Exercise the real public launcher, replacing only its child host with the native-free fixture.
 $body=${function:New-PtClipboardSession}.ToString()
 $boundary='"$PSScriptRoot\hosts\clipboard-keeper.ps1"'

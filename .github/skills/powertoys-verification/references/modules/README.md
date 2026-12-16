@@ -59,7 +59,7 @@ If you're writing a profile for a module that registers an entry in Explorer's W
 - Common failure modes
 - The unlocked-desktop requirement (BLK-ENV gating)
 
-The shared helper is `scripts/pt-explorer-contextmenu.ps1` (`Test-PtDesktopInteractive`, `Open-PtExplorerContextMenu`, `Invoke-PtContextMenuItem`, `Get-PtContextMenuItems`).
+The shared helper is `scripts/pt-explorer.ps1` (`Test-PtDesktopInteractive`, `Open-PtExplorerContextMenu`, `Invoke-PtContextMenuItem`, `Get-PtContextMenuItems`).
 
 Your module profile then only documents the **module-specific** quirks: settings.json schema keys, expected verb caption regex, capability/control recipes, source citations, ceiling.
 

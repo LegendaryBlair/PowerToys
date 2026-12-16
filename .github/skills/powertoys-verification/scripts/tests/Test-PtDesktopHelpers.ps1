@@ -11,7 +11,7 @@ param(
 )
 $ErrorActionPreference = 'Stop'
 $helpers = Split-Path $PSScriptRoot -Parent
-foreach ($name in 'pt-desktop','pt-explorer-contextmenu','pt-foreground-guard','pt-sendinput-chord','pt-state-snapshot','pt-shortcut-guide','pt-shared-events') {
+foreach ($name in 'pt-desktop','pt-explorer','pt-foreground-guard','pt-sendinput-chord','pt-state-snapshot','pt-shortcut-guide','pt-shared-events') {
     . "$helpers\$name.ps1"
 }
 if (Test-Path -LiteralPath $Workspace) { throw 'Use a new workspace for each acceptance attempt.' }
@@ -102,7 +102,7 @@ Check 'Explorer menu actions require a complete read and a unique exact caption'
     $names = @(Get-PtContextMenuItems 123)
     Require ($names.Count -eq 2 -and $names[1] -ceq $caption) 'Quoted menu caption lost'
     Require (Invoke-PtContextMenuItem 123 $caption) 'Exact invocation did not succeed'
-    Require ($fixture.calls.Count -eq 1 -and ($fixture.calls[0] -join '|') -ceq 'invoke|exact|--type|MenuItem|-w|123') 'Wrong item or invocation count'
+    Require ($fixture.calls.Count -eq 1 -and ($fixture.calls[0] -join '|') -ceq 'invoke|exact|-w|123') 'Wrong item or invocation count'
     $fixture.class = 'Microsoft.UI.Content.PopupWindowSiteBridge'
     $fixture.rows = @($similar)
     Require (-not (Invoke-PtContextMenuItem 123 $caption)) 'Partial caption mistaken for an exact match'

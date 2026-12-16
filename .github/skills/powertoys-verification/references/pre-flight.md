@@ -45,7 +45,7 @@ bits as part of updating this automation dependency.
    physical resolution, and DPI scale %. An elevated token or an RDP session marked *Active*
    does not prove that input can reach the target.
 
-   If the foreground HWND is zero, use [`Test-PtInteractiveDesktop`](../scripts/pt-explorer-com.ps1)
+   If the foreground HWND is zero, use [`Test-PtInteractiveDesktop`](../scripts/pt-explorer.ps1)
    for a bounded recheck. If there is still no foreground, do not inject input; record `BLK-ENV`
    for affected checks and cite [environment setup](environment-setup.md). A Shell COM failure
    blocks routes that need Explorer automation, not all verification. Continue independent

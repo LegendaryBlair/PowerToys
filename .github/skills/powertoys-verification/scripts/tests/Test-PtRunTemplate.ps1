@@ -4,9 +4,9 @@ $ErrorActionPreference='Stop'
 $skill=Split-Path (Split-Path $PSScriptRoot -Parent) -Parent
 . "$skill\scripts\pt-verification-report.ps1"
 . "$skill\scripts\pt-session-safety.ps1"
-. "$skill\scripts\pt-cleanup-plan.ps1"
+. "$skill\scripts\pt-session-safety.ps1"
 . "$skill\scripts\pt-state-snapshot.ps1"
-. "$skill\scripts\pt-assertion-inventory.ps1"
+. "$skill\scripts\pt-verification-report.ps1"
 [IO.Directory]::CreateDirectory($Workspace)|Out-Null
 $global:PtTemplateFixtureState=@{Path="$Workspace\fixture.txt";Baseline=$null;Expected=$null
     CleanupRan=0;IndependentCleanupRan=0;FailRestore=$false;FailCase=$false;ForeignWrite=$false}

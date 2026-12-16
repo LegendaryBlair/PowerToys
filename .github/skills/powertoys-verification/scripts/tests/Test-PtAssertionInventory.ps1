@@ -1,7 +1,7 @@
 #requires -Version 7.2
 param([string]$Workspace=(Join-Path $env:TEMP "pt-inventory-$([guid]::NewGuid().ToString('N'))"))
 $ErrorActionPreference='Stop'
-. "$PSScriptRoot\..\pt-assertion-inventory.ps1"
+. "$PSScriptRoot\..\pt-verification-report.ps1"
 $skill=Split-Path (Split-Path $PSScriptRoot -Parent) -Parent
 [IO.Directory]::CreateDirectory($Workspace)|Out-Null
 $results=@()

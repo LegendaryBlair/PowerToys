@@ -2,7 +2,7 @@
 param([string]$Workspace=(Join-Path $env:TEMP "pt-resources-$([guid]::NewGuid().ToString('N'))"))
 $ErrorActionPreference='Stop'
 $skill=Split-Path (Split-Path $PSScriptRoot -Parent) -Parent
-foreach($helper in 'pt-verification-report','pt-session-safety','pt-cleanup-plan','pt-clipboard-session'){
+foreach($helper in 'pt-verification-report','pt-session-safety','pt-session-safety','pt-clipboard'){
     . "$skill\scripts\$helper.ps1"
 }
 [IO.Directory]::CreateDirectory($Workspace)|Out-Null

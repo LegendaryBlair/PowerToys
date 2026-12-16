@@ -59,9 +59,9 @@ scope does not authorize clicking through UAC.
 
 ### Real right-click verification — works on an unlocked desktop
 
-**Use the shared flow: `references/explorer-context-menu-flow.md` + `scripts/pt-explorer-contextmenu.ps1`.** FL's shipped caption is **"Unlock with File Locksmith"** (not the checklist's "What's using this file?"). The disable-removes-menu item is behaviorally verifiable; `GetState` re-reads `enabled."File Locksmith"` live (no Explorer restart). The right-click test needs an unlocked interactive desktop (idle auto-lock → `GetForegroundWindow()=0` → BLK-ENV).
+**Use the shared flow: `references/explorer-context-menu-flow.md` + `scripts/pt-explorer.ps1`.** FL's shipped caption is **"Unlock with File Locksmith"** (not the checklist's "What's using this file?"). The disable-removes-menu item is behaviorally verifiable; `GetState` re-reads `enabled."File Locksmith"` live (no Explorer restart). The right-click test needs an unlocked interactive desktop (idle auto-lock → `GetForegroundWindow()=0` → BLK-ENV).
 ```powershell
-. "$skill\scripts\pt-explorer-contextmenu.ps1"
+. "$skill\scripts\pt-explorer.ps1"
 $menu = Open-PtExplorerContextMenu -ExplorerHwnd $hwnd -FileName 'target.txt'   # synthetic right-click (+retry)
 (Get-PtContextMenuItems -MenuHwnd $menu) -contains 'Unlock with File Locksmith'  # true enabled / false disabled
 Invoke-PtContextMenuItem -MenuHwnd $menu -ItemName 'Unlock with File Locksmith'  # launches PowerToys.FileLocksmithUI.exe (non-elevated)
@@ -176,7 +176,7 @@ A medium-IL File Locksmith can't `DuplicateHandle`/read modules of higher-integr
 
 ### Recorder and borrowed-Settings caveats
 
-Check the actual loaded shell helper before driving: legacy `pt-explorer-contextmenu.ps1`
+Check the actual loaded shell helper before driving: legacy `pt-explorer.ps1`
 functions still contain direct `winapp ui` calls. An ambient attempt alone does not record
 those native calls. Route them through `Invoke-PtWinApp`, retain the executed adapter source
 and actual executable identity, and verify that nested commands appear in the journal.

@@ -9,7 +9,7 @@ param([string]$Workspace=(Join-Path $env:TEMP "pt-primitive-$([guid]::NewGuid().
     [switch]$DisposableClipboard)
 $ErrorActionPreference='Stop'
 if(-not $DisposableClipboard){throw 'This test writes the real session clipboard. Run only in an explicitly disposable test session with -DisposableClipboard.'}
-foreach($name in 'pt-desktop','pt-state-snapshot','pt-foreground-guard','pt-clipboard-session'){
+foreach($name in 'pt-desktop','pt-state-snapshot','pt-foreground-guard','pt-clipboard'){
     . "$PSScriptRoot\..\$name.ps1"
 }
 if([Threading.Thread]::CurrentThread.GetApartmentState() -ne 'STA'){throw 'Use pwsh -STA.'}

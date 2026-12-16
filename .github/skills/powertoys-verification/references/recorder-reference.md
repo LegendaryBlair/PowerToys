@@ -96,10 +96,9 @@ Quick signature index for the most frequently called non-recorder helpers (so dr
 
 | Helper (`scripts\`) | Key functions & parameters |
 |---|---|
-| `pt-session-safety.ps1` | `New-PtResourceSession -Workspace -RunId -ResourcePlan [-AllowExisting]` · `Open-PtResourceSession -Workspace` · `Register-PtCreatedWindow -Session -ResourceId -Identity` · `Register-PtCreatedProcessWindows -Session -ResourceId -ProcessId` · `Start-PtOwnedProcess -Session -ResourceId -FilePath [-ArgumentList]` · `Stop-PtOwnedProcess -Session -ResourceId` · `Complete-PtResourceSession -Session` |
+| `pt-session-safety.ps1` | `New-PtResourceSession -Workspace -RunId -ResourcePlan [-AllowExisting]` · `Open-PtResourceSession -Workspace` · `Register-PtCreatedWindow -Session -ResourceId -Identity` · `Register-PtCreatedProcessWindows -Session -ResourceId -ProcessId` · `Start-PtOwnedProcess -Session -ResourceId -FilePath [-ArgumentList]` · `Stop-PtOwnedProcess -Session -ResourceId` · `Invoke-PtCleanupPlan -Attempt -Plan` · `Complete-PtResourceSession -Session` |
 | `pt-settings-session.ps1` | `Get-PtSettingsUiSnapshot -Hwnd` (capture **before** navigation) · `Restore-PtSettingsUiSnapshot -Snapshot` |
 | `pt-state-snapshot.ps1` | `Get-PtDesktopSnapshot [-WindowHwnd]` / `Restore-PtDesktopSnapshot -Snapshot` · `Get-PtFileSnapshot -Path` / `Restore-PtFileSnapshot -Snapshot [-ExpectedState]` · `Get-PtRegistrySnapshot -SubKey -ValueNames` / `Restore-PtRegistrySnapshot` · `Get-PtWindowIdentity -Hwnd` / `Assert-PtWindowIdentity` |
-| `pt-cleanup-plan.ps1` | `Invoke-PtCleanupPlan -Attempt -Plan` (array of `@{ Id; Phase; DependsOn; Action; Verify }`) |
 | `pt-agent-statistics.ps1` | `Add-PtAgentExecutionStatistics -Attempt -SessionLogPath -SessionId -ExecutionSegments @(@{StartUtc;EndUtc}) [-EntryToolCallId] [-CaseByToolCallId]` · `Get-PtAgentExecutionStatistics` |
 | `pt-driver-lint.ps1` | `Get-PtHelperSignatures [-Pattern] [-ScriptPattern]` (AST lookup of exact params + return keys across any `pt-*.ps1`, ~0.3s) · `Test-PtDriverScript -Path <driver.ps1> [-ThrowOnError]` (pre-run static linter) |
 

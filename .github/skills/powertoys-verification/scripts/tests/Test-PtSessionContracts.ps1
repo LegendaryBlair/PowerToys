@@ -2,7 +2,7 @@
 param([string]$Workspace=(Join-Path $env:TEMP "pt-session-$([guid]::NewGuid().ToString('N'))"))
 $ErrorActionPreference='Stop'
 $helpers=Split-Path $PSScriptRoot -Parent
-foreach($name in 'pt-desktop','pt-verification-report','pt-settings-session','pt-cleanup-plan'){
+foreach($name in 'pt-desktop','pt-verification-report','pt-settings-session','pt-session-safety'){
     . "$helpers\$name.ps1"
 }
 [IO.Directory]::CreateDirectory($Workspace)|Out-Null

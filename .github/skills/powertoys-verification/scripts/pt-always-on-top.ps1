@@ -185,6 +185,7 @@ function Get-PtAlwaysOnTopProcessIntegrity {
     param([Parameter(Mandatory)][int]$ProcessId)
     $identity = Get-PtLifecycleProcessProbe -ProcessId $ProcessId
     if (-not $identity) { throw 'Required process is absent.' }
+    Initialize-PtAdminProbeNative
     $handle = [PtTok]::OpenProcess(0x1000, $false, $ProcessId)
     if ($handle -eq [IntPtr]::Zero) { throw 'Cannot open required process for integrity observation.' }
     $token = [IntPtr]::Zero

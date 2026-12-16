@@ -5,7 +5,7 @@ existing [recorder](recording-workflow.md). These adapters do not establish prod
 
 ## Run and resource wiring
 
-Load `Import-PtAssertionInventory` from `scripts\pt-assertion-inventory.ps1`:
+Load `Import-PtAssertionInventory` from `scripts\pt-verification-report.ps1`:
 
 ```powershell
 $inventory = Import-PtAssertionInventory `

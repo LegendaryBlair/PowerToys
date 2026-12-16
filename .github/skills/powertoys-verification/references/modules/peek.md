@@ -43,7 +43,7 @@ This is the canonical "do what a real user would do" path that drives all the na
 
 ```powershell
 # Dot-source helpers first
-. "$skill\scripts\pt-explorer-com.ps1"
+. "$skill\scripts\pt-explorer.ps1"
 . "$skill\scripts\pt-sendinput-chord.ps1"
 
 # Set up multi-file selection in Explorer + trigger Peek in one call:

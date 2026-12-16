@@ -3,7 +3,7 @@ param([Parameter(Mandatory)][string]$Id,[Parameter(Mandatory)][string]$ReceiptPa
 $ErrorActionPreference='Stop'
 . "$PSScriptRoot\Import-ClipboardNativeStub.ps1"
 Import-PtClipboardNativeStub
-. "$PSScriptRoot\..\..\pt-clipboard-session.ps1"
+. "$PSScriptRoot\..\..\pt-clipboard.ps1"
 # Test-only proxy methods inject a post-write confirmation failure on the keeper's fake clipboard.
 function Capture {
     $native=[PtClipboard.ClipboardGuard]::new(1)

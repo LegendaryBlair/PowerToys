@@ -1,7 +1,7 @@
 #requires -Version 7.2
 param([string]$Workspace=(Join-Path $env:TEMP "pt-file-set-$([guid]::NewGuid().ToString('N'))"))
 $ErrorActionPreference='Stop'
-. "$PSScriptRoot\..\pt-file-set-snapshot.ps1"
+. "$PSScriptRoot\..\pt-directory-snapshot.ps1"
 [IO.Directory]::CreateDirectory($Workspace)|Out-Null
 $root=Join-Path $Workspace 'owned-files'
 [IO.Directory]::CreateDirectory($root)|Out-Null

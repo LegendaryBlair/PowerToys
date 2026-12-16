@@ -2,7 +2,7 @@
 param([string]$Workspace=(Join-Path $env:TEMP "pt-owned-process-$([guid]::NewGuid().ToString('N'))"))
 $ErrorActionPreference='Stop'
 $skill=Split-Path (Split-Path $PSScriptRoot -Parent) -Parent
-foreach($helper in 'pt-desktop','pt-verification-report','pt-session-safety','pt-cleanup-plan'){
+foreach($helper in 'pt-desktop','pt-verification-report','pt-session-safety','pt-session-safety'){
     . "$skill\scripts\$helper.ps1"
 }
 if(Test-Path -LiteralPath $Workspace){throw 'Use a new test workspace.'}

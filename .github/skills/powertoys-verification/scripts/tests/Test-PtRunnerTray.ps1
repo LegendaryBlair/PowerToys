@@ -1,7 +1,7 @@
 #requires -Version 7.2
 param([string]$Workspace=(Join-Path $env:TEMP "pt-tray-contract-$([guid]::NewGuid().ToString('N'))"))
 $ErrorActionPreference='Stop'
-. "$PSScriptRoot\..\pt-state.ps1"
+. "$PSScriptRoot\..\pt-runner-ui.ps1"
 [IO.Directory]::CreateDirectory($Workspace)|Out-Null
 $results=[Collections.Generic.List[object]]::new()
 function Require($condition,$message){if(-not $condition){throw $message}}

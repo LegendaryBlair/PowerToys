@@ -1,6 +1,6 @@
 #requires -Version 7.2
 # Copyright (c) Microsoft Corporation. Licensed under the MIT license.
-foreach($dependency in 'pt-file-set-snapshot','pt-settings-session','pt-shortcut-recorder'){
+foreach($dependency in 'pt-directory-snapshot','pt-settings-session','pt-shortcut-recorder'){
     . "$PSScriptRoot\$dependency.ps1"
 }
 

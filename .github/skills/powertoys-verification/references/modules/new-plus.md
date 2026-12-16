@@ -29,7 +29,7 @@ checking its identity; only the actual modern menu proves that it rendered.
 > The toggle needs an unlocked interactive desktop. If it's locked / RDP-minimized so the Settings UI can't be driven, mark the item `BLK-ENV` (`references/environment-setup.md`).
 
 ### 2. Settings UI toggle via the shared helper — **required for template auto-copy**
-Use `Set-PtModuleEnabledViaSettingsUI -PageTag NewPlus -EnabledKey NewPlus -Enabled <bool>` (`scripts/pt-explorer-contextmenu.ps1`; see `references/explorer-context-menu-flow.md` → "Enabling / disabling the module"). It opens `--open-settings=NewPlus` and changes the toggle only when its state differs. Confirm the actual enable-card scope before using a legacy state-based helper. Manual equivalent — `winapp ui invoke <btn> -w <settingsHwnd>`:
+Use `Set-PtModuleEnabledViaSettingsUI -PageTag NewPlus -EnabledKey NewPlus -Enabled <bool>` (`scripts/pt-explorer.ps1`; see `references/explorer-context-menu-flow.md` → "Enabling / disabling the module"). It opens `--open-settings=NewPlus` and changes the toggle only when its state differs. Confirm the actual enable-card scope before using a legacy state-based helper. Manual equivalent — `winapp ui invoke <btn> -w <settingsHwnd>`:
 - Resolve the enable toggle under the actual New+ enable card, not any control with the
   same on/off state. **The enable transition runs `CopyTemplateExamples`**
   (`NewPlusViewModel.IsEnabled` setter); observe seeding separately.
@@ -42,7 +42,7 @@ New+ lives in the folder-background ("New") menu, **not** a file's context menu 
 **`Open-PtBackgroundContextMenu -ExplorerHwnd <h>`** (coordinate-free Shift+F10 with nothing selected;
 validates it got the background menu), then expand the `New+` submenu with
 **`Expand-PtModernSubmenu`** (the modern-menu sibling of `Open-PtShowMoreOptionsMenu`; both in
-`scripts/pt-explorer-contextmenu.ps1`):
+`scripts/pt-explorer.ps1`):
 ```powershell
 $bg  = Open-PtBackgroundContextMenu -ExplorerHwnd $hwnd            # folder-background ("New") menu
 $sub = Expand-PtModernSubmenu -MenuHwnd $bg -ItemName 'New+' `     # invokes New+, returns the child popup HWND

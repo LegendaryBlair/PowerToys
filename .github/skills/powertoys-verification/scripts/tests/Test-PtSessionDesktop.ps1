@@ -4,7 +4,7 @@ param([string]$Workspace=(Join-Path $env:TEMP "pt-session-desktop-$([guid]::NewG
 $ErrorActionPreference='Stop'
 if(-not $SkipClipboard -and -not $DisposableClipboard){throw 'Clipboard acceptance requires an explicitly disposable session; supply -SkipClipboard or -DisposableClipboard.'}
 $helpers=Split-Path $PSScriptRoot -Parent
-foreach($name in 'pt-desktop','pt-verification-report','pt-settings-session','pt-clipboard-session'){. "$helpers\$name.ps1"}
+foreach($name in 'pt-desktop','pt-verification-report','pt-settings-session','pt-clipboard'){. "$helpers\$name.ps1"}
 if([Threading.Thread]::CurrentThread.GetApartmentState() -ne 'STA'){throw 'Use pwsh -STA.'}
 if(Test-Path $Workspace){throw 'Use a new workspace.'}
 [IO.Directory]::CreateDirectory($Workspace)|Out-Null

@@ -6,7 +6,7 @@ Offline shared-contract checks: synthetic files and objects only; no clipboard o
 param([string]$Workspace = (Join-Path $env:TEMP "pt-shared-$([guid]::NewGuid().ToString('N'))"))
 $ErrorActionPreference = 'Stop'
 $helpers = Split-Path $PSScriptRoot -Parent
-foreach ($name in 'pt-state','pt-module-lifecycle','pt-shortcut-recorder','pt-shortcut-guide-flow','pt-clipboard-guard') {
+foreach ($name in 'pt-runner-ui','pt-module-lifecycle','pt-shortcut-recorder','pt-shortcut-guide-flow','pt-clipboard') {
     . "$helpers\$name.ps1"
 }
 if (Test-Path -LiteralPath $Workspace) { throw 'Use a new test workspace.' }

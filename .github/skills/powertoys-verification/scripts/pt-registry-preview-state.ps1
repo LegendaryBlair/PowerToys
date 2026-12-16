@@ -1,7 +1,7 @@
 # Copyright (c) Microsoft Corporation.
 # Licensed under the MIT license. See LICENSE in the project root.
 #requires -Version 7.2
-. "$PSScriptRoot\pt-file-set-snapshot.ps1"
+. "$PSScriptRoot\pt-directory-snapshot.ps1"
 . "$PSScriptRoot\pt-verification-report.ps1"
 
 function Read-PtRegistryPreviewFileState {

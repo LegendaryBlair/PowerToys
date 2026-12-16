@@ -177,7 +177,7 @@ explicit adapter, not a fallback.
 
 ## Full PowerToys restart
 
-`Restart-PtRunner` in `scripts/pt-state.ps1` is the **single full PowerToys restart API**.
+`Restart-PtRunner` in `scripts/pt-runner-ui.ps1` is the **single full PowerToys restart API**.
 Runner owns the tray, module loader and shutdown lifecycle; its normal exit also closes
 Settings and stops its managed modules/Quick Access. This is not a Windows reboot and
 does not promise to keep every module process alive. There is no separate runner-only

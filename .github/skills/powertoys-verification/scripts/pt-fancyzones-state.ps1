@@ -1,5 +1,5 @@
 #requires -Version 7.2
-. "$PSScriptRoot\pt-file-set-snapshot.ps1"
+. "$PSScriptRoot\pt-directory-snapshot.ps1"
 
 function ConvertTo-PtFancyZonesJsonKey {
     param([System.Text.Json.JsonElement]$Element)

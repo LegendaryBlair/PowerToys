@@ -1,7 +1,7 @@
 #requires -Version 7.2
 $ErrorActionPreference='Stop'
 . "$PSScriptRoot\..\pt-fancyzones-driver.ps1"
-. "$PSScriptRoot\..\pt-cleanup-plan.ps1"
+. "$PSScriptRoot\..\pt-session-safety.ps1"
 function Require([bool]$Value,[string]$Message){if(-not $Value){throw $Message}}
 function Assert-PtReportName {param($Name)}
 function Invoke-PtVerificationStep {

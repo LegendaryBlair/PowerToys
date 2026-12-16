@@ -15,7 +15,7 @@
 ### Shared menu mechanics
 
 For the context-menu machinery (the two openers, packaged-menu facts, BLK-ENV, honesty guard) see
-**`references/explorer-context-menu-flow.md`** + **`scripts/pt-explorer-contextmenu.ps1`**. Don't
+**`references/explorer-context-menu-flow.md`** + **`scripts/pt-explorer.ps1`**. Don't
 duplicate; cite by section.
 
 **Context-menu routing (PowerRename-specific):**
@@ -58,7 +58,7 @@ opener is more robust. The menu-presence assertion is the ONE thing the CLI back
 even if the entry is correctly hidden — the false-positive trap in that doc).
 
 ```powershell
-. "$skill\scripts\pt-explorer-contextmenu.ps1"
+. "$skill\scripts\pt-explorer.ps1"
 # Disposable fixtures folder (same convention as Entry-path 1)
 $fx = New-Item -ItemType Directory -Path "$env:TEMP\pr-fixture-$(Get-Random)"
 'x' | Set-Content "$($fx.FullName)\a.txt"

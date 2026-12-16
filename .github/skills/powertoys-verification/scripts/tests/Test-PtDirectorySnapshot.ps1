@@ -417,7 +417,8 @@ try {
     }
     Check 'Cloud/offline/recall attribute guard rejects conservatively without hydration' {
         foreach ($mask in @(0x400, 0x1000, 0x40000, 0x400000)) {
-            Reject { [PtDirectorySnapshotNative]::CheckAttributes([Enum]::ToObject([IO.FileAttributes], $mask), 'synthetic-attribute-probe') } 'Cloud Files'
+            Initialize-PtDirectorySnapshotNative
+    Reject { [PtDirectorySnapshotNative]::CheckAttributes([Enum]::ToObject([IO.FileAttributes], $mask), 'synthetic-attribute-probe') } 'Cloud Files'
         }
         [PtDirectorySnapshotNative]::CheckAttributes([IO.FileAttributes]::Normal, 'synthetic-attribute-probe')
     }

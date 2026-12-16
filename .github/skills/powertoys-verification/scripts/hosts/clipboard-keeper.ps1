@@ -2,7 +2,7 @@
 param([Parameter(Mandatory)][string]$Id,[Parameter(Mandatory)][string]$ReceiptPath)
 $ErrorActionPreference='Stop'
 . "$PSScriptRoot\..\pt-file-io.ps1"
-. "$PSScriptRoot\..\pt-clipboard-session.ps1"
+. "$PSScriptRoot\..\pt-clipboard.ps1"
 Add-Type -AssemblyName System.Windows.Forms
 $owner=[Windows.Forms.Form]::new()
 $null=$owner.Handle

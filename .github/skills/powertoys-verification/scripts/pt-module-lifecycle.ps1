@@ -8,6 +8,7 @@ Ready means the declared native lifecycle contract, not rendered content or func
 #>
 foreach($dependency in 'pt-file-io','pt-ui-observation','pt-shared-events'){. "$PSScriptRoot\$dependency.ps1"}
 
+function Initialize-PtLifecycleNative {
 if(-not ('PtLifecycleProcess' -as [type])){
     Add-Type -TypeDefinition @'
 using System;
@@ -92,6 +93,7 @@ public static class PtLifecycleProcess {
 }
 '@ -ErrorAction Stop
 }
+}
 
 function Assert-PtModuleLifecycleProfile {
     param([Parameter(Mandatory)]$Profile)
@@ -162,6 +164,7 @@ function Get-PtLifecycleProcessIdentity {
 
 function Get-PtLifecycleProcessProbe {
     param([Parameter(Mandatory)][int]$ProcessId)
+    Initialize-PtLifecycleNative
     [PtLifecycleProcess]::Read($ProcessId)
 }
 
@@ -254,7 +257,7 @@ function Get-PtModuleLifecycleState {
             foreach($window in @(Get-PtNativeWindow -ProcessId $owner.processId)){
                 if($Profile.Model -eq 'RunnerHosted' -and $window.ClassName -cne $Profile.WindowClass){continue}
                 try{
-                    [pscustomobject]@{identity=Get-PtWindowIdentity $window.Hwnd;visible=$window.Visible;minimized=$window.Minimized}
+                    [pscustomobject]@{identity=Get-PtWindowIdentity $window.Hwnd;visible=$window.Visible;cloaked=($window.Visible -and (Test-PtWindowCloaked -Hwnd $window.Hwnd));minimized=$window.Minimized}
                 }catch [ComponentModel.Win32Exception] {
                     if($_.Exception.GetBaseException().NativeErrorCode -ne 1400){throw}
                 }
@@ -262,7 +265,7 @@ function Get-PtModuleLifecycleState {
         }
     )
     $windows=@($observedWindows|Where-Object {$Profile.WindowClass -and $_.identity.className -ceq $Profile.WindowClass})
-    $visible=@($observedWindows|Where-Object visible)
+    $visible=@($observedWindows|Where-Object {$_.visible -and -not $_.cloaked})
     $events=@(foreach($rule in @($Profile.Events)){
         if($rule){[pscustomobject]@{Name=$rule.Name;Exists=Test-PtSharedEvent $rule.Name;WhenEnabled=$rule.WhenEnabled;WhenDisabled=$rule.WhenDisabled}}
     })
@@ -307,11 +310,7 @@ function Assert-PtLifecycleSnapshot {
 function Save-PtLifecycleSnapshot {
     param($Snapshot)
     Assert-PtLifecycleSnapshot $Snapshot
-    $temporary=Join-Path $Snapshot.Workspace "lifecycle-write-$([Guid]::NewGuid().ToString('N')).tmp"
-    try{
-        Write-PtReportText $temporary (ConvertTo-Json $Snapshot -Depth 20)
-        [IO.File]::Move($temporary,$Snapshot.ReceiptPath,$true)
-    }finally{if([IO.File]::Exists($temporary)){[IO.File]::Delete($temporary)}}
+    Write-PtAtomicText -Path $Snapshot.ReceiptPath -Content (ConvertTo-Json $Snapshot -Depth 20)
 }
 
 function Get-PtModuleLifecycleSnapshot {

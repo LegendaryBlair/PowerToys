@@ -1,4 +1,4 @@
-# Read live settings without denying the product's writer. No retries, defaults or mutations.
+# Read live settings without denying the product's writer, plus shared local file-safety primitives.
 
 function Read-PtSharedFileBytes {
     <#.SYNOPSIS
@@ -27,4 +27,66 @@ function Read-PtSharedFileText {
         $reader = [IO.StreamReader]::new($memory, [Text.UTF8Encoding]::new($false, $true), $true)
         try { $reader.ReadToEnd() } finally { $reader.Dispose() }
     } finally { $memory.Dispose() }
+}
+
+function Get-PtSha256Hex {
+    <#.SYNOPSIS Compute uppercase SHA-256 hex digest for a byte array or file path. #>
+    [CmdletBinding(DefaultParameterSetName='Bytes')]
+    param(
+        [Parameter(Mandatory,ParameterSetName='Bytes')][byte[]]$Bytes,
+        [Parameter(Mandatory,ParameterSetName='Path')][string]$Path
+    )
+    $data = if ($PSCmdlet.ParameterSetName -eq 'Path') { [IO.File]::ReadAllBytes($Path) } else { $Bytes }
+    [Convert]::ToHexString([Security.Cryptography.SHA256]::HashData($data))
+}
+
+function Assert-PtLocalSafePath {
+    <#.SYNOPSIS Reject UNC paths, non-canonical paths, and reparse points along the path hierarchy. #>
+    param([Parameter(Mandatory)][string]$Path)
+    $full = [IO.Path]::GetFullPath($Path)
+    if ($full.StartsWith('\\') -or $full -cne $Path) { throw "Paths must be absolute local canonical paths: $Path" }
+    for ($part = $full; $part; $part = [IO.Path]::GetDirectoryName($part)) {
+        if ((Test-Path -LiteralPath $part) -and
+            ((Get-Item -LiteralPath $part -Force -ErrorAction Stop).Attributes -band [IO.FileAttributes]::ReparsePoint)) {
+            throw "Reparse point path is not permitted: $part"
+        }
+    }
+}
+
+function Write-PtAtomicText {
+    <#.SYNOPSIS Atomically write UTF-8 (no BOM) text via a same-directory temp file and overwrite-move. #>
+    param([Parameter(Mandatory)][string]$Path, [Parameter(Mandatory)][AllowEmptyString()][string]$Content)
+    $dir = [IO.Path]::GetDirectoryName($Path)
+    if ($dir -and -not [IO.Directory]::Exists($dir)) { [IO.Directory]::CreateDirectory($dir) | Out-Null }
+    $tmp = "$Path.$([guid]::NewGuid().ToString('N')).tmp"
+    try {
+        [IO.File]::WriteAllText($tmp, $Content, [Text.UTF8Encoding]::new($false))
+        [IO.File]::Move($tmp, $Path, $true)
+    } finally {
+        if ([IO.File]::Exists($tmp)) { [IO.File]::Delete($tmp) }
+    }
+}
+
+function Get-PtSettings {
+    <#.SYNOPSIS Read master PowerToys settings.json (enabled flags, run_elevated, theme, language). #>
+    $f = "$env:LOCALAPPDATA\Microsoft\PowerToys\settings.json"
+    if (-not (Test-Path $f)) { return $null }
+    ConvertFrom-PtReportJson (Read-PtSharedFileText -Path $f)
+}
+
+function Get-PtModuleSettings {
+    <#.SYNOPSIS Read a module's settings.json under %LOCALAPPDATA%\Microsoft\PowerToys\<ModuleDir>. #>
+    param([Parameter(Mandatory)][string]$ModuleDir)
+    $f = "$env:LOCALAPPDATA\Microsoft\PowerToys\$ModuleDir\settings.json"
+    if (-not (Test-Path $f)) { return $null }
+    ConvertFrom-PtReportJson (Read-PtSharedFileText -Path $f)
+}
+
+function Get-PtRunnerLogTail {
+    <#.SYNOPSIS Tail the latest PowerToys runner-log_<date>.log for lines matching -Pattern. #>
+    param([string]$Pattern = '.*', [int]$TailLines = 50)
+    $log = Get-ChildItem "$env:LOCALAPPDATA\Microsoft\PowerToys\RunnerLogs" -Filter 'runner-log_*.log' -EA SilentlyContinue |
+           Sort-Object LastWriteTime -Descending | Select-Object -First 1
+    if (-not $log) { return @() }
+    Get-Content $log.FullName -Tail $TailLines -EA SilentlyContinue | Where-Object { $_ -match $Pattern }
 }

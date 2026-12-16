@@ -134,12 +134,12 @@ changes, not hostile concurrent namespace changes.
 ## Selected-file preservation
 
 When unrelated siblings are live (for example a borrowed Runner's open module-interface
-log), use `scripts\pt-file-set-snapshot.ps1` rather than weakening whole-directory sharing
+log), use `scripts\pt-directory-snapshot.ps1` rather than weakening whole-directory sharing
 checks or stopping that writer. It reuses this helper's path, link, cloud-file, hardlink
 and byte validation, but captures **only named direct-child files** in an existing root.
 
 ```powershell
-. "$skill\scripts\pt-file-set-snapshot.ps1"
+. "$skill\scripts\pt-directory-snapshot.ps1"
 $names = @('settings.json', 'profiles.json', 'monitor_state.json')
 $before = Get-PtFileSetSnapshot -Path $moduleRoot -FileNames $names -MaxBytes 1MB
 # Preserve $before privately before the selected user actions.

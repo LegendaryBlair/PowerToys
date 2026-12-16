@@ -124,11 +124,7 @@ function Get-PtShortcutEditor {
 function Save-PtShortcutSnapshot {
     param($Snapshot)
     Assert-PtShortcutSnapshot $Snapshot
-    $temporary=Join-Path $Snapshot.Workspace "shortcut-write-$([Guid]::NewGuid().ToString('N')).tmp"
-    try{
-        Write-PtReportText $temporary (ConvertTo-Json -InputObject $Snapshot -Depth 15)
-        [IO.File]::Move($temporary,$Snapshot.ReceiptPath,$true)
-    }finally{if([IO.File]::Exists($temporary)){[IO.File]::Delete($temporary)}}
+    Write-PtAtomicText -Path $Snapshot.ReceiptPath -Content (ConvertTo-Json -InputObject $Snapshot -Depth 15)
 }
 
 function Assert-PtShortcutSnapshot {
