@@ -1,7 +1,7 @@
 {
   "Schema": "PtAssertionInventory.v1",
-  "Revision": 5,
-  "SourceSha256": "3150570DB0EE77E232AFE0CB0EFA3269BC48C1C0E2897CE6E50C515F3259FC50",
+  "Revision": 6,
+  "SourceSha256": "0116C68BB097F289FDF1E4471DB62BDB870E8DC05C06D8AF54EA07B89EEBEE47",
   "Items": [
     {
       "Id": "SG-QUICK-ACCESS",
@@ -180,11 +180,11 @@
         },
         {
           "Id": "L89.routing",
-          "Description": "Held Win+1 brings the exact first-slot app foreground."
+          "Description": "Held Win+N (for the observed owned slot N in 1-10) brings the exact slot-N app foreground."
         },
         {
           "Id": "L89.retention",
-          "Description": "After releasing `1`, Windows is still held, indicators remain visible, and Start stays closed."
+          "Description": "After releasing slot N's digit, Windows is still held, indicators remain visible, and Start stays closed."
         },
         {
           "Id": "L89.release",

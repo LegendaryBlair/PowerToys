@@ -22,7 +22,7 @@ Every supplied module checklist has a reviewed, versioned Scenario A inventory:
 | PowerToys Settings | 5 | 25 | 50 |
 | Quick Accent | 5 | 18 | 56 |
 | Registry Preview | 8 | 13 | 28 |
-| Shortcut Guide | 5 | 17 | 90 |
+| Shortcut Guide | 6 | 17 | 90 |
 | Text Extractor | 4 | 15 | 41 |
 | Workspaces | 7 | 34 | 65 |
 | ZoomIt | 4 | 36 | 36 |

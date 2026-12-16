@@ -4,28 +4,30 @@ $ErrorActionPreference='Stop'
 $helpers=Split-Path $PSScriptRoot -Parent
 . "$helpers\pt-shortcut-guide-flow.ps1"
 . "$helpers\pt-shortcut-guide-taskbar.ps1"
+. "$helpers\pt-owned-fixtures.ps1"
 $inputs=@(
     @{Name='SKILL.md';Role='Skill';Path="$helpers\..\SKILL.md"}
     @{Name='acceptance.ps1';Role='Checklist';Path=$PSCommandPath}
-    foreach($name in 'pt-shortcut-guide-flow','pt-shortcut-guide-taskbar','pt-shortcut-guide','pt-module-lifecycle','pt-shortcut-recorder','pt-sendinput-chord','pt-foreground-guard','pt-desktop','pt-state-snapshot','pt-uia','pt-ui-observation','pt-verification-report','pt-verification-render'){
+    foreach($name in 'pt-shortcut-guide-flow','pt-shortcut-guide-taskbar','pt-shortcut-guide','pt-owned-fixtures','pt-module-lifecycle','pt-shortcut-recorder','pt-sendinput-chord','pt-foreground-guard','pt-desktop','pt-state-snapshot','pt-uia','pt-ui-observation','pt-verification-report','pt-verification-render'){
         @{Name="$name.ps1";Role='Helper';Path="$helpers\$name.ps1"}
     }
 )
 $items=@(
-    @{Id='Slots';Description='System Calculator occupies the first slot among at least three observed app slots'}
+    @{Id='Slots';Description='Owned routing target occupies an observed routable slot (1..10) among at least three app slots without dragging'}
     @{Id='NamedEvent';Description='Repeated named-event open, passive observation and UI close'}
     @{Id='Chord';Description='Repeated exact configured chord open and Escape close'}
-    @{Id='Win1';Description='Owned slot-one routing while SG indicators and Windows remain held'}
+    @{Id='WinN';Description='Owned slot-N routing while SG indicators and Windows remain held'}
 )
-if($RoutingOnly){$items=@($items|Where-Object {$_.Id -in 'Slots','Win1'})}
+if($RoutingOnly){$items=@($items|Where-Object {$_.Id -in 'Slots','WinN'})}
 foreach($item in $items){
     $item.Admin='NO';$item.Clarity='CLEAR';$item.UserVisible=$true
     $item.Assertions=@(@{Id='contract';Description=$item.Description})
 }
-$run=New-PtVerificationRun -Workspace $Workspace -Module 'H08-H11 composed SG/taskbar acceptance' `
-    -Bits "Installed PowerToys $((Get-Process PowerToys).FileVersion); system Calculator fixture, no pin or registry writes" `
+$run=New-PtVerificationRun -Workspace $Workspace -Module 'Composed SG/taskbar Win+N acceptance' `
+    -Bits "Installed PowerToys $((Get-Process PowerToys).FileVersion); owned Notepad fixture, no taskbar drag or pin/registry writes" `
     -Scenario InfrastructureAcceptance -Inputs $inputs -Items $items
-$fixture=$null;$failures=[Collections.Generic.List[string]]::new();$rootFailure=$null
+$notepad=$null;$originForeground=$null;$baselineTaskbar=$null;$ownedSlot=$null
+$failures=[Collections.Generic.List[string]]::new();$rootFailure=$null
 function Require([bool]$Value,[string]$Message){if(-not $Value){throw $Message}}
 function CaptureProof($Attempt,[string]$Name,$Data,[string]$Description){
     $path=New-PtVerificationArtifactPath $Attempt "$Name.json"
@@ -36,8 +38,8 @@ function CheckCase([string]$Id,[scriptblock]$Action,[object[]]$Arguments){
     try{
         $case=Invoke-PtVerificationCase -Run $run -ItemId $Id -Name $Id `
             -Command "Execute the supplied $Id contract with owned fixtures and explicit observations" -Action $Action -ArgumentList $Arguments
-        if($Id -eq 'Win1'){
-            @{ItemId=$Id;AttemptId=$case.Attempt.Id;Evidence=@($case.Output);Reason='Native routing/key checks completed; review held screenshots because UIA may lose indicator content after foreground changes.'}|
+        if($Id -eq 'WinN'){
+            @{ItemId=$Id;AttemptId=$case.Attempt.Id;Evidence=@($case.Output);Reason='Native routing/key checks completed; review held screenshots for indicator content.'}|
                 ConvertTo-Json -Depth 20|Set-Content "$Workspace\pending-visual-review.json"
             return
         }
@@ -58,31 +60,39 @@ function CheckCase([string]$Id,[scriptblock]$Action,[object[]]$Arguments){
     }
 }
 try{
-    $preflight=Invoke-PtVerificationCase -Run $run -Context Preflight -Name 'Create explicitly owned fixtures' `
-        -Command 'Capture baseline and open one system Calculator window' -ArgumentList @($Workspace) -Action {
+    $preflight=Invoke-PtVerificationCase -Run $run -Context Preflight -Name 'Capture baseline and create owned Notepad fixture' `
+        -Command 'Capture taskbar baseline, original foreground, and launch owned Notepad target' -ArgumentList @($Workspace) -Action {
             param($attempt,$work)
-            New-PtTaskbarFixture -Workspace $work
+            $fg=Get-PtWindowIdentity (Get-PtForegroundWindow).Hwnd
+            $tb=Get-PtShortcutGuideTaskbarSnapshot
+            $np=New-PtNotepadFixture -Workspace $work
+            Force-PtForeground -Hwnd $fg.hwnd|Out-Null
+            [pscustomobject]@{Foreground=$fg;Taskbar=$tb;Notepad=$np}
         }
-    $fixture=$preflight.Output[0]
+    $originForeground=$preflight.Output[0].Foreground
+    $baselineTaskbar=$preflight.Output[0].Taskbar
+    $notepad=$preflight.Output[0].Notepad
+
     CheckCase Slots {
-        param($attempt,$owned)
-        $moves=@(Move-PtTaskbarFixtureToSlot -Fixture $owned -Slot 1 -DragMethod Native)
+        param($attempt)
         $slots=Get-PtTaskbarSlots
-        Require ($slots.Apps.Count -ge 3 -and $slots.Apps[0].AppId -ceq $owned.Apps[0].AppId) 'Calculator must be first among at least three identified app slots'
-        $proof=CaptureProof $attempt slots @{Moves=$moves;Slots=$slots} 'Fresh observed slot/AppID mapping; foreign relative order retained'
+        $slot=Find-PtTaskbarSlot -Slots $slots -AppIdPattern 'Notepad'
+        Require ($slots.Apps.Count -ge 3) 'At least three identified app slots are required'
+        $script:ownedSlot=$slot
+        $proof=CaptureProof $attempt slots @{Slot=$slot;Slots=$slots} 'Observed natural slot/AppID mapping without dragging'
         $image=New-PtVerificationArtifactPath $attempt taskbar-slots.png
         Save-PtPassiveScreenshot -Path $image|Out-Null
-        $photo=Add-PtVerificationArtifact $attempt $image Screenshot 'System Calculator first-slot taskbar window'
+        $photo=Add-PtVerificationArtifact $attempt $image Screenshot 'Primary taskbar with owned Notepad slot'
         @($proof,$photo)
-    } @($fixture)
+    } @()
+
     foreach($entry in $(if(-not $RoutingOnly){@('NamedEvent','Chord')})){
         CheckCase $entry {
-            param($attempt,$owned,$entryPath,$work)
+            param($attempt,$fg,$entryPath,$work)
             $proofs=[Collections.Generic.List[object]]::new()
             for($cycle=1;$cycle -le 3;$cycle++){
                 $close=if($entryPath -eq 'Chord'){'Escape'}else{'CloseButton'}
-                $foreground=(Read-PtTaskbarFixture $owned).Marker.Desktop.foreground
-                $result=Invoke-PtShortcutGuideCycle -ForegroundTarget $foreground -Workspace $work -Entry $entryPath -CloseRoute $close `
+                $result=Invoke-PtShortcutGuideCycle -ForegroundTarget $fg -Workspace $work -Entry $entryPath -CloseRoute $close `
                     -ArgumentList @($proofs,$cycle) -Action {
                         param($session,$evidence,$number)
                         $active=Get-PtActiveVerificationAttempt
@@ -94,75 +104,73 @@ try{
                 $proofs.Add((CaptureProof $attempt "cycle-$cycle" $result 'Actual explicit entry/observation/close flow'))
             }
             $proofs.ToArray()
-        } @($fixture,$entry,$Workspace)
+        } @($originForeground,$entry,$Workspace)
     }
-    if($fixture.Phase -ne 'Ready'){
-        Invoke-PtVerificationCase -Run $run -ItemId Win1 -Name 'Routing prerequisite not established' `
-            -Command 'Record the failed slot setup without pressing Windows or a taskbar digit' -ArgumentList @($fixture.Phase,$fixture.LastOperation) -Action {
-                param($attempt,$phase,$operation)
-                $proof=CaptureProof $attempt setup-incomplete @{Phase=$phase;Operation=$operation} 'Original slot-setup failure'
-                Add-PtVerificationAssertion $attempt contract BLOCKED BLK-INCOMPLETE `
-                    'Slot setup did not complete safely; held routing was not attempted.' -Evidence @($proof)
+
+    if(-not $ownedSlot){
+        Invoke-PtVerificationCase -Run $run -ItemId WinN -Name 'Routing prerequisite not established' -RecordOnly `
+            -Command 'Record missing slot without pressing Windows or a taskbar digit' -Action {
+                param($attempt)
+                Add-PtVerificationAssertion $attempt contract BLOCKED BLK-INCOMPLETE 'Owned slot was not established; held routing was not attempted.'
             }|Out-Null
-        Complete-PtVerificationItem $run Win1 -Reason 'Held routing requires a ready fixture with verified slot mapping'
-        $failures.Add('Win1: slot setup incomplete; no held routing attempted')
+        Complete-PtVerificationItem $run WinN -Reason 'Held routing requires an observed owned slot'
+        $failures.Add('WinN: slot not established; no held routing attempted')
     }else{
-    CheckCase Win1 {
-        param($attempt,$owned,$work)
-        $proofs=[Collections.Generic.List[object]]::new()
-        foreach($key in 91,92,91){
-            $foreground=(Read-PtTaskbarFixture $owned).Marker.Desktop.foreground
-            $held=Invoke-PtShortcutGuideHold -ForegroundTarget $foreground -Workspace $work -Mode Indicators -WindowsKey $key `
-                -ArgumentList @($owned,$key,$proofs) -Action {
-                    param($session,$taskbar,$virtualKey,$evidence)
-                    $before=Get-PtShortcutGuidePresentation $session.GuideTarget
-                    Require ($before.Kind -eq 'Indicators') 'Indicator-only state was not observed before routing'
-                    $routed=Invoke-PtTaskbarSlot -Fixture $taskbar -Slot 1 -WhileWindowsHeld -WindowsKey $virtualKey `
-                        -AllowedForegroundTarget $session.GuideTarget
-                    $after=Get-PtShortcutGuidePresentation $session.GuideTarget
-                    $active=Get-PtActiveVerificationAttempt
-                    $routingState=@{
-                        Before=$before;Routing=$routed;After=$after
-                        WinDown=(([PtChord]::GetAsyncKeyState($virtualKey) -band 0x8000) -ne 0)
+        CheckCase WinN {
+            param($attempt,$fg,$target,$slot,$work)
+            $proofs=[Collections.Generic.List[object]]::new()
+            foreach($key in 91,92,91){
+                Force-PtForeground -Hwnd $fg.hwnd|Out-Null
+                $held=Invoke-PtShortcutGuideHold -ForegroundTarget $fg -Workspace $work -Mode Indicators -WindowsKey $key `
+                    -ArgumentList @($target,$slot,$key,$proofs) -Action {
+                        param($session,$targetId,$slotInfo,$virtualKey,$evidence)
+                        $before=Get-PtShortcutGuidePresentation $session.GuideTarget
+                        Require ($before.Kind -eq 'Indicators') 'Indicator-only state was not observed before routing'
+                        $routed=Invoke-PtTaskbarSlot -Slot $slotInfo.Slot -TargetIdentity $targetId -ExpectedAppId $slotInfo.AppId `
+                            -WhileWindowsHeld -WindowsKey $virtualKey -AllowedForegroundTarget $session.GuideTarget
+                        $after=Get-PtShortcutGuidePresentation $session.GuideTarget
+                        $active=Get-PtActiveVerificationAttempt
+                        $routingState=@{
+                            Before=$before;Routing=$routed;After=$after
+                            WinDown=(([PtChord]::GetAsyncKeyState($virtualKey) -band 0x8000) -ne 0)
+                        }
+                        $nativeRouteProof=CaptureProof $active "routing-state-$($evidence.Count)" $routingState `
+                            'Immediate post-routing observation retained before judging indicator lifetime'
+                        $evidence.Add($nativeRouteProof)
+                        if(-not $after.Visible -and $routingState.WinDown -and $routed.WindowsHeldAfter -and
+                            $after.ForegroundHwnd -eq $routed.Target.hwnd){
+                            $failure=[InvalidOperationException]::new("Win+$($slotInfo.Slot) routing succeeded with Windows still held, but SG indicators became hidden before Windows release.")
+                            $failure.Data['PtSgIndicatorRetentionEvidence']=$nativeRouteProof
+                            throw $failure
+                        }
+                        Require $after.Visible 'SG host became hidden before Windows release'
+                        Require ([PtDesktop]::GetForegroundWindow().ToInt64() -eq $targetId.hwnd) "Win+$($slotInfo.Slot) did not route to the exact owned window"
+                        Require (([PtChord]::GetAsyncKeyState($virtualKey) -band 0x8000) -ne 0) 'The outer Windows hold was released by routing'
+                        $image=New-PtVerificationArtifactPath $active "held-win$($slotInfo.Slot).png"
+                        Save-PtPassiveScreenshot -Path $image|Out-Null
+                        $evidence.Add((Add-PtVerificationArtifact $active $image Screenshot 'Post-routing capture while Windows is held; visual review required'))
+                        [pscustomobject]@{Before=$before;Routing=$routed;After=$after;WindowsKey=$virtualKey
+                            IndicatorContentVerifiedByUia=($after.Kind -eq 'Indicators');VisualReviewRequired=$true}
                     }
-                    $nativeRouteProof=CaptureProof $active "routing-state-$($evidence.Count)" $routingState `
-                        'Immediate post-routing observation retained before judging indicator lifetime'
-                    $evidence.Add($nativeRouteProof)
-                    if(-not $after.Visible -and $routingState.WinDown -and $routed.WindowsHeldAfter -and
-                        $after.ForegroundHwnd -eq $routed.Target.hwnd){
-                        $failure=[InvalidOperationException]::new('Calculator routing succeeded with Windows still held, but SG indicators became hidden before Windows release.')
-                        $failure.Data['PtSgIndicatorRetentionEvidence']=$nativeRouteProof
-                        throw $failure
-                    }
-                    Require $after.Visible 'SG host became hidden before Windows release'
-                    Require ([PtDesktop]::GetForegroundWindow().ToInt64() -eq $taskbar.Apps[0].Identity.hwnd) 'Win+1 did not route to the exact owned first window'
-                    Require (([PtChord]::GetAsyncKeyState($virtualKey) -band 0x8000) -ne 0) 'The outer Windows hold was released by routing'
-                    $active=Get-PtActiveVerificationAttempt
-                    $image=New-PtVerificationArtifactPath $active held-win1.png
-                    Save-PtPassiveScreenshot -Path $image|Out-Null
-                    $evidence.Add((Add-PtVerificationArtifact $active $image Screenshot 'Post-routing capture while Windows is held; indicator content requires visual review'))
-                    [pscustomobject]@{Before=$before;Routing=$routed;After=$after;WindowsKey=$virtualKey
-                        IndicatorContentVerifiedByUia=($after.Kind -eq 'Indicators');VisualReviewRequired=$true}
-                }
-            Require ($held.AfterRelease.Kind -eq 'Hidden') 'Indicators remained after release'
-            Require ([PtDesktop]::GetForegroundWindow().ToInt64() -eq $owned.Apps[0].Identity.hwnd) 'Foreground routing was replaced after release'
-            $proofs.Add((CaptureProof $attempt "win1-$($proofs.Count)" $held 'While-held routing and after-release native observations'))
-        }
-        $proofs.ToArray()
-    } @($fixture,$Workspace)
+                Require ($held.AfterRelease.Kind -eq 'Hidden') 'Indicators remained after release'
+                Require ([PtDesktop]::GetForegroundWindow().ToInt64() -eq $target.hwnd) 'Foreground routing was replaced after release'
+                $proofs.Add((CaptureProof $attempt "win$($slot.Slot)-$($proofs.Count)" $held 'While-held routing and after-release native observations'))
+            }
+            $proofs.ToArray()
+        } @($originForeground,$notepad.Identity,$ownedSlot,$Workspace)
     }
 }catch{$rootFailure=$_;throw}
 finally{
-    if($fixture){
-        try{Invoke-PtVerificationCase -Run $run -Context Cleanup -Name 'Remove only owned taskbar fixtures' `
-            -Command 'Close tracked owned windows and compare the original taskbar, pin files and desktop' -ArgumentList @($fixture) -Action {
-                param($attempt,$owned)
-                $result=Remove-PtTaskbarFixture -Fixture $owned
-                Require ($result.Closed -and $result.DesktopRestored -and $result.TaskbarCompared) 'Fixture cleanup result does not prove its declared comparisons'
+    if($notepad){
+        try{Invoke-PtVerificationCase -Run $run -Context Cleanup -Name 'Remove owned Notepad and verify taskbar untouched' `
+            -Command 'Close owned Notepad fixture and verify taskbar baseline unchanged' -ArgumentList @($notepad,$baselineTaskbar) -Action {
+                param($attempt,$np,$tbBefore)
+                $removed=Remove-PtNotepadFixture -Fixture $np
+                $tbCompared=Assert-PtShortcutGuideTaskbarRestored -Snapshot $tbBefore
                 $path=New-PtVerificationArtifactPath $attempt fixture-restoration.json
-                $result|ConvertTo-Json -Depth 20|Set-Content $path
-                $proof=Add-PtVerificationArtifact $attempt $path Restoration 'H11 paired fixture cleanup result'
-                Add-PtVerificationRestoration $attempt PASS 'Owned fixture windows closed; original taskbar/pins and captured desktop comparison succeeded.' -Evidence @($proof)
+                @{Notepad=$removed;Taskbar=$tbCompared}|ConvertTo-Json -Depth 20|Set-Content $path
+                $proof=Add-PtVerificationArtifact $attempt $path Restoration 'Owned Notepad closed and taskbar verified unchanged'
+                Add-PtVerificationRestoration $attempt PASS 'Owned Notepad closed; taskbar order and pins unchanged.' -Evidence @($proof)
             }|Out-Null}catch{
                 if($rootFailure){$rootFailure.Exception.Data['FixtureCleanupFailure']=$_.Exception.Message}
                 else{throw}
@@ -171,5 +179,5 @@ finally{
     Set-PtActiveVerificationAttempt -Attempt $null
     $failures.ToArray()|ConvertTo-Json|Set-Content "$Workspace\failures.json"
 }
-if($failures.Count){"PARTIAL: $($failures -join '; ')"}else{"Native contracts completed; held screenshots require explicit visual review before Win1 verdict."}
+if($failures.Count){"PARTIAL: $($failures -join '; ')"}else{"Native contracts completed; held screenshots require explicit visual review before WinN verdict."}
 "Caller-owned Settings/config/whole-task desktop cleanup remains before finalization: $Workspace"

@@ -482,11 +482,6 @@ function Register-PtFixtureWindowOwnership {
             if($fixture.Identity.hwnd -in $fixture.BaselineHwnds){throw 'Explorer receipt reused a baseline window.'}
             $fixture.Identity
         }
-        'Taskbar' {
-            $validated=Read-PtTaskbarFixture -ReceiptPath $ReceiptPath
-            if($validated.Fixture.Version -ne 2 -or $validated.Fixture.Apps.Count -ne 1){throw 'Unsupported taskbar receipt.'}
-            $validated.Fixture.Apps[0].Identity
-        }
         default {throw 'Unknown fixture ownership receipt.'}
     }
     if((ConvertTo-Json $target -Compress) -cne (ConvertTo-Json $Identity -Compress)){throw 'Fixture receipt does not own this identity.'}
@@ -498,7 +493,7 @@ function Register-PtFixtureWindowOwnership {
         }
         return
     }
-    $scope=if($fixture.Kind -in 'Explorer','Taskbar'){'Window'}else{'Process'}
+    $scope=if($fixture.Kind -eq 'Explorer'){'Window'}else{'Process'}
     Register-PtOwnedWindowRecord $session $Identity 'Case' (Get-PtReportHash ([IO.File]::ReadAllBytes($ReceiptPath))) $scope|Out-Null
 }
 
