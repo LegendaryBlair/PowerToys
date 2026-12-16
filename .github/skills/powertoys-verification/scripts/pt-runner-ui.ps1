@@ -104,7 +104,7 @@ function Invoke-PtRunnerOverflowDismissClick {
         $_.Current.Name.StartsWith($ClosedButtonName,[StringComparison]::Ordinal)
     })
     $button=Select-PtUniqueUiElement -Elements $buttons -Description 'owned overflow control'
-    if($button.Current.Name -ceq $ClosedButtonName){return [pscustomobject]@{Pressed=$false;Reason='Shell already reports the closed state'}}
+    if(-not @(Get-PtRunnerTrayOverflow|Where-Object Hwnd -EQ $Overflow.hwnd).Count){return [pscustomobject]@{Pressed=$false;Reason='Popup already closed before pointer move'}}
     $rect=$button.Current.BoundingRectangle
     if($button.Current.IsOffscreen -or -not $button.Current.IsEnabled -or $rect.Width -le 0 -or $rect.Height -le 0){
         throw 'Overflow dismissal control is not usable.'
@@ -115,7 +115,7 @@ function Invoke-PtRunnerOverflowDismissClick {
     Wait-PtCondition -Description 'pointer on the actual overflow control' -TimeoutSeconds 2 -PollMilliseconds 25 -Probe {
         $point=Get-PtTaskbarPointer;$point.X -eq $x -and $point.Y -eq $y
     }|Out-Null
-    if(-not @(Get-PtRunnerTrayOverflow|Where-Object Hwnd -EQ $Overflow.hwnd).Count -or $button.Current.Name -ceq $ClosedButtonName){
+    if(-not @(Get-PtRunnerTrayOverflow|Where-Object Hwnd -EQ $Overflow.hwnd).Count){
         return [pscustomobject]@{Pressed=$false;Reason='Popup closed before the pointer action'}
     }
     Assert-PtWindowIdentity $Taskbar
@@ -128,7 +128,7 @@ function Invoke-PtRunnerOverflowDismissClick {
     $pressed=$false
     try{
         if([PtTaskbarNative]::LeftButtonDown() -or [PtTaskbarNative]::RightButtonDown()){throw 'Mouse button state changed before dismissal.'}
-        if(-not @(Get-PtRunnerTrayOverflow|Where-Object Hwnd -EQ $Overflow.hwnd).Count -or $button.Current.Name -ceq $ClosedButtonName){
+        if(-not @(Get-PtRunnerTrayOverflow|Where-Object Hwnd -EQ $Overflow.hwnd).Count){
             return [pscustomobject]@{Pressed=$false;Reason='Popup closed before button-down'}
         }
         if((Send-PtTaskbarMouse -Kind Down) -ne 1){throw 'Dismissal button-down was not accepted.'}

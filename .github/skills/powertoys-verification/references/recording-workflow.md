@@ -27,6 +27,10 @@ Define the module-specific callbacks and plans before calling the
 [run template](../templates/verification-run.ps1). **Preflight is read-only**: record the
 session diagnostic, elevation, target identity and input readiness. Prepare fixtures and
 perform any authorized launch in `Cases` **after** preserving the affected state.
+Before running a new or edited driver `.ps1` against the live desktop, run the fast AST pre-check
+(`pwsh -NoProfile -Command ". '$skill\scripts\pt-driver-lint.ps1'; Test-PtDriverScript -Path '<driver.ps1>' -ThrowOnError"`)
+and use `Get-PtHelperSignatures -Pattern '<keyword>'` whenever you need exact helper parameters or
+return-object property names without reading raw `.ps1` sources.
 If the run touches borrowed Settings, clipboard, windows or providers, declare ownership,
 cleanup dependencies and actual baseline comparisons in the [resource plan](session-safety.md).
 

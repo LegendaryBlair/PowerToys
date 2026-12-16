@@ -21,7 +21,7 @@ defines functions; it does not probe the desktop, launch PowerToys or create a r
 | `Reject-PtVerificationArtifact -Attempt -Path -Reason` | Closes an unused reservation after its producer stops. `-RemoveFile` applies only to that exact unused file. Cannot remove registered evidence, hide a driver error or undo a verdict. |
 | `Add-PtVerificationObservation -Attempt -AssertionId -Actual [-Evidence] [-Detail]` | Appends raw facts without assigning a verdict; returns the observation sequence. Optional `-MediaRanges` map evidence to video intervals. |
 | `Add-PtVerificationAssertion -Attempt -AssertionId -Verdict -Category -Reason` | Assigns a reviewed judgment. Supply `-Evidence` or `-ObservationSequence` from this assertion and attempt; the latter inherits its evidence and ranges. |
-| `Add-PtVerificationDispositions -Run -ItemId -Dispositions [-EvidencePaths]` | Records a batch of concrete `BLOCKED`, `SKIPPED` or `NOT-OBSERVED` outcomes. Rejects duplicate/unknown IDs, PASS/FAIL, or replacing existing observations. |
+| `Add-PtVerificationDispositions -Run -ItemId -Dispositions [-EvidencePaths]` | Records a batch of concrete `BLOCKED`, `SKIPPED` or `NOT-OBSERVED` outcomes. Each row in `-Dispositions` uses `@{ Id; Verdict; Category; Reason }` (note `Id`, not `AssertionId`). Rejects duplicate/unknown IDs, PASS/FAIL, or replacing existing observations. |
 | `Get-PtVerificationReview -Run [-ItemId] [-MaxTextCharacters]` | Incremental, **not integrity-validated**. Only dirty cases are reprojected. Returns bounded text previews (512 characters by default), truncation flags, observation sequences and evidence counts. |
 | `Get-PtVerificationAttempt -Run -AttemptId` | Retrieves a **stopped** handle for post-capture judgment; it cannot execute steps. Do not serialize/reconstruct handles. |
 | `Complete-PtVerificationItem -Run -ItemId -Reason [-Caveats]` / `Reopen-PtVerificationItem -Run -ItemId -Reason` | Record explicit closeout, or reopen just the affected item in an unsealed run. Neither changes assertion history. |
@@ -101,6 +101,7 @@ Quick signature index for the most frequently called non-recorder helpers (so dr
 | `pt-state-snapshot.ps1` | `Get-PtDesktopSnapshot [-WindowHwnd]` / `Restore-PtDesktopSnapshot -Snapshot` · `Get-PtFileSnapshot -Path` / `Restore-PtFileSnapshot -Snapshot [-ExpectedState]` · `Get-PtRegistrySnapshot -SubKey -ValueNames` / `Restore-PtRegistrySnapshot` · `Get-PtWindowIdentity -Hwnd` / `Assert-PtWindowIdentity` |
 | `pt-cleanup-plan.ps1` | `Invoke-PtCleanupPlan -Attempt -Plan` (array of `@{ Id; Phase; DependsOn; Action; Verify }`) |
 | `pt-agent-statistics.ps1` | `Add-PtAgentExecutionStatistics -Attempt -SessionLogPath -SessionId -ExecutionSegments @(@{StartUtc;EndUtc}) [-EntryToolCallId] [-CaseByToolCallId]` · `Get-PtAgentExecutionStatistics` |
+| `pt-driver-lint.ps1` | `Get-PtHelperSignatures [-Pattern] [-ScriptPattern]` (AST lookup of exact params + return keys across any `pt-*.ps1`, ~0.3s) · `Test-PtDriverScript -Path <driver.ps1> [-ThrowOnError]` (pre-run static linter) |
 
 ## On-disk contract
 

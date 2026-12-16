@@ -79,6 +79,10 @@ bits as part of updating this automation dependency.
 - Review 3-5 related items at a time, before broad state changes. Record raw data first, inspect
   capture quality and exact saved values (including every shortcut modifier), then commit judgments.
   Use `Get-PtVerificationReview`, not repeated full evidence validation, to locate pending reviews.
+- Lint every new or edited run-local driver `.ps1` with
+  `pwsh -NoProfile -Command ". '$skill\scripts\pt-driver-lint.ps1'; Test-PtDriverScript -Path '<driver.ps1>' -ThrowOnError"`
+  before launching it against live PowerToys UI (~0.3s, catches syntax errors, unknown `*-Pt*`
+  commands, and invalid `-ParamName` typos before mutating desktop state).
 - Use `Invoke-PtVerificationCase` / `Invoke-PtVerificationStep` with `try { ... } finally { ... }`
   for recorded execution and cleanup. Do not use failure counters or an unrelated recording error
   to mark other cases unavailable; no automatic retry is added. Keep per-call timeouts,
