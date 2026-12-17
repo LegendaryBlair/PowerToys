@@ -290,6 +290,9 @@ function Invoke-PtRunnerShellLaunch {
 
 function Get-PtRunnerRestartState {
     param()
+    foreach($dep in @(@{N='Get-PtLifecycleRunner';F='pt-module-lifecycle'},@{N='Test-ProcessElevated';F='pt-admin-probe'})){
+        if(-not (Get-Command $dep.N -ErrorAction Ignore)){. "$PSScriptRoot\$($dep.F).ps1"}
+    }
     $runner=Get-PtLifecycleRunner
     $elevated=Test-ProcessElevated -ProcessId $runner.processId
     if($elevated -isnot [bool]){throw 'Cannot establish Runner elevation before restart.'}

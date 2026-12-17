@@ -31,6 +31,9 @@ bits as part of updating this automation dependency.
    non-elevated Windows shortcut is expected setup unless there is a concrete conflict.
    Record the initial state, preserve affected resources before launch, and verify in cleanup
    that Runner is stopped again. If it was already running, leave it running.
+   Check `pt-session-diagnose.ps1`'s **PowerToys process isolation** output for any orphaned or
+   out-of-install `PowerToys*.exe` processes (e.g., an old local Debug build) competing on
+   `%LOCALAPPDATA%\Microsoft\PowerToys\settings.json` before capturing baselines or mutating state.
 
 3. **Target module is available and ready.** Check the appropriate executable/DLL/package and its
    actual host against BITS. Existing settings are read-only configuration evidence, not proof of

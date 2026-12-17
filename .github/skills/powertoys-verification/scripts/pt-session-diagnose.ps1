@@ -102,6 +102,39 @@ public static class PtDiagDpi {
     Write-Host "  Display/DPI probe unavailable: $($_.Exception.Message)" -ForegroundColor Yellow
 }
 
+Write-Host "`n--- PowerToys process isolation ---" -ForegroundColor Cyan
+try {
+    $ptProcs = @(Get-Process -ErrorAction SilentlyContinue | Where-Object {
+        ($_.ProcessName -eq 'PowerToys' -or $_.ProcessName -like 'PowerToys.*') -and $_.SessionId -eq $me.SessionId
+    })
+    $runners = @($ptProcs | Where-Object { $_.ProcessName -eq 'PowerToys' })
+    if ($runners.Count -eq 0) {
+        "  PowerToys Runner               = not running in session $($me.SessionId)"
+    } else {
+        $runnerPath = try { $runners[0].MainModule.FileName } catch { $null }
+        $runnerDir = if ($runnerPath) { [IO.Path]::GetDirectoryName($runnerPath).TrimEnd('\') + '\' } else { $null }
+        "  PowerToys Runner               = PID $($runners[0].Id) ($runnerPath)"
+        if ($runners.Count -gt 1) {
+            Write-Host "  WARN - Multiple PowerToys Runner processes detected in session $($me.SessionId): $(($runners.Id) -join ', ')" -ForegroundColor Yellow
+        }
+        $foreign = @()
+        foreach ($p in $ptProcs) {
+            $pp = try { $p.MainModule.FileName } catch { $null }
+            if ($runnerDir -and $pp -and -not $pp.StartsWith($runnerDir, [StringComparison]::OrdinalIgnoreCase)) {
+                $foreign += "PID $($p.Id) ($($p.ProcessName): $pp)"
+            }
+        }
+        if ($foreign.Count -gt 0) {
+            Write-Host "  WARN - Out-of-install PowerToys process(es) detected (can compete on settings.json in a rewrite loop!):" -ForegroundColor Yellow
+            foreach ($line in $foreign) { Write-Host "    $line" -ForegroundColor Yellow }
+        } else {
+            "  Out-of-install PT processes    = 0 (all $($ptProcs.Count) processes match Runner dir)"
+        }
+    }
+} catch {
+    Write-Host "  PowerToys process probe unavailable: $($_.Exception.Message)" -ForegroundColor Yellow
+}
+
 Write-Host "`n--- Verdict ---" -ForegroundColor Cyan
 $consoleSession = ($exps | Select-Object -First 1).SessionId
 if ($me.SessionId -eq $consoleSession -and $fg -ne 0 -and $shellOk) {
