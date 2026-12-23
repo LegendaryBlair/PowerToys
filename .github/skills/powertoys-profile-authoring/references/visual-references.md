@@ -16,7 +16,7 @@ An approved image is not a prerequisite for testing an unambiguous claim.
 | Persistence | Compare saved values and behavior on the required ordinary reopen or restart path | The edit control still displays the value |
 
 For Scenario A, collect the evidence the assertion needs, not a screenshot quota.
-For Scenario B, use the pinned engine's `references\visual-evidence.md`: freeze the
+For Scenario B, use the pinned engine's `references\guides\visual-evidence.md`: freeze the
 video plan, review actual recordings for visual claims and retain time ranges.
 Document genuine exemptions or capture blockers. Screenshots and old clips cannot
 replace required current video.

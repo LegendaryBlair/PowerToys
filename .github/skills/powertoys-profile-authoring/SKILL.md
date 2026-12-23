@@ -73,7 +73,7 @@ actual execution, profile acceptance and product sign-off remain separate; no PA
 4. [Module profile format](references/module-profile-format.md): the normative section order, exact table
    schemas, content boundaries and Author review gate. Read before profile generation and each revision.
 5. After Step 0, read the candidate's `powertoys-verification\SKILL.md`, `references\scenarios\index.md`,
-   matching scenario, `references\modules\README.md` and `references\release-checklist\index.md`.
+   matching scenario, `references\README.md` and `references\release-checklist\index.md`.
    Resolve all these under the candidate worktree, not the directory hosting this authoring skill.
 6. [Visual evidence](references/visual-references.md) before planning screenshots or video.
 7. [Round completion and stopping conditions](references/stopping-policy.md): required R0/R1 scope and
