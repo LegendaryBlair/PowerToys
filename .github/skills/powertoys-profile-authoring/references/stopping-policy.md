@@ -1,6 +1,6 @@
 # Round completion and stopping conditions
 
-The initial workflow requires the R0/R1 coverage contract and exits after R1 by default. Diagnostic/repair
+Full authoring requires the R0/R1 coverage contract and exits after R1 by default. Diagnostic/repair
 limits below are approved defaults, overridable by an explicit task instruction within runtime permissions.
 R2 and later work require explicit authorization. Do not invent PASS/non-BLOCKED quotas, extra rounds or
 larger allowances. Ending a run, meeting its completion gate and accepting a profile are separate decisions.
@@ -17,6 +17,11 @@ A profile can be useful while exposing a real product FAIL. Repeated BLOCKED out
 screenshot or two agents agreeing do not establish material quality.
 
 ## Required round coverage
+
+For **focused maintenance** of existing materials, select the affected IDs and justified
+neighbors up front. Confirm the change once, verify restoration, archive and exit with
+the actual tested scope. This is not a full R1 or permission to start a follow-up loop.
+For a documentation-only request, check the materials without operating the desktop.
 
 | Round | Scope | Completion boundary |
 |---|---|---|
@@ -55,7 +60,7 @@ complete. Keep the remaining work explicit. Follow the
 
 ## Finite exit policy
 
-- **R1:** finish the full inventory pass, restore, archive and return by default. Remaining FAIL/BLOCKED
+- **R1:** finish the full inventory pass, restore, archive and return by default. Remaining FAIL/BLOCKED/SKIPPED
   findings do not authorize another repair round. Report whether coverage met the gate or remains incomplete.
 - **R2:** authorization may be given in advance or as a later request. Record the chosen root causes, affected
   IDs, neighboring regressions and repair allowance before work. Make bounded repairs, then one targeted
@@ -108,8 +113,8 @@ authoring gap, not an external-environment exemption or evidence that the underl
 
 Reserve cleanup separately. Reaching a root limit stops further diagnosis/repair for that root, not
 planned restoration or independent normal coverage. Execute the planned bounded cleanup; if it fails,
-stop other mutations, preserve recovery evidence
-and necessary backup owners, and report/escalate the unresolved state. Do not hide cleanup failures, destroy
+stop dependent mutations, finish independent cleanup and preserve recovery evidence,
+the original baseline and necessary backup owners. Report the unresolved state. Do not hide cleanup failures, destroy
 the only recovery copy or launch unbounded speculative recovery experiments.
 
 ## Repair before repeating
@@ -128,7 +133,7 @@ question; do not count it as confirmation of repaired coverage.
 ## Candidate policies
 
 These choices may refine acceptance or explicitly authorize later work. They do not replace the required
-first full R1, default exit or repair limits without an explicit user decision.
+first R1 for full authoring, default exit or repair limits without an explicit user decision.
 
 | Option | Candidate acceptance/stop rule | Strength | Failure mode to guard against |
 |---|---|---|---|
@@ -147,7 +152,7 @@ Consider a **hybrid**, subject to user selection:
 - Trustworthy evidence and verified restoration for that scope.
 - No unresolved infrastructure flaw that invalidates those observations.
 - Independent confirmation only if the user explicitly selects that additional evidence.
-- Human review of ambiguous expectations, visual-reference acceptance and final supported scope.
+- Human review of ambiguous expectations and final supported scope.
 - A separately approved investment cap and an escalation point for unexplained/no-progress iterations.
 
 This recommendation does not set `k`, supersede the approved repair limits or require all-green product outcomes.
@@ -158,7 +163,7 @@ Fix or explicitly stratify material revision, product artifact, assertion select
 environment dimensions. Compare behavior/observations and explained result categories, not HWNDs, timestamps,
 raw file ordering or screenshot hashes that legitimately vary.
 
-Changing checklist expectations, helpers, profile or accepted visual references starts a new candidate.
+Changing checklist expectations, helpers or the profile starts a new candidate.
 A build/environment change also changes comparability. Do not combine different revisions into an unexplained
 stability streak. An assisted diagnosis does not count as an independent confirmation.
 
@@ -187,7 +192,7 @@ Pause with a specific decision packet when:
 
 - Baseline/PR expectations conflict or a proposed edit changes product semantics/coverage.
 - A profile change worsens results and the difference cannot be explained by raw evidence.
-- A visual candidate has no independent basis for acceptance.
+- A required visual expectation has no independent basis for acceptance.
 - A new permission, destructive state change, build replacement or investment exceeds authorization.
 - Cleanup is uncertain, or another loop has no justified next experiment.
 
@@ -210,7 +215,7 @@ unset.** An explicit request to execute the workflow authorizes its ordinary fir
 runtime permissions, without another agent/desktop confirmation. The current agent checks the selected
 inputs and actual prerequisites, then proceeds directly; tool policy is not waived.
 
-The initial sequence comprises R0 discovery, bounded profile/improvement work and same-agent full-inventory R1.
+For full authoring, the initial sequence comprises R0 discovery, bounded profile/improvement work and same-agent full-inventory R1.
 Restore, archive and exit after R1; do not automatically repair the remaining findings or start R2. Use the
 approved limits above, existing runtime limits and explicit task overrides, not a new budget questionnaire.
 A focused confirmation does not satisfy full R1 coverage.
@@ -218,7 +223,7 @@ Earlier exits follow the finite exit policy, including actual limits, unsafe con
 A local repair stop still leaves independent coverage eligible. Preserve the concrete evidence and remaining
 work, not an inferred lack of approval or a false completion claim.
 
-Report `needs-review`, not "converged," and state whether R1 is complete, fully assessed with limits or incomplete.
+Report `needs-review`, not "converged." For full authoring, state whether R1 is complete, fully assessed with limits or incomplete.
 The user can choose further acceptance criteria using that evidence; the minimum R1 scope is already defined.
 Do not invent work merely to create an improvement commit or a second failure.
 

@@ -66,18 +66,27 @@ Do not average unavailable variants into a misleading improvement/degradation pe
 
 ## 4. Apply verdicts only after checking the observation
 
-Keep the candidate engine's public verdict vocabulary. Where an older engine lacks a suitable subtype, retain
-explicit `cause`, `dependency` and `observed/not-observed` metadata instead of inventing product outcomes.
+Use the pinned engine's verdicts. Classify the evidence for each assertion before reading
+the scenario rollup. Keep product behavior, helper reliability and restoration separate.
 
 | Evidence state | Meaning |
 |---|---|
 | Valid setup/action; observed behavior contradicts a sourced expectation | Product FAIL, scoped to what was actually demonstrated |
-| Broken/ambiguous expectation after the Author's mapping work | Checklist issue/decision; not a product failure |
-| Driver error, wrong window/integrity/DPI or untrusted observation | Infrastructure/setup gap; product outcome not established |
-| Required hardware/locale/elevation condition unavailable | Environment/capability block for that condition |
-| Eligible action not completed | Incomplete/unobserved work, not automatically a visual/environment inability |
-| Dependent action unreachable after an upstream failure | Explicit dependency and not observed; do not assert its own defect |
-| Complete expected behavior observed | PASS with the supporting method/evidence |
+| Broken or ambiguous expectation after mapping | FAIL with checklist cause, not a product defect |
+| Driver error or untrusted observation prevents verification | BLOCKED with the concrete obstacle, not a product defect |
+| Required hardware or locale unavailable | BLOCKED only for dependent coverage |
+| Non-elevated session and `[ADMIN: YES]` | SKIPPED (`SKIP-ADMIN`); do not attempt elevation |
+| Explicit caller or applicability exclusion | SKIPPED (`SKIP-POLICY`); record the scope decision |
+| Eligible work unfinished or dependent action unreachable | `NOT-OBSERVED` at assertion level; explain the gap or dependency |
+| Complete expected behavior observed | PASS with fresh, non-synthetic evidence from the required path |
+
+For Scenario A, an item passes only when every required assertion has a reviewed
+Normal PASS. A valid failure takes precedence over missing coverage. A wholly skipped
+item is SKIPPED; otherwise incomplete coverage without failure is BLOCKED. A targeted
+child can pass while its parent remains incomplete. Do not add a blanket media or
+closeout requirement for an item PASS. Execution, restoration and skipped coverage
+still affect run sign-off. Synthetic-only evidence is for `InfrastructureAcceptance`,
+not a product PASS in either scenario.
 
 An absent provider may validly fail command availability; pin persistence cannot be independently diagnosed
 if there was no command to pin. A parent scenario can therefore FAIL while dependent subconditions remain
@@ -91,9 +100,8 @@ that visual capture is impossible. Report the actual missing work.
 The absence of an approved visual baseline does not prohibit observing the current UI, collecting candidate
 images or verifying unambiguous content/state. Assess those claims using the checklist/spec and valid captures.
 
-Only conditions that genuinely require an undefined visual oracle/threshold need that decision. Do not add
-"an accepted reference must already exist" to every visual assertion; that creates a circular dependency in
-new-profile authoring. Keep screenshot promotion governed by [visual-references.md](visual-references.md).
+Only conditions that genuinely require an undefined visual expectation need a decision.
+Follow the [capture boundaries](visual-references.md) and keep evidence in the run archive.
 Never use the current output alone to define the expected output or hide private content by cropping away
 the property under test.
 
@@ -101,7 +109,10 @@ the property under test.
 
 Report total retained requirements, selected/eligible conditions, actual executed coverage and unresolved
 dependencies separately. Show scenario and assertion/subcondition denominators when grouping differs.
-Compare overlapping semantics before comparing raw PASS percentages.
+Match by stable assertion ID, meaning and prerequisites before comparing pass rates.
+Separate a newly observed failure from lost coverage, a stricter observer or a changed
+fixture. If a workaround succeeded, record the failed helper separately; it remains
+unconfirmed until the intended helper path works.
 
 For R1, selection is the complete frozen inventory, not only eligible or previously failing cases. Include the
 following accounting in the existing report/Author review; do not create a new verdict schema or count a
@@ -142,7 +153,7 @@ improved executable coverage requires completing previously missing trustworthy 
 
 Before a from-scratch comparison, agree and record the experiment inputs:
 
-- Start a new authoring branch/worktree from the chosen published verification-WIP base, with the same baseline source, PR cutoff,
+- Start a new authoring branch/worktree from the pinned verification base, with the same baseline source, PR cutoff,
   installed artifact and comparison conditions where possible. Record any difference instead of assuming equivalence.
 - Keep old profiles/reports/commits as comparison evidence. Deleting a Markdown file does not remove chat
   context, sibling helpers, fixtures, screenshots or prior checklist decisions.

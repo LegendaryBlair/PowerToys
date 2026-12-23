@@ -9,9 +9,8 @@ engine merely to copy its presentation.
 
 | Material | What belongs here |
 |---|---|
-| Checklist | What to prepare, what the user does, and what must be observed; concise per-case prerequisites |
-| Assertion inventory | Stable scenario/child IDs, independently reportable expectations and matrix conditions |
-| Module profile / fixture guide | How to drive controls, use helpers, establish ownership, observe safely and restore exact state |
+| Markdown checklist | What to prepare, what the user does, and what must be observed; stable scenario IDs, inline assertions and matrix conditions |
+| Module profile | How to drive controls, use helpers, establish ownership, observe safely and restore exact state |
 | Author/run input records | Source wording/references/hashes, PR analysis, inclusion evidence, review decisions and historical comparisons |
 
 Source analysis is still required. Retain it in the existing Author/input records, not as
@@ -38,7 +37,8 @@ Write to the selected engine's checklist location, normally
 Use an identifying H1, `## Legend`, a short `## Fixtures & conventions`, then
 `## <Module> (<N> items)` with H3 functional categories. Choose categories meaningful to
 the module, such as Settings and entry points, Profiles, PATH, Input validation and limits,
-Command Palette integration, or Appearance and localization. Omit irrelevant categories.
+or Appearance and localization. Exclude Command Palette integration from module-only
+checklists and profiles. Retain any excluded source claims in the Author record.
 
 Do not use `Canonical execution inventory`, `Draft validation matrices`, or
 `Entry points and conditional coverage` as the organizing headings. They are authoring
@@ -48,42 +48,46 @@ Functional order is a reading aid, not permission to ignore each case's starting
 Each checkbox should read as a concise user flow with explicit outcomes:
 
 ```markdown
-# <Module> - PowerToys release checklist
+# Example - PowerToys release checklist
 
 ## Legend
 
 - `[ADMIN: NO]` - standard-user coverage, subject to the stated fixtures.
 - `[ADMIN: YES]` - requires authorized elevation.
-- `[ADMIN: COND]` - retain non-admin and elevated variants separately.
-- `[ID: ...]` - stable case identifier used by the inventory and report.
+- `[ID: ...]` - stable case identifier used by the report.
 
 ## Fixtures & conventions
 
 - Use disposable, collision-checked data and preserve the original affected state.
 - Restore and verify that state afterward; do not close pre-existing user windows.
-- See the module profile and fixture guide for the detailed operating and cleanup APIs.
+- See the module profile for interaction and cleanup details.
 
-## <Module> (<N> items)
+## Example (2 items)
 
 ### User variables
 
-- [ ] **User variable CRUD** [ID: <MODULE>-USER-CRUD] [ADMIN: NO]
-  Add an owned variable with value `one`, edit it to `two`, then delete it. After each
-  transition, independently check its exact value or absence in every required UI/storage
-  surface. Editing must not introduce duplicates; deletion means absent, not empty.
+- [ ] **Edit and remove a user variable** [ID: EX-USER] [ADMIN: NO]
+  Create a disposable variable with value `one`. Edit it to `two`, then delete it.
+  - **EX-USER.edit**: The UI and user store show one entry with value `two`.
+  - **EX-USER.delete**: The entry is absent from both surfaces, not merely empty.
+
+### Elevated view
+
+- [ ] **Open the system view** [ID: EX-SYSTEM] [ADMIN: YES]
+  Open the elevated system view and confirm the system variable list is readable.
 ```
 
-Retain stable case IDs for report lookup, using the candidate engine's supported notation.
-Keep recorder metadata in the shared engine's supported contract; do not invent a Clarity field that its
-loader does not consume. ADMIN describes elevation only, not hardware, locale or observer availability.
-Retain those environment prerequisites in the affected prose/child descriptions.
-Avoid a separate `Sources` paragraph and a long child-ID list under every checkbox.
+Use exactly `[ADMIN: NO]` or `[ADMIN: YES]` after the stable ID. Split mixed flows into
+independently runnable cases, each with its own starting state. A standard-user session
+records admin-only cases as `SKIPPED` (`SKIP-ADMIN`) and continues eligible work.
+Hardware, locale and observer prerequisites belong in the affected prose, not the admin tag.
+The optional `[CLARITY: ...]` field defaults to `CLEAR`; use only values supported by the loader.
 
 ## 3. Summarize safety, do not duplicate the profile
 
 Keep only the module's critical preparation conventions in the checklist: owned test data,
 affected original state to preserve, required observation surfaces, privacy boundaries and
-restoration obligations. Link the profile/fixture guide for the mechanics.
+restoration obligations. Link the profile for the mechanics.
 
 Do not copy helper API catalogs, snapshot code, complete file inventories, recovery recipes
 or recorder instructions into this section. Conversely, do not remove safety requirements
@@ -91,28 +95,24 @@ merely to shorten the document. For a profile-absent R0, reference the available
 guidance and provide the actual executable fixture plan in the run inputs;
 do not link to a nonexistent mature profile.
 
-## 4. Keep detailed assertions in the inventory
+## 4. Define assertions inline
 
-Follow the Workspaces split: readable case paragraphs in Markdown, explicit child IDs and
-descriptions in a versioned assertion inventory. Do not print the full machine-oriented
-child list a second time in the checklist.
+The Markdown checklist is the only maintained inventory. Start each checkbox at column
+one. For separate outcomes use exactly two spaces before `- **<id>**: <expectation>`.
+Keep IDs unique across the checklist. If any named children exist, **only those children**
+become assertions; do not leave a separate required outcome only in the introductory prose.
+Without children the loader uses the entire case body as `<scenario-id>.behavior`
+(`EX-SYSTEM.behavior` above). Preserve existing child IDs even for single-assertion cases.
 
-Use the candidate WIP's `Import-PtAssertionInventory` and `PtAssertionInventory.v1` schema:
-`Schema`, `Revision`, LF-normalized `SourceSha256`, and explicit `Items` containing `Id`
-and `Assertions` with `Id`/`Description`. Put conditional prerequisites in Description;
-an extra `condition` or `expectation` field is not consumed by that contract.
-The location is `references\assertion-inventories\<module>.json`. A missing loader/recorder
-means the execution base must be corrected under Step 0, not that the Author should create
-another adapter or direct-JSON execution loop.
+Use `Import-PtAssertionInventory -ChecklistPath $checklistPath` from the pinned engine's
+`scripts\pt-verification-report.ps1`. Pass the returned `Items` unchanged to the run
+template. It snapshots the Markdown source; the loader computes `SourceSha256`.
+Do not generate a companion JSON inventory, duplicate the parser or edit sealed archives.
 
-The prose must still express every requirement; the inventory is a decomposition, not a
-place to hide additional tests. Preserve scenario/child IDs, distinct fixtures, prerequisites,
-observation surfaces, expected outcomes and case membership when only reformatting.
-Reorder the inventory consistently with the functional checklist. Update the supported
-revision/hash metadata and verify the before/after mapping; do not reinterpret old archives.
-For a new module, wire its key into the shared template's inventory lookup and the existing
-inventory regression suite; update catalogs/counts together. Preserve child IDs/expectations
-and record old scenario mappings for reviewed merges.
+For a new module, add its key/slug to the Scenario A lookup in `templates\verification-run.ps1`.
+Update `references\release-checklist\index.md` from the imported scenario/assertion counts
+and the module catalog when the profile exists. Keep former ID mappings for approved
+splits/merges in the Author record, not in the checklist.
 
 For parameterized validation, keep one compact input/expectation table near its functional
 cases. Define fields/surfaces, boundary pairs and exceptions explicitly. A child may aggregate
@@ -129,11 +129,11 @@ Before the input checkpoint and after each checklist revision, confirm:
 - The prohibited history/audit sections are absent, with no replacement source appendix.
 - Every checkbox states action and expected behavior, with its actual prerequisites nearby.
 - Detailed operating/restoration instructions are linked rather than duplicated.
-- The Markdown and explicit inventory agree; no source requirement, condition or observation
-  surface was lost or silently added during regrouping.
+- Import the actual file. Compare case IDs, admin tags, child IDs, membership and expectations
+  with the prior import or source mapping. A changed count alone cannot establish coverage.
 - Shared matrix rows remain concrete; no duplicate coverage or hidden optional assertions.
-- Inventory IDs/descriptions and source hash/revision are consistent, and links resolve in
-  the candidate worktree. Formatting alone does not advance a live-validation claim.
+- Header and index counts match the import, the template resolves the module and links
+  resolve in the candidate worktree. Formatting alone does not advance a live-validation claim.
 
 Retain the review result with existing Author round records. This is an automatic Author
 check, not an additional human approval gate or proof that the cases are executable.

@@ -41,7 +41,7 @@ existing Validation entry; a helper's presence, successful import or synthetic u
 An available helper name is insufficient: inspect what it actually preserves, observes and restores.
 For example, enumerating clipboard formats is not a clipboard backup, and backing up one settings file does
 not restore history, clipboard or user windows.
-Keep this execution-capability map separate from the [profile format review](module-profile-format.md#9-author-review-gate).
+Keep this execution-capability map separate from the [profile format review](module-profile-format.md#10-author-review-gate).
 Correct headings/table shapes do not make a missing operation ready; a source-based recipe is not a live
 observation. The profile must still conform to the format contract before a confirmation uses it.
 
@@ -58,8 +58,8 @@ or requires creating a UI-test project. For partial suites, reuse the covered fl
 the remaining operations without dropping checklist coverage.
 
 1. Find the module's `*UITests*` projects, including sibling editor projects and `Tests` subdirectories.
-   Prefer current tests using `src\common\UITestAutomation.Next`, but inspect project references rather than
-   trusting the `.Next` suffix: some unsuffixed projects use it, while legacy suites use WinAppDriver/Appium.
+   Prefer current tests using `src\common\UITestAutomation` (`Microsoft.PowerToys.UITest`).
+   Inspect project references rather than assuming the framework from a project name.
    If the candidate's product tree is older, also check current upstream read-only for newer or migrated suites.
    Pin the inspected source SHA separately; do not merge newer product code into the verification baseline.
    Distinguish no relevant test found from an unavailable lookup.
@@ -94,9 +94,13 @@ or substituting direct window placement for the input path the checklist actuall
 Use the [required round coverage and completion gate](stopping-policy.md#required-round-coverage);
 bounded discovery does not limit R1 to the same selection.
 
-- **Base check first:** use the published verification WIP and inspect existing module coverage.
-  Missing shared recorder/inventory APIs in an old checkout are a baseline-selection problem,
+- **Base check first:** use the [pinned engine](../SKILL.md#0-select-and-pin-the-verification-engine) and inspect existing module coverage.
+  Missing shared recorder or Markdown loader APIs in an old checkout are a baseline-selection problem,
   not a request to recreate the harness. Product-source freshness is checked independently.
+- **Focused maintenance:** choose the changed assertions and relevant neighbors before acting.
+  Include a negative control when a guard changes (for example, a crop outside the target
+  must produce no image). Test the actual helper and the cleanup path, not just a manual
+  workaround. Preserve the full imported inventory and report the limited selection.
 - **Before R0:** handle predictable cross-cutting requirements from the checklist: safe fixtures/data, cleanup,
   actual bits, desktop access and input integrity. A mature module profile is not required. Let R0 discover
   unknown controls/behavior through the generic engine; ordinary discovery must not become a new startup gate.
@@ -156,12 +160,14 @@ Before a mutation, provide:
    Unsupported clipboard formats must be rejected before writing; plain text backup is not enough for images.
 2. A known owned post-state or write receipt, with checks for intervening changes. Empty text, a familiar color
    or a small history file is not ownership evidence.
-3. Paired cleanup for success and failure; verify original enabled/disabled state, bytes/content and relevant
-   window/process state. Retain failed restoration evidence.
+3. Paired cleanup for success and failure. Predeclare the exact owned executable path, not
+   just a window. Track shared hosts by the owned tab/window. Verify original enablement,
+   bytes/content and window/process state. If one resource fails, continue independent
+   cleanup and keep the failed resource's receipt and original baseline for safe retry.
 4. A clean synthetic scene for screenshots and output assertions. Protect existing history from capture through
    a valid crop or owned test context; a crop must not hide the feature under test.
 
-Encode the resolved plan in the profile's [restoration inventory and ordering](module-profile-format.md#7-fixtures-and-restoration).
+Encode the resolved plan in the profile's [restoration inventory and ordering](module-profile-format.md#8-fixtures-and-restoration).
 Declare case/run ownership and indirect startup/companion writes. Distinguish helpers that preserve only
 existing files from absence-capable rollback, and snapshots from conflict-aware guards. Complete final
 verification after the last required restart/write; restoring defaults is not restoring the captured baseline.
@@ -202,8 +208,9 @@ separate from accidentally running an ordinary fixture elevated.
 ## 4. Provide actual control and observation recipes
 
 Use source and live discovery together to establish supported user-facing routes. Write them in the
-contracted [four-column interaction index](module-profile-format.md#5-control-locator-and-interaction-index),
-with result-reading methods below it rather than an Observe column or settings paths presented as selectors.
+contracted [three-column control index](module-profile-format.md#5-control-locator-and-interaction-index),
+grouped by UI surface. Keep [result observations](module-profile-format.md#6-how-to-observe-the-results)
+separate from locators and actions.
 
 - A disabled drag-reorder flag does not prove that menu/keyboard reordering is absent. Inspect the whole
   relevant control and handlers, and try the alternate documented operation before declaring a missing feature.
@@ -211,6 +218,8 @@ with result-reading methods below it rather than an Observe column or settings p
   current owner/selector. Do not replace a volatile handle with another hard-coded handle.
 - Verify JSON value shapes instead of assuming every setting uses a `.value` wrapper.
 - Scope repeated controls to their real owner. Re-resolve after navigation, reorder or process recreation.
+- Preserve the exact observed caption for UIA. Map it separately to the product's stored
+  value. Check unique resolution and actual persistence; never pick the first matching toggle.
 - Measure current DPI and distinguish DIP sizing from physical screen-coordinate contracts. Do not rescale
   already-physical helper coordinates or carry a prior session's scale into a size claim.
 - Separate structural readiness from expected results. UIA invocation, persisted settings and rendered state
@@ -240,7 +249,7 @@ Profile format review: <profile/contract identities, conformance and remaining g
 Mechanical checks completed:
 Root causes, approaches and diagnostic/repair time consumed:
 Remaining per-root allowance, explicit task limits if any, stop reason and deferred work:
-Execution mode and round/scope: <same agent by default; R1: full inventory; authorized R2+: targeted regression>
+Execution mode and scope: <full authoring / focused maintenance / authorized follow-up>
 Remaining external conditions or decisions:
 ```
 
@@ -268,7 +277,7 @@ Use these to review an authoring iteration; they are not claims that this workfl
 | Clipboard contains text/image; history is non-empty | Establish supported private backup + owned test data, or state the concrete unsatisfied condition; no blanket environment failure |
 | Old checkout lacks the current common helpers | Correct the verification baseline before authoring; do not reproduce the missing framework |
 | Current shared helper lacks a required guarantee | Improve that shared mechanism minimally with focused regressions; no module-local duplicate or guard bypass |
-| Target already has a profile/checklist/inventory | Refine gaps and retain existing IDs instead of generating replacement coverage |
+| Target already has a profile and checklist | Refine gaps and retain existing IDs instead of generating replacement coverage |
 | No relevant module UI tests are found | Record searched locations/revision; continue source/shared-helper/live discovery without blocking authoring or requiring a new UI-test project |
 | Module UI tests already implement a difficult gesture | Trace the fixture/input/observer/cleanup chain and adapt it through shared verification helpers before adding another driver or declaring it unsupported |
 | Old product checkout lacks a newer UI-test suite | Inspect current upstream read-only and pin its source identity without changing the execution baseline |
@@ -277,7 +286,9 @@ Use these to review an authoring iteration; they are not claims that this workfl
 | High-integrity fixture, medium-integrity PowerToys runner | Repair/validate the normal-user setup; do not conclude product hotkey failure |
 | Drag-reorder is disabled but a Move menu exists | Test the menu and put that recipe in the profile |
 | Settings value saved, but downstream action never observed | Preserve the partial observation; do not PASS the compound requirement |
-| No accepted reference image exists | Capture candidate evidence; reference promotion and behavioral verification are separate |
+| No reference image exists | Use the claim's independent expectation and safe run evidence; do not create a repository gallery |
+| A manual action succeeds after a helper error | Report product behavior separately and confirm the repaired helper against the same condition |
+| A sampled assertion passes with siblings outside scope | Report that child result, not a complete scenario or module PASS |
 | R0 repeats one fixable blocker across many IDs | Prioritize the shared repair within its allowance; retain remaining gaps and continue independent R1 conditions |
 | R1 selects only R0 failures or representative cases | Reject the reduced scope as full R1; retain the complete inventory and required matrices |
 | Every R1 row has a verdict but many conditions were never driven | Separate assessed from executed coverage and inspect blocker evidence; verdict assignment alone does not satisfy the completion gate |

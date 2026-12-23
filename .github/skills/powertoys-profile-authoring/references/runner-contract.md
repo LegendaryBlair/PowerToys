@@ -1,6 +1,7 @@
 # Execution contract: one agent by default
 
-The current agent authors and executes sequentially: **R0 -> material revisions -> full R1 -> exit**.
+For full authoring, the current agent executes **R0 -> material revisions -> full R1 -> exit**.
+For focused maintenance, confirm only the selected repair and relevant neighbors, then exit.
 Author and executor are roles, not separate sessions. A fresh Runner, child CLI process, neutral handoff,
 identity-only turn or acknowledgment is **not a default prerequisite**. Do not construct an orchestrator
 to follow this workflow. The PowerToys runner (`PowerToys.exe`) is a product process, not an AI worker.
@@ -10,7 +11,7 @@ Same-agent confirmation can establish observed behavior and coverage, but not fr
 
 ## 1. Select and record the actual inputs
 
-Use the module worktree selected in [Step 0](../SKILL.md#0-start-from-the-published-verification-wip).
+Use the module worktree selected in [Step 0](../SKILL.md#0-select-and-pin-the-verification-engine).
 Preserve existing worktrees and unrelated changes. Reuse an existing task's module worktree rather than
 creating another one because the round or execution role changed.
 
@@ -20,7 +21,7 @@ Record the following through the candidate engine's existing input/recording API
 |---|---|
 | Material revision | Actual worktree, candidate commit/status, verification base and sources used |
 | Execution engine | Candidate skill path and source snapshots, not the Author host's sibling engine |
-| Coverage | Checklist/inventory IDs, assertion conditions, counts and round selection |
+| Coverage | Markdown checklist hash, imported IDs and counts, assertion conditions and selected scope |
 | Product/tool | Scenario/BITS, actual executable versions/paths/hashes and applicable tool documentation |
 | Ownership | Affected files/windows/processes, private baselines and paired cleanup |
 | Runtime | Actual session, relevant integrity/input conditions and effective tool/path permissions |
@@ -42,6 +43,8 @@ resource/cleanup and archive contracts. Keep one live driver on the shared deskt
   do not impose keyboard-input prerequisites on independent read-only or supported UIA-only operations.
 - Prefer short reviewable probes and finite scripts that compose the existing helpers. Keep related stateful
   actions in one bounded invocation with `try/finally` restoration. No queues executing unspecified future code.
+- Query `Get-PtHelperSignatures` first and lint new or edited drivers with `Test-PtDriverScript -Path $driver -ThrowOnError`
+  before live input. Keep one-off probes with the run, not in the profile or a new helper test suite.
 - Tool calls may use fresh shell processes. Persist needed metadata with run/candidate identity; use the
   recorder's documented reopen API between completed attempts, never reconstruct live handles.
 - Do not hot-edit frozen materials during execution. Restore affected state and close attempts before a
@@ -70,9 +73,16 @@ stream, limited to the run's fixed interval and tool/case metadata. Do not enume
 their conversations or publish raw private payloads. Runtime access limits still apply. If statistics are
 unavailable, record the reason and null metrics; do not invent zeros or make this a product-execution gate.
 
-Return actual input identities, scoped observations, assessed/executed/unprocessed counts, remaining
-conditions and causes, restoration receipts, repair accounting and archive paths. Separate R1 completion,
-profile acceptance and product signoff. No new verdict taxonomy or reporting framework is needed.
+Use the template's reporting callback and the pinned engine's exporter. Review `report.html`,
+check the raw steps in `details.md` and reconcile assertion IDs in `results.json` against
+the frozen Markdown input. Include the retrospective and verify artifacts with
+`Test-PtVerificationArchive -Workspace $workspace` before archiving and again at the final
+path. Keep unresolved recovery material accessible; do not move the only working copy.
+
+Return the archived HTML path, tested inputs, selected versus executed coverage and
+remaining IDs. Report **product observations**, **helper reliability** (including failed
+attempts and workarounds) and **restoration** separately. Neither a scoped PASS nor a
+valid archive implies full-module sign-off.
 
 ## 4. Optional independent verification
 

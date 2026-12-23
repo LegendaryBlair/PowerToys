@@ -1,12 +1,19 @@
 ---
 name: powertoys-profile-authoring
-description: "Create or refine PowerToys module verification checklists, profiles, helpers and visual references. Use when asked to author a module profile, expand missing coverage, or iterate from test results. Uses the published verification WIP and learns from repository UI tests where available. The current agent performs bounded R0 discovery, material revisions and full-inventory R1 sequentially, then exits. Independent Runner sessions are opt-in, never a default prerequisite. Retains input provenance, evidence, restoration and approved repair limits. R2 requires explicit authorization; no automatic R3. Makes scoped local commits. Profile authoring is not full-module signoff. Uses powertoys-verification, not a new orchestration framework."
+description: "Create or refine PowerToys module verification profiles, Markdown checklists and reusable helpers. Use when asked to author a module, expand coverage or turn verification findings into targeted improvements. Pin the selected powertoys-verification engine, learn from existing UI tests and confirm changes with live evidence and verified restoration. New profiles use bounded discovery and full confirmation; focused maintenance can target named assertions. Not a release sign-off."
 license: Complete terms in LICENSE.txt
 ---
 
 # Author a PowerToys verification profile
 
-Use **the current agent** to prepare materials, execute R0, improve the profile and execute full R1 sequentially.
+Use **the current agent** and choose the scope before editing:
+
+| Request | Workflow |
+|---|---|
+| New module or full coverage revision | Prepare the checklist, run bounded discovery (R0), revise materials, then confirm the full inventory (R1) and stop. |
+| Focused maintenance of existing coverage | Identify affected assertions and relevant neighbors, make the smallest repair, then confirm that scope once and stop. Report it as targeted, not full R1. |
+| Review or documentation only | Check the requested materials without driving the desktop, starting rounds or committing automatically. |
+
 "Author" and "executor" are roles of that same agent, not separate processes. Do not launch a Runner subagent,
 standalone CLI session, coordinator or two-turn identity handshake by default. Keep one live driver per desktop.
 Use an independent Runner only when the user explicitly requests independent verification; label ordinary R1
@@ -23,7 +30,7 @@ Do not create an orchestration framework merely to follow this workflow.
 - Create verification coverage for a module without a dedicated checklist/profile.
 - Turn a release baseline and relevant merged PRs into reusable module knowledge.
 - Improve a profile/helper using actual execution failures, then confirm the changed candidate.
-- Produce or refine visual-reference candidates from recorded core user flows.
+- Define safe observations for user-visible states, with evidence retained in run archives.
 
 For a one-off module/PR verification with already-mature materials, use the verification engine directly.
 This workflow produces reusable capabilities; it does not automatically fix product bugs, approve a release,
@@ -35,7 +42,7 @@ the user says no commits. Push, PR creation, publishing media and CI require sep
 
 ### First-run authorization
 
-An explicit request to execute this authoring workflow includes **bounded R0 discovery and full-inventory R1**:
+An explicit request for full authoring includes **bounded R0 discovery and full-inventory R1**:
 verify inputs, perform the selected module's ordinary reversible UI checks and scoped captures in the current
 agent, restore owned state and archive results. Do not request another routine agent/desktop
 approval or CLI permission arguments merely to begin. Respect a user-requested narrower task, but label it
@@ -62,14 +69,13 @@ actual execution, profile acceptance and product sign-off remain separate; no PA
 
 1. Repository `AGENTS.md` and applicable instructions in the chosen worktree.
 2. [Execution contract](references/runner-contract.md): single-agent execution, exact inputs and optional independent verification.
-3. [Checklist format](references/checklist-format.md): Workspaces-style functional cases, concise fixture
-   conventions and separate detailed assertion definitions. Read before checklist generation and each revision.
+3. [Checklist format](references/checklist-format.md): functional cases with inline, stable assertions.
 4. [Module profile format](references/module-profile-format.md): the normative section order, exact table
    schemas, content boundaries and Author review gate. Read before profile generation and each revision.
-5. After Step 0, read the candidate's `powertoys-verification\references\scenarios\index.md`,
-   matching scenario, `references\modules\README.md` and `references\assertion-inventories\README.md`.
+5. After Step 0, read the candidate's `powertoys-verification\SKILL.md`, `references\scenarios\index.md`,
+   matching scenario, `references\modules\README.md` and `references\release-checklist\index.md`.
    Resolve all these under the candidate worktree, not the directory hosting this authoring skill.
-6. [Visual references](references/visual-references.md) before recording or promoting screenshots.
+6. [Visual evidence](references/visual-references.md) before planning screenshots or video.
 7. [Round completion and stopping conditions](references/stopping-policy.md): required R0/R1 scope and
    optional acceptance/further-iteration policy.
 8. [Claims and verdicts](references/claims-and-verdicts.md) before finalizing the checklist or reviewing results.
@@ -82,83 +88,60 @@ Read the selected worktree files and record the sources actually used.
 Record this authoring skill's path/revision/hash separately from the candidate's execution inputs.
 If the proposed execution base lacks the current shared loader, recorder or template, correct the base
 selection before authoring; do not recreate those capabilities or copy an old verification tree into it.
-Keep this skill's format contract and the selected WIP guidance consistent; resolve a real conflict explicitly.
+Use this skill's format contracts for authoring and the pinned engine's actual APIs for execution.
+Do not copy legacy formatting from a catalog or treat an example as an API contract.
 
 ## Inputs and decisions
 
 | Input | Required information (discover/derive unless a user decision changes scope) |
 |---|---|
-| Module | Exact key/slug; existing profile/checklist/inventory/helper coverage and create-versus-refine decision |
+| Module | Exact key/slug; existing profile, checklist and helpers; full or targeted scope |
 | Baseline | Checklist source, version/date, hash and original item references |
 | PR range | Explicit start/end tags or commits; merged PR claims, not unbounded history |
 | Product target | Installed artifact or authorized build/sideload; actual version/path/hash and inclusion proof |
-| Verification base | Refreshed published verification-WIP remote/ref/full SHA, author branch/worktree |
+| Verification base | Selected engine remote/ref/full SHA, author branch/worktree and actual input hashes |
 | Product evidence base | Tested artifact identity plus matching source tag/commit and relevant PR cutoff; independent of the verification base |
 | UI-test discovery | Reviewed tests/helpers and reuse limits when available; otherwise searched locations/revision or access limits and the source/live-discovery fallback |
-| Checklist format | Loaded checklist-format contract path/hash; functional prose and matching assertion inventory |
+| Checklist format | Contract path/hash; Markdown path/hash and imported scenario/assertion IDs |
 | Profile format | Loaded format-contract path/hash and applicability of its conditional sections |
-| Execution scope | Round and inventory identity/counts; all IDs and matrix conditions for R1, explicit selections for R0/R2+; environment, authorized state changes and artifacts |
-| Visual scope | Core states and scoped capture plan; reference-promotion approval is separate from R0 execution |
+| Execution scope | All IDs and matrix conditions for R1; explicit selection for discovery or targeted confirmation; environment, authorized changes and artifacts |
+| Visual scope | Claims needing pixels or timing, safe capture boundaries and alternative observations |
 | Exit/repair policy | Default exit after R1; per-root repair limits and any explicit user/runtime limits; no default cumulative cap or timed checkpoints; explicit authorization/scope for R2 or later work |
 | Regeneration/comparison | From-scratch or reuse; allowed prior materials, fixed baseline/build/helper conditions and fresh Author context where needed |
 
 Ask only about choices that materially change expectations, scope, permissions, visual authority or investment.
-Discover ordinary paths/control IDs and prepare finite execution steps yourself. Complete the authorized initial
-sequence through full R1 assessment, then return `needs-review`; further work requires explicit authorization.
+Discover ordinary paths/control IDs and prepare finite execution steps yourself. Complete the selected
+scope, then return `needs-review`; further work requires explicit authorization.
 If a genuine limit prevents it, report the round incomplete with exact remaining work, not a completed R1.
 Do not convert silence into an unlimited loop or an invented convergence threshold.
 
 ## Workflow
 
-```text
-fresh published-verification-WIP author branch
-  -> existing-coverage check: create missing material or refine existing material
-  -> UI-test discovery: reuse relevant tests if present; otherwise source/live discovery
-  -> checklist/inventory + input checkpoint
-  -> current agent executes R0 (representative core mechanisms, observations and restoration)
-  -> initial evidence-derived profile + local commit
-  -> bounded, prioritized improvements + local commit
-  -> same agent executes R1 on that commit (full frozen inventory and all matrix conditions)
-  -> restore + archive + review -> EXIT by default
+### 0. Select and pin the verification engine
 
-only when explicitly authorized:
-  fixed repair scope/budget -> bounded repair + commit -> same-agent R2 (targeted regression)
-  -> restore + archive + report fixed/unresolved/incomplete -> EXIT (no automatic R3)
-```
+1. Inspect `git worktree list`, status, upstream and local-only commits. Preserve dirty files,
+   local history and stashes. Use the user's chosen worktree, ref or PR first. Never silently
+   replace it with a sibling checkout or the engine next to this authoring skill.
+2. Otherwise use the current published `powertoys-verification` engine. Check the upstream
+   default branch first. If the updated engine is still under review, identify its published
+   PR head by repository, branch, changed skill paths and `headRefOid`. Resolve ambiguity
+   before using a candidate; do not pick an arbitrary fork or a dated WIP branch.
+3. Fetch the selected published ref and verify its full SHA. Reuse the task's authorized
+   worktree or create an isolated author branch at that SHA. For a local candidate, record
+   `git rev-parse HEAD`, working-tree status and hashes of the actual inputs, including edits.
+4. Inspect `scripts\pt-verification-report.ps1` and `templates\verification-run.ps1`.
+   Import an existing Markdown checklist with `Import-PtAssertionInventory -ChecklistPath`
+   and verify the recorder, resource plan, cleanup and reporting APIs needed by the module.
+   If an explicitly selected revision is incompatible, report the mismatch rather than
+   mixing helpers across revisions or recreating a retired format.
 
-### 0. Start from the published verification WIP
-
-Inspect status, worktrees and remotes; preserve dirty trees and stashes. The default framework baseline is
-the freshly fetched `fork/wip/powertoys-verification-20260819`. Verify which remote owns the published branch;
-the remote may have another name. An explicit user-selected verification ref overrides this default.
-Do not use `origin/main`, the old profile-authoring branch or whichever feature branch happens to be checked out.
-
-Example shape (substitute inspected remote, module and new paths; check every native exit code):
-
-```powershell
-$verificationRemote = 'fork'
-$verificationBranch = 'wip/powertoys-verification-20260819'
-git fetch --no-tags $verificationRemote $verificationBranch
-if ($LASTEXITCODE -ne 0) { throw 'Verification base fetch failed.' }
-$base = git rev-parse "$verificationRemote/$verificationBranch"
-if ($LASTEXITCODE -ne 0) { throw 'Verification base is unresolved.' }
-git worktree add -b "verification/profile-$module-$suffix" $authorWorktree $base
-if ($LASTEXITCODE -ne 0) { throw 'Author worktree creation failed.' }
-$verificationSkill = Join-Path $authorWorktree '.github\skills\powertoys-verification'
-```
-
-Verify that this tree contains the shared inventory loader, recorder, resource/cleanup adapters and
-`templates\verification-run.ps1`. Load their actual contracts. Do not stash, clean, reset, overwrite unrelated
-changes or silently import helpers from another worktree. The Author may use this authoring skill as a
-separately recorded guidance input; execution uses only the candidate's declared engine.
-
-Before creating files, check the module catalog, profile, checklist, assertion inventory, helper scripts,
+Before creating files, check the module catalog, profile, checklist, helper scripts,
 specialist references and relevant stashed drafts read-only. Distinguish:
 
 | Existing material | Action |
 |---|---|
 | No module coverage | Create an evidence-derived profile/checklist on the shared baseline |
-| Existing profile/checklist/inventory | Refine confirmed gaps; retain stable IDs and useful operating knowledge |
+| Existing profile/checklist | Refine confirmed gaps; retain stable IDs and useful operating knowledge |
 | Stashed or unmerged draft | Treat as a candidate, not accepted coverage; import only with explicit scope and provenance |
 | Requested from-scratch comparison | Follow the declared exclusion rules; do not delete/recover excluded material |
 
@@ -173,13 +156,14 @@ review relevant suites when available; otherwise record the search and continue 
 shared helpers and bounded live discovery. Existing tests are neither a prerequisite for authoring nor a
 replacement for the full checklist or proof of current readiness.
 
-**Output:** verification ref/SHA, author branch/worktree, initial status, create/refine decision and separate
-product/UI-test evidence identities and reuse decisions. Start the next module from the then-current
-published WIP, not this module's branch.
+**Output:** verification ref/SHA, author branch/worktree, initial status, scope and separate
+product/UI-test evidence identities. For focused maintenance, use the existing materials,
+review the affected mechanics in Step 1a, then go to Steps 4 and 5. Do not regenerate the
+checklist or require a new R0 merely to repair a locator.
 
 ### 1. Generate the checklist
 
-For refinement, start from the existing committed checklist/inventory and add or correct only supported gaps.
+For refinement, start from the existing Markdown checklist and add or correct only supported gaps.
 Do not regenerate covered modules from a legacy release baseline or renumber unchanged assertions.
 For a new module, extract the supplied **full-release base checklist**, not expectations inferred from
 another module's profile. The default location for the supplied 0.96 baseline is:
@@ -199,8 +183,8 @@ declared baseline version, SHA256 and original line references in the run inputs
    level. Retain the original extract in the Author input records; preserve the requirements in every checkbox,
    nested variant, setup condition and expected outcome.
 2. Inspect cross-cutting sections for entries explicitly naming the module, such as its localization checkbox.
-   Include those entries and applicable shared prerequisites with their source references; do not copy other
-   modules' tests or the entire release checklist into the module inventory.
+   Include applicable entries and prerequisites. Keep Command Palette integration out of module-only
+   coverage; record excluded source items and rationale in the Author record, not as runnable cases.
 3. Normalize the extracted requirements and relevant PR-derived assertions into functional cases using
    [the checklist format](references/checklist-format.md). Do not paste a second, verbatim baseline checklist
    into the generated document; source identity and the original wording stay in the input records.
@@ -217,7 +201,7 @@ test/build-only changes.
 - Merge obvious shared setup/actions if useful, retaining **every assertion and distinct condition**. Execution
   experience can justify further grouping later. Fewer scenario rows is not reduced coverage or higher quality.
 - State actual product/version prerequisites beside the affected cases. Summarize critical fixture/restoration
-  requirements in the checklist and link the profile/fixture guide for implementation detail.
+  requirements in the checklist and link the profile for implementation detail.
 - Keep PR dispositions (included, baseline-covered, infrastructure-only, out of range or deferred) in the
   existing Author analysis records, not in the checklist or a newly created source appendix.
 
@@ -231,7 +215,8 @@ Report subconditions independently so a missing specialist fixture does not obsc
 Use the engine's checklist location, normally
 `.github\skills\powertoys-verification\references\release-checklist\<module>.md`.
 The generated document has **Legend -> brief Fixtures & conventions -> functionally grouped cases**,
-with concise action/expectation paragraphs and detailed stable children in the supported assertion inventory.
+with concise action/expectation paragraphs and inline assertion bullets. The inventory is the
+loader's projection of this file, not a second maintained document.
 Do not include provenance/applicability essays, a verbatim original baseline, PR disposition or coverage-history
 sections. Do not organize it under `Canonical execution inventory`, `Draft validation matrices` or
 `Entry points and conditional coverage`; use actual functional categories instead.
@@ -243,7 +228,7 @@ checkpoint makes the first no-profile run reproducible; it is not a claim that a
 If commits are prohibited, pause to agree an explicit hashed-snapshot alternative to the commit-based input
 contract; do not label dirty material with its base commit and pretend it is the tested revision.
 
-**Output:** functional checklist, matching stable assertion inventory and testable input revision;
+**Output:** functional Markdown checklist, imported counts and testable input revision;
 source/PR mapping retained in the Author/input records.
 
 ### 1a. Prepare executable foundations
@@ -318,15 +303,9 @@ the successful/failed operating paths. Follow the [module profile format](refere
 as the output contract; an allowed existing profile is an example, not an alternative schema or a source of
 nonexistent helper APIs.
 
-Use the contracted order: **Module facts -> Entry paths -> UI state-transition map ->
-Control locator and interaction index -> Troubleshooting -> Fixtures and restoration -> references**.
-The format contract defines conditional sections and the accepted metadata/reference presentation variants.
-Entry paths is always second; detailed observation guidance stays below the interaction index.
-
-Use the exact schemas for the four operating tables: state transitions (four columns), interactions (four),
-troubleshooting (three) and resource inventory (five). Separate typed locators from actions and JSON read-outs;
-corroborate How to interact against actual control/handler and available helper contracts. Include local
-scope, commit semantics, conditional diagnostics and baseline-relative restoration rather than a test answer key.
+Write one module Markdown file using the [ordered sections](references/module-profile-format.md#1-file-headings-and-order).
+Group three-column control tables by UI surface. Put result observations in their own
+`## How to observe the results` section, not inside a control table or the cleanup procedure.
 
 Keep expectations in the checklist, not a profile answer key. Use discovery instructions for volatile selectors
 instead of archived HWNDs/runtime slugs. Reuse existing helpers; test any new or changed mechanics. Keep the
@@ -335,10 +314,9 @@ Describe known traps conditionally; do not embed prior verdicts as instructions 
 Keep actual run/build validation in the archived run and Author record; a source/format review cannot advance
 a live-verification claim.
 
-Follow [the visual-reference workflow](references/visual-references.md) for candidate assets. Recording pixels is
-not sufficient to approve those pixels as correct.
+Keep [visual evidence](references/visual-references.md) in the archive, not in the profile directory.
 
-Complete the [Author format review gate](references/module-profile-format.md#9-author-review-gate) on the
+Complete the [Author format review gate](references/module-profile-format.md#10-author-review-gate) on the
 candidate and retain its receipt with the round records. Fix structural/content violations before calling
 the profile conforming. Incomplete discovery material may be checkpointed with its gaps explicitly recorded,
 but must not be represented as accepted or ready for confirmation merely because it has the right headings.
@@ -362,7 +340,7 @@ Assign each friction to the correct layer:
 | Stale/ambiguous expectation or proposed scope reduction | Seek a sourced/human decision; preserve the former expectation |
 | Product contradicts a valid claim | Keep the finding; do not weaken tests or modify the product to reach green |
 | Missing environment/capability | State affected coverage and required condition; continue independent work |
-| Candidate screenshot is wrong/uncertain | Keep as finding/candidate, not accepted visual reference |
+| Capture misses the claim or changes the observed state | Improve the observer; never treat the image as a baseline or publish unsafe pixels |
 
 Cluster blockers by shared root capability and prioritize safety, trustworthy observations and high-impact
 shared/core repairs. Defer isolated low-value edge cases and cosmetic refinements. Apply the
@@ -381,16 +359,21 @@ Formatting changes alone do not resolve missing execution or restoration capabil
 If results worsen, compare actual evidence: the old run may have been falsely passing. Escalate unresolved
 contradictions instead of automatically reverting expectations or expanding permissions.
 
-Make a second **local commit** for real improvements. If no separate improvement is justified after initial
+Make a scoped **local commit** for real improvements. If no separate improvement is justified after initial
 profile generation, record that fact and test the initial-profile commit; do not manufacture an empty commit.
 
-**Output:** candidate commit and the full frozen inventory for R1; later rounds may select affected assertions
-and neighboring regressions only when authorized. Address known repairable gaps across R1's safely available
-conditions within the repair allowance, not only R0's sample. At a limit, retain the gap and continue independent
+**Output:** candidate commit and the frozen inventory, plus the selected IDs for targeted work.
+For full authoring, address repairable gaps across R1's safely available conditions within
+the repair allowance, not only R0's sample. At a limit, retain the gap and continue independent
 safe coverage; do not rerun the same broken path just to repeat its failure. Unresolved gaps remain Author
 work and prevent a ready/full-completion claim, but do not require an endless repair loop.
 
-### 5. Execute full R1 in the same agent; repeat only as authorized
+### 5. Confirm the selected scope and stop
+
+For **focused maintenance**, exercise the changed profile/helper itself and the scoped neighboring
+checks. Preserve a failed helper attempt even when a manual route proves the product works.
+Verify cleanup, archive and stop. Report what ran and what remains unconfirmed. Do not silently
+expand into full R1 or treat a narrow result as module sign-off.
 
 Keep the current agent and module worktree. Start the R1 execution record against the committed candidate,
 using the engine's actual input snapshots and fresh product observations. R0 knowledge may guide operation,
@@ -414,12 +397,12 @@ A test-local correction retains both attempts; changing formal materials starts 
 
 After each run:
 
-1. Verify session, material/build identity, source integrity, coverage and restoration.
+1. Verify session, material/build identity, coverage, restoration and [archive integrity](references/runner-contract.md#3-preserve-permissions-evidence-and-reporting).
 2. Compare observations and explanations, not just PASS counts; review the tested snapshots and distinct
    subconditions, not later-edited profiles or different coverage denominators.
 3. Check required round completion separately from the chosen [acceptance/further-iteration policy](references/stopping-policy.md).
-4. Proceed from completed R0 through revisions to the authorized R1. Restore/archive and exit after R1 or
-   an authorized R2; do not start an extra round without explicit authorization.
+4. For full authoring, proceed from completed R0 through revisions to R1. Exit after R1,
+   targeted maintenance or an authorized R2; do not start an extra round automatically.
 
 The [finite exit policy](references/stopping-policy.md#finite-exit-policy) governs R1 and authorized R2:
 PASS is not an exit prerequisite. Return confirmed repairs, unresolved findings, actual coverage and restoration.
@@ -428,12 +411,12 @@ Report incomplete work honestly rather than continuing automatically or weakenin
 ## Local commit and delivery discipline
 
 Stage explicit paths and inspect the index; never `git add .` across a shared/dirty tree. Commit only the module
-checklist/profile, justified helpers/tests, indexes and approved sanitized visual assets. Follow repository title,
+checklist/profile, justified helpers/fixtures and indexes. Keep run-local tests and media in the archive. Follow repository title,
 license and session-trailer rules. Do not amend or publish without authorization.
 
 Do not copy an old skill tree, raw report workspace or product-source refresh into a module-authoring commit.
 When integration/push is authorized, review the module-only diff and necessary shared changes against the
-current published verification WIP, resolve catalog/schema conflicts using its current contracts, and verify
+selected published engine, resolve catalog/schema conflicts using its current contracts, and verify
 the resulting content and relevant regressions. Publish only the intended changes, not unrelated local-only
 history. Keep historical reports immutable and state unresolved live coverage. The next module starts only
 from the newly fetched published baseline; a permanently reused authoring branch is not the source of truth.
@@ -443,10 +426,9 @@ Deliver:
 - Base/branch and checkpoint commits; actual execution session IDs, mode and material/build identities.
 - Checklist/profile/helper paths and what the latest run actually supports.
 - Checklist/profile format-contract identities and review receipts, separate from execution readiness.
-- Immutable report locations, per-assertion gaps and separate product findings.
+- Immutable `report.html` paths, assertion-level product findings, helper failures/workarounds and final restoration status.
 - Round coverage/completion, actual execution counts, unprocessed conditions and blocker causes; never just verdict totals.
 - Repair attempts/time, exhausted allowances and prioritized remaining work; no automatic continuation.
-- Visual candidates/accepted references with provenance and approval state.
 - Current workflow status and the selected stopping rule, or the unresolved decision.
 
 Distinguish `accepted-profile-scope`, `needs-review`, `blocked` and `stopped-by-budget`.
