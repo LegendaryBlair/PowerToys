@@ -165,19 +165,25 @@ checklist or require a new R0 merely to repair a locator.
 
 For refinement, start from the existing Markdown checklist and add or correct only supported gaps.
 Do not regenerate covered modules from a legacy release baseline or renumber unchanged assertions.
-For a new module, extract the supplied **full-release base checklist**, not expectations inferred from
-another module's profile. The default location for the supplied 0.96 baseline is:
+For a new module, extract the canonical **full-release base checklist** (0.96 baseline), not expectations
+inferred from another module's profile. Read it directly from upstream `microsoft/PowerToys` branch
+`releaseChecklist` without preparing a local copy:
 
 ```text
-%OneDrive%\PowerToys\WinappCLI-UIA\tests-checklist-template.md
+Branch: origin/releaseChecklist (microsoft/PowerToys, refs/heads/releaseChecklist)
+Path:   doc/releases/tests-checklist-template.md
+URL:    https://raw.githubusercontent.com/microsoft/PowerToys/releaseChecklist/doc/releases/tests-checklist-template.md
 ```
 
-Resolve `%OneDrive%` from `$env:OneDrive`; use an explicit baseline path if the caller supplies one.
-This is an external input, not a repository file. If the location is unavailable, ask for the file/path rather
-than silently substituting another checklist. Keep the source unchanged and record its resolved path,
-declared baseline version, SHA256 and original line references in the run inputs.
+Fetch read-only with `git fetch --no-tags origin releaseChecklist` and read via
+`git show origin/releaseChecklist:doc/releases/tests-checklist-template.md` (or fetch the raw URL;
+use an explicit caller-supplied ref/path if provided). If the module heading links to a split section file
+under `doc/releases/` (for example `tests-checklist-template-mouse-utils-section.md`), read that linked file
+from the same `releaseChecklist` commit too. If the remote source is unavailable, ask the caller for an
+accessible ref or path rather than silently substituting another checklist. Record the resolved ref/commit SHA
+(or path), declared baseline version, SHA256 and original line references in the run inputs.
 
-**When using that external baseline, extract the requested module's complete section before adding PR coverage:**
+**When using that release baseline, extract the requested module's complete section before adding PR coverage:**
 
 1. Locate the module heading and take its complete section, ending at the next heading of the same or higher
    level. Retain the original extract in the Author input records; preserve the requirements in every checkbox,
