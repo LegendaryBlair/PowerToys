@@ -1,11 +1,13 @@
 # Round completion and stopping conditions
 
-Full authoring requires the R0/R1 coverage contract and exits after R1 by default. Diagnostic/repair
+Full authoring requires the R0/R1 coverage contract, plus one automatic targeted R2 repair pass when R1
+leaves fixable driver, profile or helper bugs, then exits (`needs-review`) by default. Diagnostic/repair
 limits below are approved defaults, overridable by an explicit task instruction within runtime permissions.
-R2 and later work require explicit authorization. Do not invent PASS/non-BLOCKED quotas, extra rounds or
-larger allowances. Ending a run, meeting its completion gate and accepting a profile are separate decisions.
-The current agent performs R0, revisions and R1 sequentially by default. Independent verification is opt-in,
-not part of the ordinary completion gate.
+R3+ and all PR-delivery stages (see [PR delivery and stabilization](pr-delivery.md)) require
+explicit human authorization. Do not invent PASS/non-BLOCKED quotas, extra rounds or larger allowances.
+Ending a run, meeting its completion gate and accepting a profile are separate decisions.
+The current agent performs R0, revisions, R1, and default targeted R2 sequentially. Independent verification
+is opt-in, not part of the ordinary completion gate.
 
 ## Separate three questions
 
@@ -27,7 +29,7 @@ For a documentation-only request, check the materials without operating the desk
 |---|---|---|
 | R0: discovery | Keep the complete checklist/inventory; sample distinct core input, observation and restoration mechanisms | Obtain credible live operation/results and verified restoration, not merely a launch. Record untested IDs and known limits; unresolved core mechanics mean partial discovery. |
 | R1: first full confirmation | Freeze the candidate and complete inventory, including every assertion's required matrix conditions | Process the full inventory and actually execute every safely available independent condition. Apply the completion gate below; a representative or repair-only selection is not R1 completion. |
-| R2: authorized repair confirmation | A fixed repair list plus justified neighboring regressions, with explicit candidate/run identity | Perform one targeted confirmation, restore/archive and exit with confirmed or unresolved results. No automatic R3; a subset cannot complete unfinished R1 or certify a full final revision. |
+| R2: automatic targeted repair confirmation | Triggered automatically after R1 when fixable driver/profile/helper bugs remain within per-root repair limits (fixed repair list plus justified neighboring regressions, with explicit candidate/run identity) | Perform one targeted confirmation, restore/archive and exit (`needs-review`) with confirmed or unresolved results. Skip R2 if R1 left no fixable driver/profile/helper bugs. No automatic R3; a subset cannot complete unfinished R1 or certify a full final revision. |
 
 A narrower task explicitly requested by the user remains valid, but is scoped/partial work, not completion of
 the full authoring workflow. Respect permissions and safety boundaries in every round. Full R1 scope does not
@@ -58,18 +60,43 @@ not new per-item statuses. An actual stop/permission/budget limit can end a run,
 complete. Keep the remaining work explicit. Follow the
 [coverage accounting rules](claims-and-verdicts.md#6-report-and-compare-like-for-like).
 
+### Automatic R1 triage and default R2
+
+When R1 finishes with any `FAIL` or `BLOCKED` assertions, classify every non-PASS result from raw evidence
+before deciding whether to stop after R1 or run automatic targeted R2:
+
+| Triage bucket | Criteria | Required action |
+|---|---|---|
+| **Fixable driver / profile / helper bug** | Wrong UIA selector, focus/timing/DPI/RDP driving error, missing helper guard, or bad cleanup sequencing | **Auto-fix** within [diagnostic and repair limits](#diagnostic-and-repair-limits), commit locally, and run one targeted **R2** covering the affected assertions + justified neighbors. |
+| **Legitimate environment / hardware blocker** | Multi-monitor topology, physical HID keyboard (`LLKHF_INJECTED`), unavailable GPU exclusive fullscreen, or unavailable elevation | Keep as `BLOCKED` with concrete prerequisite evidence; do not delete the assertion or retry blindly. |
+| **Confirmed product defect** | Product behavior contradicts a valid, sourced expectation under a verified clean driver | Retain as `FAIL` with raw evidence; **never** weaken the checklist or patch product code without separate human authorization. |
+| **Ambiguous / conflicting specification** | Baseline vs. current UI/PR semantics genuinely conflict | Preserve the former expectation and surface a human decision packet. |
+
+- Run **at most one automatic targeted R2** per full authoring pass, strictly scoped to the fixed root causes
+  and relevant neighboring regressions.
+- Skip R2 and exit immediately after R1 if no fixable driver/profile/helper issues remain (or if remaining
+  fixes require product-code changes, expectation reductions, or new authority/permissions).
+- After R2 restores state and archives its report, **exit (`needs-review`)**. Any **R3+** repair pass
+  requires explicit human authorization.
+
 ## Finite exit policy
 
-- **R1:** finish the full inventory pass, restore, archive and return by default. Remaining FAIL/BLOCKED/SKIPPED
-  findings do not authorize another repair round. Report whether coverage met the gate or remains incomplete.
-- **R2:** authorization may be given in advance or as a later request. Record the chosen root causes, affected
-  IDs, neighboring regressions and repair allowance before work. Make bounded repairs, then one targeted
-  confirmation; finish restoration/reporting and exit whether fixes passed, still failed or could not be verified.
-  If no meaningful repair can be made within the allowance, return that finding instead of executing an
-  unchanged test merely to reproduce known failures.
-- **R3 or further repair work after the authorized round:** require explicit authorization, never inferred from an unresolved R2 result,
-  a higher desired PASS rate or an unmet acceptance gate. An existing explicit authorization is sufficient;
-  this does not add routine per-action approval prompts.
+- **R1:** finish the full inventory pass, restore, archive, and automatically triage remaining FAIL/BLOCKED
+  items from raw evidence into fixable driver/profile/helper bugs, legitimate environment/hardware blockers,
+  confirmed product defects, or ambiguous specs. If no fixable driver/profile/helper bugs remain (or fixes
+  require product-code changes, expectation reductions, or new permissions), exit after R1 (`needs-review`).
+- **R2 (auto by default when R1 has fixable driver/profile/helper bugs):** record the triaged root causes,
+  affected IDs, neighboring regressions, and repair allowance; make bounded repairs within per-root limits;
+  commit locally; run one targeted confirmation; finish restoration/reporting and exit (`needs-review`)
+  whether fixes passed, still failed, or could not be verified. If no meaningful repair can be made within the
+  allowance, return that finding instead of executing an unchanged test merely to reproduce known failures.
+- **R3 or further repair work after R2:** require explicit human authorization, never inferred from an
+  unresolved R2 result, a higher desired PASS rate or an unmet acceptance gate. An existing explicit
+  authorization is sufficient; this does not add routine per-action approval prompts.
+- **PR delivery stages:** pushing/opening a PR (human writes visible PR body), Copilot code review
+  loops (human approves review tier and max rounds; default max 5 rounds of `BALANCED` tier), ROI cuts to
+  helpers/checklists, fresh independent validation, and merging all require explicit human gates per
+  [PR delivery and stabilization](pr-delivery.md).
 - **Early stop:** unsafe conditions, unavailable authority/environment, exhausted applicable limits or no
   justified new experiment allow an incomplete exit. Preserve evidence and remaining IDs. A local repair limit
   stops that repair, not independent R1 coverage; a task-wide stop ends new work with truthful partial status.
@@ -215,9 +242,11 @@ unset.** An explicit request to execute the workflow authorizes its ordinary fir
 runtime permissions, without another agent/desktop confirmation. The current agent checks the selected
 inputs and actual prerequisites, then proceeds directly; tool policy is not waived.
 
-For full authoring, the initial sequence comprises R0 discovery, bounded profile/improvement work and same-agent full-inventory R1.
-Restore, archive and exit after R1; do not automatically repair the remaining findings or start R2. Use the
-approved limits above, existing runtime limits and explicit task overrides, not a new budget questionnaire.
+For full authoring, the initial sequence comprises R0 discovery, bounded profile/improvement work, same-agent
+full-inventory R1, and (when R1 exposes fixable driver/profile/helper bugs within per-root repair limits) one
+automatic targeted R2 confirmation. Restore, archive and exit (`needs-review`) once R1 (if clean/unfixable)
+or R2 completes; do not auto-start R3 or proceed to PR publishing without explicit human authorization. Use
+the approved limits above, existing runtime limits and explicit task overrides, not a new budget questionnaire.
 A focused confirmation does not satisfy full R1 coverage.
 Earlier exits follow the finite exit policy, including actual limits, unsafe conditions and no-progress stops.
 A local repair stop still leaves independent coverage eligible. Preserve the concrete evidence and remaining
@@ -239,7 +268,7 @@ Do not invent work merely to create an improvement commit or a second failure.
 | R1 leaves unprocessed conditions or unresolved authoring/specification gaps | `needs-review` / `blocked`, R1 incomplete | State remaining IDs and evidence; repair within authorization or name the concrete limit, never claim full completion |
 | R1 fully assesses the inventory but evidenced external/product limits prevent some execution | `needs-review`, full assessment with limits | Report actual execution coverage and causes separately; do not claim all requirements ran or full supported scope |
 | Restoration is uncertain | `needs-review` / `blocked` | Stop dependent mutations, preserve receipts and request a concrete recovery decision |
-| R1 or an authorized R2 pass reaches its exit boundary | `needs-review` unless separately accepted | Restore/archive and return confirmed/unresolved results; no automatic next round, regardless of verdict colors |
+| R1 (with no fixable driver/profile/helper bugs) or R2 reaches its exit boundary | `needs-review` unless separately accepted | Restore/archive and return confirmed/unresolved results; no automatic R3, regardless of verdict colors |
 | Chosen quality criteria and acceptance review are satisfied | `accepted-profile-scope` | Record exact accepted revision, build applicability and known limits |
 
 Cleanup and evidence preservation are mandatory, not optional work funded only by leftover model credits.

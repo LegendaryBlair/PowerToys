@@ -10,8 +10,9 @@ Use **the current agent** and choose the scope before editing:
 
 | Request | Workflow |
 |---|---|
-| New module or full coverage revision | Prepare the checklist, run bounded discovery (R0), revise materials, then confirm the full inventory (R1) and stop. |
+| New module or full coverage revision | Prepare the checklist, run bounded discovery (R0), revise materials, confirm the full inventory (R1), automatically triage/fix repairable driver or profile bugs in one targeted R2 if needed, then stop (`needs-review`). |
 | Focused maintenance of existing coverage | Identify affected assertions and relevant neighbors, make the smallest repair, then confirm that scope once and stop. Report it as targeted, not full R1. |
+| PR delivery & stabilization | Human-gated stages after local authoring exits: isolate & raise PR, bounded Copilot review loop, ROI audit/trimming, fresh validation, and human merge (see [PR delivery and stabilization](references/pr-delivery.md)). |
 | Review or documentation only | Check the requested materials without driving the desktop, starting rounds or committing automatically. |
 
 "Author" and "executor" are roles of that same agent, not separate processes. Do not launch a Runner subagent,
@@ -42,11 +43,12 @@ the user says no commits. Push, PR creation, publishing media and CI require sep
 
 ### First-run authorization
 
-An explicit request for full authoring includes **bounded R0 discovery and full-inventory R1**:
+An explicit request for full authoring includes **bounded R0 discovery, full-inventory R1, and (if fixable
+driver/profile/helper issues remain after R1) one automatic targeted R2 repair pass**:
 verify inputs, perform the selected module's ordinary reversible UI checks and scoped captures in the current
 agent, restore owned state and archive results. Do not request another routine agent/desktop
-approval or CLI permission arguments merely to begin. Respect a user-requested narrower task, but label it
-partial/scoped authoring rather than completion of the full workflow or R1.
+approval or CLI permission arguments merely to begin or to run the default R1-to-R2 repair pass. Respect a
+user-requested narrower task, but label it partial/scoped authoring rather than completion of the full workflow or R1.
 
 The current agent works within the task scope and its effective runtime policy. This does not
 override real tool/path denials, grant elevation, authorize installation/destructive operations, or imply
@@ -60,8 +62,12 @@ limits and explicit task overrides; do not require a new budget questionnaire or
 For rapid coverage expansion, R0 samples the distinct core input, observation and restoration mechanisms,
 not just module launch. Retain the complete inventory and identify unexecuted conditions. After Author repairs,
 R1 must address every item, assertion and required matrix condition and actually execute all safely available
-conditions; it is not another sample. Restore, archive and exit after R1 by default, even with unresolved findings.
-R2 requires explicit authorization and a fixed repair/regression scope; it ends without automatically starting R3.
+conditions; it is not another sample. After R1, automatically triage remaining FAIL/BLOCKED items: if
+fixable driver, profile or helper bugs remain within per-root repair limits (without product-code changes,
+expectation reductions or new permissions), fix them, commit locally, run one targeted **R2** confirmation
+and exit (`needs-review`). If no fixable driver/profile/helper issues remain, skip R2 and exit after R1.
+R3+ and all PR-delivery stages (push/PR creation, Copilot review loop, ROI trimming, fresh independent
+validation, and merge) require explicit human authorization.
 Use the [round completion contract](references/stopping-policy.md#required-round-coverage). Full assessment,
 actual execution, profile acceptance and product sign-off remain separate; no PASS/non-BLOCKED quota is implied.
 
@@ -82,6 +88,8 @@ actual execution, profile acceptance and product sign-off remain separate; no PA
 9. [Execution readiness](references/execution-readiness.md), including
    [UI-test discovery and conditional reuse](references/execution-readiness.md#learn-from-existing-ui-tests) before designing
    recipes/helpers; revisit before execution and when repairing a run's blockers.
+10. [PR delivery and stabilization](references/pr-delivery.md) before proceeding beyond local R1/R2
+    into PR creation, Copilot code review loops, ROI simplification, or fresh independent validation.
 
 The verification skill cached in the current chat is **not evidence** of the candidate's actual version.
 Read the selected worktree files and record the sources actually used.
@@ -106,7 +114,7 @@ Do not copy legacy formatting from a catalog or treat an example as an API contr
 | Profile format | Loaded format-contract path/hash and applicability of its conditional sections |
 | Execution scope | All IDs and matrix conditions for R1; explicit selection for discovery or targeted confirmation; environment, authorized changes and artifacts |
 | Visual scope | Claims needing pixels or timing, safe capture boundaries and alternative observations |
-| Exit/repair policy | Default exit after R1; per-root repair limits and any explicit user/runtime limits; no default cumulative cap or timed checkpoints; explicit authorization/scope for R2 or later work |
+| Exit/repair policy | Default R1 + automatic targeted R2 when fixable driver/profile/helper issues remain, then stop (`needs-review`); per-root repair limits and any explicit user/runtime limits; explicit human gates for R3+, PR/review loop (default max 5 rounds of `BALANCED` tier), ROI cuts, fresh validation, and merge |
 | Regeneration/comparison | From-scratch or reuse; allowed prior materials, fixed baseline/build/helper conditions and fresh Author context where needed |
 
 Ask only about choices that materially change expectations, scope, permissions, visual authority or investment.
@@ -390,16 +398,20 @@ Before R1, prioritize known infrastructure gaps across the full safely available
 format conformance within the repair allowance. Keep exhausted gaps explicit and continue safe independent
 cases; if none can run safely, stop with R1 incomplete. Do not repeatedly execute unchanged broken paths.
 This profile gate does not apply to profile-absent R0. No routine human "approve R1" prompt is needed.
-Before R2, require an explicit authorized repair list, regression selection and allowance, then perform one
-targeted confirmation on the committed candidate. Do not add unrelated fixes or retry the round until green.
+After R1, automatically triage remaining FAIL/BLOCKED findings per
+[Automatic R1 triage and default R2](references/stopping-policy.md#automatic-r1-triage-and-default-r2). If
+fixable driver/profile/helper bugs exist within per-root repair limits (requiring no product-code changes,
+expectation reductions, or new permissions), record the repair list and neighboring regressions, apply
+bounded repairs, commit locally, and run one targeted **R2** confirmation automatically without waiting for
+human approval. Do not add unrelated fixes, auto-start R3, or retry until green.
 
 R1 covers the entire frozen checklist/inventory, including every required condition inside an assertion.
 Execute independent safely available conditions even when another condition fails or is blocked. Apply the
 [R1 completion gate](references/stopping-policy.md#r1-completion-gate), not merely a count of assigned verdicts.
-Only explicitly authorized later rounds use affected assertions plus neighboring regressions. A focused repair
-does not retroactively complete unfinished R1. Full final-revision confirmation, if needed for full-scope
-acceptance, is separately authorized work, not an automatic next round or a union of unrelated old runs.
-A test-local correction retains both attempts; changing formal materials starts a new candidate/run.
+Targeted R2 (and any explicitly authorized R3+) covers affected assertions plus neighboring regressions. A
+focused repair does not retroactively complete unfinished R1. Full final-revision confirmation, if needed for
+full-scope acceptance, is separately authorized work, not an automatic next round or a union of unrelated old
+runs. A test-local correction retains both attempts; changing formal materials starts a new candidate/run.
 
 After each run:
 
@@ -407,12 +419,29 @@ After each run:
 2. Compare observations and explanations, not just PASS counts; review the tested snapshots and distinct
    subconditions, not later-edited profiles or different coverage denominators.
 3. Check required round completion separately from the chosen [acceptance/further-iteration policy](references/stopping-policy.md).
-4. For full authoring, proceed from completed R0 through revisions to R1. Exit after R1,
-   targeted maintenance or an authorized R2; do not start an extra round automatically.
+4. For full authoring, proceed from completed R0 through revisions to R1, plus one automatic targeted R2
+   when fixable driver/profile/helper bugs remain, then stop (`needs-review`). For focused maintenance, stop
+   after the single targeted confirmation. Never auto-start R3 or push/open a PR without human approval.
 
-The [finite exit policy](references/stopping-policy.md#finite-exit-policy) governs R1 and authorized R2:
+The [finite exit policy](references/stopping-policy.md#finite-exit-policy) governs R1 and R2:
 PASS is not an exit prerequisite. Return confirmed repairs, unresolved findings, actual coverage and restoration.
 Report incomplete work honestly rather than continuing automatically or weakening the completion gate.
+
+### 6. PR delivery and stabilization (human-gated)
+
+Once local authoring exits at `needs-review`, follow [PR delivery and stabilization](references/pr-delivery.md)
+with explicit human gates at each stage:
+
+1. **PR & Copilot review loop**: Obtain human approval to isolate onto latest `origin/main`, push, and open
+   the PR (human writes the visible PR description per `AGENTS.md`). Confirm the human-approved **review tier**
+   and **max round cap** (default: **max 5 rounds of `BALANCED` tier**), triaging each comment and stopping
+   early once no new valid comments appear.
+2. **ROI audit & simplification**: Present a structured **Keep / Simplify / Remove** plan separating desktop
+   safety guards (always keep), hardware-only coverage (keep & label), and over-engineered fixes or low-ROI /
+   unit-test-covered assertions. Apply edits only after human approval and align all `.ps1`/`.md`/index files.
+3. **Final fresh validation & polish**: Run a human-authorized fresh independent verification pass, audit the
+   archive and live host state, and apply final retrospective fixes or host restoration only with human approval.
+4. **Merge**: Strictly human-owned after CI and maintainer review.
 
 ## Local commit and delivery discipline
 

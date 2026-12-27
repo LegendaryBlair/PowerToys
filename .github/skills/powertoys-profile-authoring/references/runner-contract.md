@@ -1,6 +1,7 @@
 # Execution contract: one agent by default
 
-For full authoring, the current agent executes **R0 -> material revisions -> full R1 -> exit**.
+For full authoring, the current agent executes **R0 -> material revisions -> full R1 -> automatic targeted R2
+(if fixable driver/profile/helper bugs remain) -> exit (`needs-review`)**.
 For focused maintenance, confirm only the selected repair and relevant neighbors, then exit.
 Author and executor are roles, not separate sessions. A fresh Runner, child CLI process, neutral handoff,
 identity-only turn or acknowledgment is **not a default prerequisite**. Do not construct an orchestrator
@@ -56,7 +57,9 @@ resource/cleanup and archive contracts. Keep one live driver on the shared deskt
 R0 discovers representative core mechanisms and verifies restoration. Revise materials from that evidence,
 then run **all R1 inventory items and required conditions** as specified by the
 [completion gate](stopping-policy.md#r1-completion-gate). Continue independent safe conditions when one is
-unavailable. Restore/archive and exit after R1; later rounds need explicit authorization.
+unavailable. After R1, automatically triage remaining FAIL/BLOCKED findings and run one targeted R2 if
+fixable driver/profile/helper bugs remain within repair limits; restore/archive and exit (`needs-review`).
+R3+ and PR-delivery stages require explicit human authorization.
 
 ## 3. Preserve permissions, evidence and reporting
 

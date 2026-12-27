@@ -128,10 +128,13 @@ bounded discovery does not limit R1 to the same selection.
   independent conditions, and verify restoration. Unprocessed work or unresolved infrastructure/specification
   gaps means incomplete R1, not a completed full confirmation. Cite concrete evidence for external limits
   and confirmed product dependencies; these remain assessed but unexecuted coverage.
-  Restore/archive and exit after the full pass by default, even if its completion gate was not satisfied.
-- **R2 scope and exit:** only when explicitly authorized, fix the selected issues within per-root and any explicit task limits and
-  run one targeted confirmation with neighboring regressions. Restore/archive and exit with fixed, unresolved
-  or incomplete results; do not start R3 automatically or treat an all-green result as a prerequisite to stop.
+  Restore/archive after the full pass, then automatically triage remaining FAIL/BLOCKED findings to decide
+  whether default targeted R2 is warranted.
+- **R2 scope and exit (auto by default when fixable driver/profile/helper bugs remain after R1):** fix the
+  triaged driver/profile/helper issues within per-root and any explicit task limits (escalating product-code
+  fixes, expectation cuts, or new permissions to a human) and run one targeted confirmation with neighboring
+  regressions. Restore/archive and exit (`needs-review`) with fixed, unresolved or incomplete results; do not
+  start R3 automatically or treat an all-green result as a prerequisite to stop.
 - A genuine external condition can remain deferred. Record it without deleting its assertion or silently
   declaring complete coverage. A specifically authorized diagnostic rerun can investigate a remaining gap,
   but is not proof that the profile is ready.
