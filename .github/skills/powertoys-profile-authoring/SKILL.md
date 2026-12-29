@@ -436,9 +436,13 @@ with explicit human gates at each stage:
    the PR (human writes the visible PR description per `AGENTS.md`). Confirm the human-approved **review tier**
    and **max round cap** (default: **max 5 rounds of `BALANCED` tier**), triaging each comment and stopping
    early once no new valid comments appear.
-2. **ROI audit & simplification**: Present a structured **Keep / Simplify / Remove** plan separating desktop
-   safety guards (always keep), hardware-only coverage (keep & label), and over-engineered fixes or low-ROI /
-   unit-test-covered assertions. Apply edits only after human approval and align all `.ps1`/`.md`/index files.
+2. **ROI audit & simplification (mandatory stop for human review)**: Present a structured
+   **Keep / Simplify / Remove** plan in **two separate parts** — (a) over-engineered review-loop fixes in
+   helpers/profile vs. desktop safety guards (always keep), and (b) checklist assertion trims (low-ROI /
+   unit-test-covered checks vs. core and hardware-only coverage) — then **stop and wait for explicit human
+   approval**. Never guess, self-approve, edit files, or advance to Stage 3 in the same request–response
+   (even in autopilot mode). Apply only the approved items in a follow-up turn and align all
+   `.ps1`/`.md`/index files.
 3. **Final fresh validation & polish**: Run a human-authorized fresh independent verification pass, audit the
    archive and live host state, and apply final retrospective fixes or host restoration only with human approval.
 4. **Merge**: Strictly human-owned after CI and maintainer review.

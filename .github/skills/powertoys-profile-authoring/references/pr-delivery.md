@@ -9,7 +9,7 @@ without the required human decision.
 | Stage | Human gate | Exit condition |
 |---|---|---|
 | **1. Isolate branch, raise PR & Copilot code review loop** | Human approves branch push/PR, **writes the visible PR body** (`AGENTS.md` hard rule), and approves **review tier & max rounds** (default: **max 5 rounds of `BALANCED` tier**) | No new valid comments in the latest round, or approved round cap reached; all threads replied to and resolved. |
-| **2. Post-review ROI audit & simplification** | Human reviews and approves the **Keep / Simplify / Remove** proposal before any assertion cut or review-fix reversion | Approved trims applied, cross-file `.ps1`/`.md`/index alignment verified, mechanical checks green, pushed. |
+| **2. Post-review ROI audit & simplification** | **Mandatory stop:** present separated review-fix vs. checklist **Keep / Simplify / Remove** proposals and wait for explicit human reply (never guess or apply in the same turn, even in autopilot) | Approved trims applied in a subsequent turn, cross-file `.ps1`/`.md`/index alignment verified, mechanical checks green, pushed. |
 | **3. Final fresh-agent validation & last polish** | Human triggers/authorizes the fresh independent run and approves any final retrospective fixes or live-host state recovery | Fresh run results match expectations with clean restoration; final polish committed and pushed. |
 | **4. Merge** | **100% human** — human reviews CI, PR description, maintainer feedback, and merges | Merged (or closed/deferred by human). |
 
@@ -55,9 +55,24 @@ Obtain explicit human authorization before pushing, opening a PR, or starting au
 ## Stage 2 — Post-review ROI audit & simplification
 
 Review loops often add defensive complexity to helpers/profiles, and canonical checklists often include
-plumbing checks better owned by unit tests. Before final validation, perform an ROI audit of both
-(a) addressed review changes and (b) the module checklist, and present a concrete **Keep / Simplify / Remove**
-proposal for human approval.
+plumbing checks better owned by unit tests. Before final validation, perform an ROI audit and present a
+concrete **Keep / Simplify / Remove** proposal split into **two separate parts** so the human can approve
+or reject them independently:
+
+- **Part 1 — Addressed review-loop changes** (over-engineered helper/profile fixes added to satisfy agent
+  review comments vs. real bug fixes and desktop safety guards).
+- **Part 2 — Module release checklist trims** (low-ROI / unit-test-covered assertions vs. core desktop-unique
+  and hardware-conditional coverage).
+
+### Hard stop before editing (two-turn contract)
+
+- **Always stop after presenting the proposal and wait for explicit human review.** Never make a best guess,
+  self-approve defaults, edit files, commit, push, or proceed to Stage 3 in the same request–response.
+- **This rule overrides autopilot mode.** If an interactive prompt tool reports the user is unavailable, still
+  end the turn cleanly with the full two-part proposal intact so the human can review and reply later — do not
+  apply speculative cuts on the human's behalf.
+- Only after the human explicitly specifies which Part 1 and Part 2 items to apply, execute those approved
+  edits in the next turn.
 
 ### Strict three-bucket classification
 
